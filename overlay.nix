@@ -105,9 +105,9 @@ in (({
 
   gogextract = super.python3Packages.callPackage ./pkgs/gogextract { };
 
-  mingw-w64-cc = super.callPackage ./pkgs/mingwcc { mingwPkgs = super.pkgsCross.mingwW64; };
+  mingw-w64-cc = super.callPackage ./pkgs/mingwcc { mingwPkgs = super.pkgsCross.mingw-msvcrt-x86_64; };
 
-  mingw32-cc = super.callPackage ./pkgs/mingwcc { mingwPkgs = super.pkgsCross.mingw32; };
+  mingw32-cc = super.callPackage ./pkgs/mingwcc { mingwPkgs = super.pkgsCross.mingw-msvcrt-i686; };
 
   ffmpeg-for-navidrome = super.callPackage ./pkgs/ffmpeg-for-navidrome { };
 
