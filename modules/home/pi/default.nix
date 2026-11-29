@@ -22,8 +22,6 @@
     exec ${lib.getExe pkgs.rea-agents} mcp
   '';
 
-  piCodingAgent = pkgs.callPackage ./pi-coding-agent.nix { };
-
   piScripts = pkgs.callPackage ./scripts { };
 in
 {
@@ -65,7 +63,7 @@ in
   config = {
     programs.pi-coding-agent = {
       enable = lib.mkDefault true;
-      package = piCodingAgent;
+      package = pkgs.pi-coding-agent;
       extraPackages = with pkgs; [
         bun
         nodejs

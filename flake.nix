@@ -255,7 +255,7 @@
       export HOME="$TMPDIR/home"
       mkdir -p "$HOME"
       unset NODE_PATH
-      node ${./pkgs/pi-lsp-extension/check-load.mjs} ${self.packages.x86_64-linux.pi-lsp-extension} ${pkgs.callPackage ./modules/home/pi/pi-coding-agent.nix { }}
+      node ${./pkgs/pi-lsp-extension/check-load.mjs} ${self.packages.x86_64-linux.pi-lsp-extension} ${pkgs.pi-coding-agent}
       touch $out
     '';
 
