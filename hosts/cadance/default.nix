@@ -619,7 +619,7 @@ in
       "github.com/WeidiDeng/caddy-cloudflare-ip@v0.0.0-20231130002422-f53b62aa13cb"
     ];
 
-    hash = "sha256-h+7Q4B7kK8Pth1IyKJ823x0UhFHBz3qmxVjS2VvCYhs=";
+    hash = "sha256-JCNopKXEyEw4Fqn9sV5QHQvvAr67nFEw/8p95M5RLgQ=";
   };
 
   systemd.services.caddy.serviceConfig.RuntimeDirectoryPreserve = true;
