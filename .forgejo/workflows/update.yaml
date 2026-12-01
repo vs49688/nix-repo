@@ -76,7 +76,7 @@ jobs:
           # No --build: nix-update cannot know whether the update script did
           # anything, so it builds even on a quiet week. The gate below builds,
           # and it is only reached when something changed.
-          nix run nixpkgs#nix-update -- -F "$pkg" -u --commit
+          nix run nixpkgs#nix-update -- -F "$pkg" -u --commit --build
 
           if git diff origin/master --quiet; then
             echo "::endgroup::"
