@@ -37,6 +37,7 @@
 
     hammerspoon-bin
     openmtp-bin
+    supersonic
 
   ] ++ (with pkgs; let
     goPackage = go_1_26;
