@@ -73,7 +73,6 @@ in
   ] ++ (with kdePackages; [
     kate
     ark
-    kleopatra
     marble
     krdc
     kfind
