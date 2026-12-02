@@ -268,6 +268,7 @@
       modules = [
         self.inputs.home-manager.darwinModules.home-manager
         ./darwin/hosts/zanes-macbook-air
+        { nixpkgs.overlays = [ self.overlays.default ]; }
       ];
     };
 
@@ -276,6 +277,7 @@
       modules = [
         self.inputs.home-manager.darwinModules.home-manager
         ./darwin/hosts/angelus
+        { nixpkgs.overlays = [ self.overlays.default ]; }
       ];
     };
   };
