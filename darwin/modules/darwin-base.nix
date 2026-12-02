@@ -34,6 +34,9 @@
     ffmpeg
     flac
     mpv
+
+    openmtp-bin
+
   ] ++ (with pkgs; let
     goPackage = go_1_26;
     buildGoModule = buildGo126Module;
@@ -93,7 +96,6 @@
     # "inkscape"
     "libreoffice"
     "lulu"
-    "openmtp"
     "signal"
     "transmission"
     "vscodium"
