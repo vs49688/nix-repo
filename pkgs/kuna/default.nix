@@ -82,6 +82,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     license = licenses.asl20;
     mainProgram = "kuna";
     maintainers = with maintainers; [ zane ];
-    platforms = platforms.linux;
+    platforms = platforms.linux ++ platforms.darwin;
   };
 })
