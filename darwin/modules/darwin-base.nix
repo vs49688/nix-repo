@@ -97,9 +97,7 @@
     "libreoffice"
     "lulu"
     "signal"
-    "transmission"
     "vscodium"
-    "alt-tab"
   ];
 
   system.defaults.NSGlobalDomain.NSWindowShouldDragOnGesture = true;
