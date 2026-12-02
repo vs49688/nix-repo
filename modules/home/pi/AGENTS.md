@@ -111,8 +111,14 @@ How the work gets done, across all the repos.
 - **Consult primary evidence first.** Read code when investigating implemented
   behaviour, and the normative contract when investigating required behaviour.
   Do not use a reference implementation to answer a specification question.
-- **A clean output is not proof of correct code.** Verify against ground truth —
-  a runtime trace, the actual bytes, the row in the database.
+- **A mechanical check is evidence, not proof.** Use scripts to collect evidence,
+  enumerate material and measure properties, but verify the result against ground
+  truth — a runtime trace, the actual bytes, the row in the database. A lexical
+  match, a structural similarity or a passing gate establishes semantic
+  correctness only where the instrument actually measures that property, and no
+  instrument substitutes for the semantic reasoning the task asked for. When you
+  report a verification, say what the instrument establishes and which relevant
+  properties it does not measure.
 - **When in doubt, instrument and run rather than theorise.**
 - **If something looks wrong, find out why.** Never ignore an anomaly.
 - **No hacks, no filtering, no suppression, no workarounds patched onto wrong
