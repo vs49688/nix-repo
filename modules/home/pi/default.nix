@@ -101,7 +101,7 @@ in
           "npm:pi-mcp-adapter@v5.2.0"
           "${config.settings.pi.packages.lsp-extension}"
           "${config.settings.pi.packages.openai-long-context}"
-          "${config.settings.pi.packages.jvm-pi-mono}/packages/pi-codex-compaction"
+          # "${config.settings.pi.packages.jvm-pi-mono}/packages/pi-codex-compaction"
         ];
 
         enableInstallTelemetry = false;
