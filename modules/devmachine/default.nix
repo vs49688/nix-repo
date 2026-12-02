@@ -123,10 +123,10 @@
 
     jetbrains.clion
     # jetbrains.idea-ultimate
-    jetbrains.pycharm
+    # jetbrains.pycharm
     jetbrains.goland
     # jetbrains.ruby-mine
-    jetbrains.webstorm
+    # jetbrains.webstorm
   ]) ++ (lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (with pkgs; [
     # jetbrains.rider
 
