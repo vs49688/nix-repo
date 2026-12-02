@@ -218,6 +218,7 @@ in
     home.file.".pi/agent/agents/spec-implementer.md".source = ./agents/spec-implementer.md;
     home.file.".pi/agent/agents/spec-reader.md".source = ./agents/spec-reader.md;
     home.file.".pi/agent/agents/spec-verifier.md".source = ./agents/spec-verifier.md;
+    home.file.".pi/agent/agents/spec-editor.md".source = ./agents/spec-editor.md;
     home.file.".pi/agent/agents/transcript-miner.md".source = ./agents/transcript-miner.md;
 
     # REA's workflow instructions ship inside the package; they are versioned
