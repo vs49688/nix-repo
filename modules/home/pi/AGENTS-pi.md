@@ -25,3 +25,22 @@ file-wide change, or a transformation that is a computation rather than a
 replacement. Say what the reason is. Where the job is a plain replacement, prefer
 `str.replace` with the count asserted over `re.sub` — a count that comes back
 wrong is how the silent version announces itself.
+
+## Context
+
+**Measure context, do not estimate it.** Use `context_usage` when remaining
+context materially affects a decision, including delegation, decommissioning
+and substantial document writing. The gauge is authoritative in both directions:
+neither conserve nor expend context based on an unmeasured impression.
+
+## Subagent runtime
+
+Scope delegation to the configured execution deadline. Have children preserve
+findings and evidence incrementally, distinguishing verified findings from
+provisional conclusions and unfinished work.
+
+A timed-out child may have completed useful work without delivering its final
+report. Inspect its artifacts, working tree and relevant gates before resuming
+or replacing it. If the work can be independently verified, report the timeout
+and verified outcome separately; do not resume a child merely to narrate work
+already established.
