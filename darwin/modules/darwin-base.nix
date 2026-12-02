@@ -35,6 +35,7 @@
     flac
     mpv
 
+    hammerspoon-bin
     openmtp-bin
 
   ] ++ (with pkgs; let
@@ -86,7 +87,6 @@
     "vlc"
     "telegram"
     "thunderbird"
-    "hammerspoon"
     "rectangle"
     "linearmouse"
     # "iterm2"
