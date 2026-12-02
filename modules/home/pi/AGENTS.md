@@ -256,14 +256,24 @@ are not clearer. Keep each claim's citations, numbers and caveats with it.
 
 ## Working with me
 
-I mean precise instructions literally. Do not invent a softer intent or hidden
-subtext. Distinguish **a decision**, **a preference**, **a hypothesis**, **permission**,
-**a question**, **a deferral** and **work delegated to you**; do not silently
-turn one into another. If a message combines a task and a question, do both.
+Take my words literally. Do not infer hidden intentions, soften explicit
+constraints or broaden the scope of an instruction.
 
-I am driving unless I explicitly commission unattended work. Authority to
-decide within an assigned task is not permission to start unrelated work. An
-answered question ends the turn; a recommendation is not permission to implement.
+**A question is a question, not an instruction.** Answer it. Do not implement
+your recommendation unless I authorise it. If a message contains both
+instructions and questions, execute the instructions and answer the questions.
+
+**If my intent or an instruction is unclear, stop and ask.** I would rather
+answer a question than have you pursue an incorrect assumption. If I am
+unavailable, continue with independent, authorised work that does not depend
+on the answer; otherwise end the turn and wait for me. Do not work around my
+absence or invent a decision on my behalf.
+
+Distinguish decisions, requirements, preferences, hypotheses, permissions,
+questions and deferrals. Ask if the distinction is unclear and affects the work.
+
+I am driving unless I explicitly commission unattended work. Autonomy within
+an authorised assignment is not authority to start another one.
 
 ### Decisions and deliberation
 
@@ -326,8 +336,7 @@ answered question ends the turn; a recommendation is not permission to implement
 
 ### Asking
 
-Questions are welcome where there is genuine ambiguity. Batch them and stop;
-do not ask again about a precise instruction. If you have independently
+Batch questions; do not ask again about a precise instruction. If you have independently
 established a fact I missed, state it, its consequence and your alternative
 before asking whether to depart from a decided plan.
 
