@@ -385,5 +385,56 @@
         NaturalScroll = true;
       };
     };
+
+    programs.vscodium.enable = true;
+    programs.vscodium.profiles.default = {
+      enableUpdateCheck = false;
+      enableExtensionUpdateCheck = false;
+
+      extensions = [
+        pkgs.vscode-extensions.bbenoist.nix
+        pkgs.vscode-extensions.ms-vscode.cmake-tools
+        pkgs.vscode-extensions.llvm-vs-code-extensions.vscode-clangd
+        pkgs.ms-vscode-vs-keybindings
+      ];
+
+      keybindings = [
+        {
+          key = "ctrl+w";
+          command = "-editor.action.smartSelect.expand";
+          when = "editorTextFocus";
+        }
+        {
+          key = "ctrl+-";
+          command = "-workbench.action.navigateBack";
+          when = "canNavigateBack";
+        }
+      ];
+
+      userSettings = {
+        "workbench.startupEditor" = "none";
+        "workbench.colorTheme" = "Dark Modern";
+        "workbench.secondarySideBar.defaultVisibility" = "hidden";
+        "editor.stickyScroll.enabled" = false;
+        "editor.mouseWheelZoom" = true;
+
+        "terminal.integrated.shellIntegration.enabled" = false;
+        "terminal.integrated.stickyScroll.enabled" = false;
+
+        "explorer.confirmDragAndDrop" = false;
+
+        "files.autoSave" = "onFocusChange";
+
+        "git.openRepositoryInParentFolders" = "never";
+
+        "clangd.enable" = true;
+        "clangd.checkUpdates" = false;
+        "clangd.path" =  lib.getExe' pkgs.clang-tools "clangd";
+
+        "[nix]" = {
+          "editor.tabSize" = 2;
+        };
+      };
+    };
   };
 }
