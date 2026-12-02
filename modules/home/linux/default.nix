@@ -33,7 +33,7 @@
     home.packages = [
       (pkgs.writeShellScriptBin "ccbwrap" (builtins.readFile ./ccbwrap))
 
-      pkgs.clang-tools
+      pkgs.llvmPackages_latest.clang-tools
     ];
 
     home.sessionVariables = {
@@ -433,7 +433,7 @@
 
         "clangd.enable" = true;
         "clangd.checkUpdates" = false;
-        "clangd.path" =  lib.getExe' pkgs.clang-tools "clangd";
+        "clangd.path" =  lib.getExe' pkgs.llvmPackages_latest.clang-tools "clangd";
 
         "[nix]" = {
           "editor.tabSize" = 2;
