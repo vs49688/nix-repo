@@ -84,17 +84,12 @@
   ];
 
   homebrew.casks = [
-    # "gimp"
     "vlc"
     "telegram"
     "thunderbird"
     "rectangle"
     "linearmouse"
-    # "iterm2"
     "ghostty"
-    # "firefox"
-    # "google-chrome"
-    # "inkscape"
     "libreoffice"
     "lulu"
     "signal"
