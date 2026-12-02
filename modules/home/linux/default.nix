@@ -32,6 +32,8 @@
 
     home.packages = [
       (pkgs.writeShellScriptBin "ccbwrap" (builtins.readFile ./ccbwrap))
+
+      pkgs.clang-tools
     ];
 
     home.sessionVariables = {
