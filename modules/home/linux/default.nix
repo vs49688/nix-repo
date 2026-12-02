@@ -427,6 +427,10 @@
 
         "git.openRepositoryInParentFolders" = "never";
 
+        "update.titleBar" = false;
+        "update.showReleaseNotes" = false;
+        "update.mode" = "none";
+
         "clangd.enable" = true;
         "clangd.checkUpdates" = false;
         "clangd.path" =  lib.getExe' pkgs.clang-tools "clangd";
