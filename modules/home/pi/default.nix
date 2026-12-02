@@ -68,9 +68,9 @@ in
         bun
         nodejs
         gopls
-        clang-tools # For clangd
+        llvmPackages_latest.clang-tools # For clangd
         typescript-language-server
-        lldb_22
+        llvmPackages_latest.lldb
         rizin   # REA's rizin_* tools shell out to it
         kuna
         myPy
