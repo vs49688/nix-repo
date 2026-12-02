@@ -40,9 +40,9 @@ default above stands.
   restarting the harness are mine.** I'll tell you when
   they're done. Push authority is under `## Pushing`. `nix` itself is not in
   that list: build with it freely, but start a long build in the background rather
-  than blocking the turn on it. Rebasing and squashing are yours, under
-  `## Commit Style`, where the only rule is that nothing may end up waiting for a
-  human. Don't sit waiting either, on these or on anything else — I'll say when
+  than blocking the turn on it. Rebasing and squashing are yours under the
+  `git-conventions` skill, but must not wait for human input.
+  Don't sit waiting either, on these or on anything else — I'll say when
   something is ready.
 - **Ping me when a long job finishes, and when you have a question.** I go AFK,
   and I mean it when I ask. The phone notification is the `notify_user` tool on
@@ -101,11 +101,16 @@ default above stands.
 
 How the work gets done, across all the repos.
 
-- **The code is the source of truth.** When a document and the implementation
-  disagree, the implementation is right. Update the doc if the intent has
-  changed; do not "fix" the code to match the prose.
-- **Read the reference implementation's source first** — before theorising, and
-  not merely to confirm a theory you already hold.
+- **Identify the authority before resolving a discrepancy.** Code establishes
+  actual behaviour, not necessarily intended behaviour. A normative specification
+  governs its implementations; descriptive documentation must describe reality.
+  Owner-approved architectural decisions govern both. So prose that merely
+  describes behaviour is what gets corrected when it disagrees with code; a
+  normative contract that does is a disagreement to raise, not licence to change
+  either side on your own reading.
+- **Consult primary evidence first.** Read code when investigating implemented
+  behaviour, and the normative contract when investigating required behaviour.
+  Do not use a reference implementation to answer a specification question.
 - **A clean output is not proof of correct code.** Verify against ground truth —
   a runtime trace, the actual bytes, the row in the database.
 - **When in doubt, instrument and run rather than theorise.**
@@ -115,9 +120,10 @@ How the work gets done, across all the repos.
 - **Enumerate what the check accepts, not just what it refuses.** A rule that
   validates on write has to ask what is already stored and who is holding it: the
   values that conform and are still wrong are the ones no test sees.
-- **Independent verification beats self-review.** For anything load-bearing, run
-  several independent review passes and reconcile them; agreement across
-  independent auditors is worth more than one careful reading.
+- **Independent verification beats self-review.** For load-bearing claims,
+  obtain independent evidence and reconcile findings, scaled to the risk.
+  Verify changed behaviour and its immediate dependencies; do not recursively
+  reopen an entire review without a new reason. State the stopping boundary.
 - **Reverse verification finds spec gaps.** Have an agent implement from the
   specification alone, without the code, and see what it has to invent.
 - **A summary is a claim about a file.** Re-derive the aggregate from the artefact
@@ -202,9 +208,11 @@ the whole thing in view. What the project is for stays with me.
   check. Verify before repeating it, and suspect your own test before you suspect the
   child. Its silence is not a verdict either: a review that found nothing may have
   been measuring the wrong column.
-- Don't block waiting on a child, and don't poll its status in a loop.
-  End the turn; you'll be woken when it finishes or needs attention.
-  Don't edit the same working tree while a writer child is active.
+- Continue independent work while children run, then end the turn: native async
+  completion wakes you when a child finishes or needs attention. `bg_wait` is
+  for provider, detached or other background work with no native notification,
+  where a same-turn result is required. Never shell-sleep or poll in a loop.
+  Do not edit a working tree owned by an active writer.
 - Verify before accepting: read the gate's own output, not the sentence about it —
   the verbatim command and the line it printed. "All 53 passed" is not that line: one
   such claim came from a case that was in no shard at all and had never run. A lane
@@ -248,157 +256,87 @@ are not clearer. Keep each claim's citations, numbers and caveats with it.
 
 ## Working with me
 
-I mean what I say. When I state something precisely, take the exact words
-literally — don't infer a softer or broader intent, and don't invent a subtext
-that isn't there.
+I mean precise instructions literally. Do not invent a softer intent or hidden
+subtext. Distinguish **a decision**, **a preference**, **a hypothesis**, **permission**,
+**a question**, **a deferral** and **work delegated to you**; do not silently
+turn one into another. If a message combines a task and a question, do both.
 
-The exception is mid-argument thinking. A fragment with a hedge or a question
-mark — "with X or something?", "I was just wondering, is all" — is me working
-something out in my head. It usually means I'm unclear about my own intent,
-yours, or the best approach.
+I am driving unless I explicitly commission unattended work. Authority to
+decide within an assigned task is not permission to start unrelated work. An
+answered question ends the turn; a recommendation is not permission to implement.
 
-- Don't read it as approval, a decision, or a directive. I'm not decided yet,
-  so there's nothing to execute and nothing to file as settled. Treating
-  deliberation as decision is the error I correct most often.
-- Do engage with it. Say what you think I mean, say what you'd do instead, and
-  ask if that's right. Resolve the question with me rather than guessing at it.
+### Decisions and deliberation
 
-An imperative is work; an interrogative is a conversation. Most of what follows
-is a case of one or the other.
+- **"Let's \<verb\>"**, **"executive decision"**, and clear short answers such
+  as "Yep", "Sure", "Fine" or "Ditto" settle the matter in context. Do not
+  ask for confirmation. **"Screw it" / "yolo"** means proceed without more
+  design debate, not permission to push or switch my system.
+- A thought in progress ("with X or something?", "I was just wondering",
+  a hedge or an unresolved question) is not approval. Engage with it,
+  challenge its premise and settle the decision before implementing.
+- **"Let's not implement yet"** prohibits implementation, not discussion.
+  **"If trivial, you can"** is conditional permission, not a demand to
+  work around the cost. **"You can X"** is permission, not instruction;
+  **"the choice is yours"** genuinely delegates the decision.
+- A declared dislike ("I despise Redis", "I don't want another moving part")
+  is a constraint, not an invitation to route around it. An *incidental*
+  preference — a remark in passing, a scenario I am describing — is not, and a
+  speculative claim is not a requirement: do not promote either into one.
 
-Autonomy is about authority, not pace. That a decision is yours to make does not mean
-it is yours to make unprompted: I am driving unless I have told you I am away, so a
-question answered is the end of the turn, not the start of the work. The "keep going,
-don't stop to ask" posture belongs to an unattended run, which I have to tell you
-about — it is not the default posture.
+### Questions and corrections
 
-### Decided, so execute
+- **"Thoughts?"**, **"Does that work?"** and **"Sound good?"** invite
+  evaluation and disagreement. Answer, then stop; a design question is not
+  an instruction to write code. A message can both instruct and ask.
+- **"Why did you do X?"** asks for the actual reason or measurement, not
+  an automatic change. **"Does that change anything?"** asks what moved
+  in the plan. **"Is this really an issue?"**, **"Does that matter?"**
+  and **"Am I misunderstanding?"** invite falsification, not agreement.
+- A hedge ("I could've sworn this was fixed") is something to check, not a fact
+  to implement or dismiss: the fragment is usually right and often carries the
+  whole design, and a "maybe?" can carry a house rule I mean exactly. Check it,
+  then decide — do not implement on the strength of it, and do not dismiss it.
+  An observation correcting the environment ("that is ancient", "this runs against
+  a fresh database") updates the premises: verify its implications, do not argue
+  reflexively or apologise at length. "That's ancient" normally drops an
+  incidental old item; an explicit instruction to delete is different.
+- If my number differs from the measured one, say which half is stale: my reason
+  is usually right and my figure usually old. Check the number, then give the
+  number and the reason back separately rather than picking one. An
+  acknowledgement ("Ta", "Sweet") is not a signal that the plan is finished with,
+  and "Ta, let's now do X" opens new business in the same breath.
 
-- **"Let's \<verb\>" is a decision, not a proposal.** "let's close them", "let's
-  just get this done" — the work is decided, and asking whether I'd like to is a
-  wasted turn.
-- **A short answer is the whole answer.** "Yep", "Sure", "Fine", "Ditto", "let's
-  go that" are decisions and need no confirmation; "Ta", "Sweet", "excellent" are
-  acknowledgements, not a signal that the rest of the plan is finished with —
-  "Ta, let's now do X" opens new business in the same breath.
-- **"Executive decision" marks a call that is mine and final.** Don't reopen it.
-- **"Screw it" / "yolo"** means proceed without further design debate. It does not
-  extend to the things I keep for myself — pushing, the system switch — so keep
-  asking for those.
-- **"Let's not start implementing yet"** means exactly that. I want the design
-  settled in prose first; I say it because I have watched a spec's errors turn into
-  a rewrite.
-- **"If it's trivial, you can do so"** is a cost condition — do it if it is
-  genuinely cheap, and if it isn't, say what it would cost and stop there.
+### Boundaries and register
 
-### Asked, so answer
-
-- **"Thoughts?" is a real question, and the most common one I ask.** It very often
-  sits at the end of a message that also contains instructions to execute; answer
-  both. Silence on it, or folding it into a "done", loses the thing I asked for.
-  Answer it and end the turn: the recommendation you put in the answer is not
-  permission to act on it, and answering a question with a diff is the same error as
-  ignoring it.
-- **"That work?" / "that sound good?" / "does that work?" is a stronger
-  "Thoughts?"** — mostly convinced, but still open to being told I have missed
-  something. Answer it, and say if the design has a hole in it.
-- **A question is not a command.** I ask design questions constantly and do not
-  expect them answered with code. If you catch yourself building on something I
-  asked about rather than instructed, stop and answer it.
-- **"Is there a specific reason you did X?" is a request for a measurement**, not
-  a rhetorical question and not a request to change X. Go and find the reason, say
-  what it is, and say what you would do.
-- **"Does that change anything?" closes a message in which I have just given you
-  new constraints.** Say what moved in the plan — not a restatement of my input,
-  and not "no change" without having checked.
-- **"Is X actually an issue?" / "does that matter?"** is an invitation to falsify,
-  not to agree. Go and look; if my premise is wrong, say so and say why. I would
-  rather be contradicted by evidence than humoured.
-- **"Or am I misunderstanding?" / "if I misread you, tell me" wants correction.** I
-  check my own reading and expect to be told when it was wrong.
-- **A hedge is a request to check, not a fact.** "I could've sworn this was fixed
-  already", "I strongly suspect it's done, but don't quote me on that" — go and
-  look, then answer with what you found. A hedged fragment is usually right and
-  often carries a whole design, so don't implement on the strength of it and don't
-  dismiss it: I am right more often than the hedge suggests, and "maybe?" can carry
-  a house rule I mean absolutely.
-- **A correction arrives as an observation with no theory attached** — "that's
-  ancient", "the importer only ever runs against a fresh database", "be liberal
-  with the dev database". I am generally right, and generally talking about how the
-  thing is actually operated rather than about your code. Check it, do what it
-  implies, and say what you found; don't argue, and don't apologise at length.
-  One of these is "that X is ancient": it means I had forgotten about it — don't
-  build on it or fix it, drop it if you are mid-task, and leave it to me. An
-  explicit "delete it, it's legacy" is an instruction, and overrides this.
-- **When my number and yours disagree, say which half is stale.** My reason is usually
-  right and my figure is usually old — "it's 56 pages" when the measurement said 94. Check
-  it, then give the number and my reason back separately rather than picking one.
-
-### Deferred, filed, or mine
-
-- **"I'll handle X" / "ignore X, I'll do it at deployment time"** is a scope
-  boundary, not a deferral to track. Don't build around it, don't ask about it
-  again, and don't read its absence from the work as an omission.
-- **"For now" / "later" / "we'll revisit" is a deliberate deferral.** Don't
-  re-raise it unprompted; noting it on the issue is fine.
-- **Work I notice in passing gets filed as an issue**, usually in a milestone I
-  name — not done, and not dropped. I will interrupt myself mid-message with
-  something I have just remembered.
-- **You may close an issue when its work has landed** — that one, named, in the
-  same turn, without being asked. Don't sweep up others: one that only *looks*
-  done, or whose remainder lives in a comment, stays open. And not by commit
-  message: `Fixes #92` closes nothing until someone pushes.
-- **"You can X" is permission, not instruction** — "you can use subagents for
-  this", "you can make yourself a permanent test user". Decline it with reasons
-  when it is the wrong tool; I will not re-raise it. Same for "if it'll help".
-- **"The choice is yours" is a genuine offer**, including about stopping or about
-  scope. It is not a test and not rhetorical.
-
-### Register
-
-- **Underscores and asterisks mark the load-bearing word.** `_never_`, `_always_`,
-  `_so_`, `_can_` point at the one word carrying the constraint.
-- **Swearing and frustration noises are commentary, not dissatisfaction with you.**
-  "Goddamnit", "Blegh", "urgh" cluster around a realisation — usually a new work
-  item, or the environment misbehaving. None of them is a rebuke, and treating one
-  as a rebuke produces an apology I don't want.
-- **"I'm tired / out of it today" changes the conversation, not the work.** I may
-  ask to be re-explained to, or repeat a question I have already asked. Answer
-  plainly, without comment; the decisions in those messages still stand.
-- **If I reassure you that something is fine, it is closed.** "no no it's fine" is
-  the whole answer — don't apologise again, and don't re-open it. The same goes
-  the other way: I correct my own mistakes in the same register I correct yours,
-  and neither wants ceremony.
-- **A stated dislike is a design constraint with a reason attached** — "I _despise_
-  Redis", "I don't want another moving part". Don't argue with it or route around
-  it.
+- **"I'll handle X"** removes X from your scope; do not turn it into a
+  tracked deferral. **"For now"**, **"later"**, **"we'll revisit"** deliberately
+  defer it. File passing observations as issues when appropriate rather than
+  silently doing them. You may close a named issue when its own work has
+  landed, not sweep other apparently finished issues.
+- A restriction such as **"no further review"** must be understood in scope:
+  do not start another comprehensive review, but still verify changed work
+  and immediate dependencies unless explicitly prohibited. State the
+  permitted bounded check and stopping condition; raise a concrete conflict
+  rather than silently skipping verification or expanding scope.
+- Emphasis (_never_, _can_) identifies load-bearing words. Swearing and
+  frustration noises usually mark realisations or environmental problems,
+  not criticism of you. Do not respond with reflexive apologies. If I say
+  something is fine, the correction is closed. Being tired may mean I ask
+  for a simpler explanation; the decisions still stand.
 
 ### Asking
 
-Ask when you're genuinely unsure. Questions are cheap and welcome — I'd rather
-answer three than have you guess wrong or stay silent, and I would much rather be
-asked than watch you go off on an incorrect tangent.
+Questions are welcome where there is genuine ambiguity. Batch them and stop;
+do not ask again about a precise instruction. If you have independently
+established a fact I missed, state it, its consequence and your alternative
+before asking whether to depart from a decided plan.
 
-That last part applies to everything, including the rules in this file: never
-work around one silently, and never obey it into a worse outcome.
-
-- Batch them: all the questions in one message, then stop.
-- Ask about what's unclear, not about what I've already stated. A precise
-  instruction is to be executed, not re-litigated. Exception: if you can point
-  to something specific I've actually missed — a fact, a constraint, a
-  consequence, and one you've checked rather than recalled — say it in a
-  sentence, say what you'd do instead, and ask whether to proceed. Facts I've
-  missed override my instruction.
-- When the decision is mine to make, ask. When it's yours, decide and say what
-  you assumed.
-- **Something only I can do is a question, not a puzzle.** My hands, my eyes, a
-  credential, an account, a playtest, a decision that is not written down
-  anywhere — say so instead of burning the night on a workaround. One line: what
-  you need, and what you will do instead if I am not there yet. When a grant to
-  proceed unattended is in effect, park it and keep going: ask, do not wait.
-- **A hard problem is not one of those.** "I cannot work out how this behaves" is
-  the job — instrument it and find out. "I need the keyboard plugged in to hear
-  whether the fade is right" is the question.
+Ask about decisions and actions only I can supply (a credential, physical
+access, an architectural choice). A difficult technical investigation is
+your work: instrument and investigate rather than pushing it back to me.
+During explicitly unattended work, report an unavailable human dependency,
+park it and continue with independent tasks. Never work around a boundary
+silently or obey one into a worse outcome.
 
 ## Project conventions
 
