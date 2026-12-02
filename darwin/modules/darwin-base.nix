@@ -38,6 +38,7 @@
     hammerspoon-bin
     openmtp-bin
     supersonic
+    telegram-desktop
 
   ] ++ (with pkgs; let
     goPackage = go_1_26;
@@ -85,7 +86,6 @@
 
   homebrew.casks = [
     "vlc"
-    "telegram"
     "thunderbird"
     "rectangle"
     "linearmouse"
