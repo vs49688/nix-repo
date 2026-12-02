@@ -171,7 +171,7 @@ in
           ];
           lifecycle = "lazy-keep-alive";
         };
-
+      } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         rea = {
           command = lib.getExe' pkgs.util-linux "unshare";
           args = [
@@ -222,8 +222,10 @@ in
 
     # REA's workflow instructions ship inside the package; they are versioned
     # against the same catalog the server advertises.
-    home.file.".pi/agent/skills/reverse-engineer-anything".source =
-      "${pkgs.rea-agents}/lib/node_modules/rea-agents/skills/reverse-engineer-anything";
+    home.file.".pi/agent/skills/reverse-engineer-anything" =
+      lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+        source = "${pkgs.rea-agents}/lib/node_modules/rea-agents/skills/reverse-engineer-anything";
+      };
 
     home.file.".pi/agent/skills/pdf-to-text".source = ./pdf-to-text;
     home.file.".pi/agent/skills/forgejo-api".source = ./forgejo-api;
