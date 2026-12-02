@@ -230,6 +230,7 @@ in
     home.file.".pi/agent/skills/pdf-to-text".source = ./pdf-to-text;
     home.file.".pi/agent/skills/forgejo-api".source = ./forgejo-api;
     home.file.".pi/agent/skills/house-conventions".source = ./house-conventions;
+    home.file.".pi/agent/skills/git-conventions".source = ./git-conventions;
 
     home.file.".pi/agent/skills/security-audit".source = "${config.settings.pi.packages.cloudflare-security-audit-skill}/skills/security-audit";
 
