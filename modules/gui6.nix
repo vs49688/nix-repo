@@ -136,6 +136,9 @@ in
 
   programs.cdemu.gui = lib.mkDefault true;
 
+  services.speechd.enable = false; # Enabled by services.orca
+  services.orca.enable = false; # Enabled implicitly by plasma
+
   networking.networkmanager.enable = lib.mkDefault true;
 
   ##
