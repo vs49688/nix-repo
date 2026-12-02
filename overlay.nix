@@ -139,6 +139,11 @@ in (({
 
   apple-sf-pro-font = super.callPackage ./pkgs/apple-sf-pro-font { };
 
+  ##
+  # Darwin
+  ##
+  hammerspoon-bin = super.callPackage ./pkgs/hammerspoon-bin { };
+
 }) // (super.lib.optionalAttrs (!asFlake) {
   inherit xash3d-fwgs;
 
@@ -147,8 +152,6 @@ in (({
   linearmouse-bin = throw "linearmouse-bin has been removed, use nix-darwin with Brew";
 
   scroll-reverser-bin = throw "scroll-reverser-bin has been removed, use nix-darwin with Brew";
-
-  hammerspoon-bin = throw "hammerspoon-bin has been removed, use nix-darwin with Brew";
 
   ##
   # Package sets, can't be used in flake packages.*
