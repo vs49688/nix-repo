@@ -144,6 +144,7 @@ in (({
   ##
   hammerspoon-bin = super.callPackage ./pkgs/hammerspoon-bin { };
 
+  openmtp-bin = super.callPackage ./pkgs/openmtp-bin { };
 }) // (super.lib.optionalAttrs (!asFlake) {
   inherit xash3d-fwgs;
 
