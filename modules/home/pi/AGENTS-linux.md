@@ -20,7 +20,8 @@ what you need to know before you write anything:
   either will fail rather than misbehave, and the fix is to change the sandbox, not to
   go looking for a bug in the app.
 - Background processes die with the session (`--unshare-pid`, `--die-with-parent`), so
-  a long build runs alongside your work but not past the end of it.
+  a long build runs alongside your work but not past the end of it. Prefer killing
+  a known PID: `pkill -f` can match the shell or tool invocation containing its pattern.
 - There is no `~/.ssh` and no signing key in here: commits are unsigned and stay that
   way.
 - Memory is the host's, zram included. Nearly-full swap and a low `free` figure are
