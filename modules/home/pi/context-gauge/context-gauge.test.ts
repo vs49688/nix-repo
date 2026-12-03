@@ -137,7 +137,7 @@ describe("band messages", () => {
     expect(h.sent[0].message.customType).toBe("context-gauge");
     expect(h.sent[0].message.display).toBe(true);
     expect(h.sent[0].message.content).toBe(
-      "[context-gauge] Context waypoint: 72.0% used — 720 / 1,000 tokens (28% left).",
+      "[context-gauge] Context waypoint: 72.0% used — 720 / 1,000 tokens (28% left) (Δ +170 tokens).",
     );
     expect(h.sent[0].message.details).toEqual({ band: 70, tokens: 720, window: 1000, pct: 72 });
   });
@@ -198,12 +198,25 @@ describe("band messages", () => {
     expect(h.sent[0].message.details.band).toBe(50);
   });
 
-  test("does not fire when the reading is unavailable", async () => {
+  test("stays quiet when no reading was ever available", async () => {
+    const h = harness(undefined);
+    await h.start();
+    await h.turn();
+    expect(h.sent).toHaveLength(0);
+  });
+
+  test("reports a lost reading once, then stays quiet", async () => {
     const h = harness(usage(550, 1000));
     await h.start();
     h.setUsage(undefined);
     await h.turn();
-    expect(h.sent).toHaveLength(0);
+
+    expect(h.sent).toHaveLength(1);
+    expect(h.sent[0].message.content).toContain("treat usage as unknown");
+    expect(h.sent[0].options).toEqual({ triggerTurn: false });
+
+    await h.turn();
+    expect(h.sent).toHaveLength(1);
   });
 
   test("fires on the first turn when session_start never seeded", async () => {
@@ -252,5 +265,80 @@ describe("/context command", () => {
     expect(h.notified[0].type).toBe("info");
     expect(h.notified[0].message).toContain("12.3% used — 12,345 / 100,000 tokens");
     expect(h.notified[0].message).toContain('"percent":12.345');
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+describe("per-turn readings", () => {
+  test("are off unless the command turns them on", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    h.setUsage(usage(300, 1000));
+    await h.turn();
+    expect(h.sent).toHaveLength(0);
+  });
+
+  test("report usage once it has moved by the floor", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    await h.pi.command.handler("on", h.ctx);
+
+    h.setUsage(usage(102, 1000)); // 10.2%: +0.2 points, below the floor
+    await h.turn();
+    expect(h.sent).toHaveLength(0);
+
+    h.setUsage(usage(108, 1000)); // 10.8%: +0.8 points from the last report
+    // Δ is measured from the last message (100 tokens), not the skipped turn.
+    await h.turn();
+    expect(h.sent).toHaveLength(1);
+    expect(h.sent[0].message.content).toBe(
+      "[context-gauge] 10.8% used, 892 tokens left (Δ +8 tokens). " +
+        "This is the authoritative measurement; it supersedes any estimate you have formed.",
+    );
+    expect(h.sent[0].options).toEqual({ triggerTurn: false });
+  });
+
+  test("a low band crossing reports as a reading, not a waypoint", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    await h.pi.command.handler("on", h.ctx);
+    h.setUsage(usage(550, 1000));
+    await h.turn();
+
+    expect(h.sent).toHaveLength(1);
+    expect(h.sent[0].message.content).toContain("55.0% used");
+    expect(h.sent[0].message.content).not.toContain("Context waypoint");
+  });
+
+  test("a wrap-up band still gets its waypoint while per-turn is on", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    await h.pi.command.handler("on", h.ctx);
+    h.setUsage(usage(850, 1000));
+    await h.turn();
+
+    expect(h.sent).toHaveLength(1);
+    expect(h.sent[0].message.content).toContain("Context waypoint");
+    expect(h.sent[0].message.content).toContain("Consider compacting");
+  });
+
+  test("say so when the baseline was reset by a window change", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    await h.pi.command.handler("on", h.ctx);
+    h.setUsage({ tokens: 500, contextWindow: 2000, percent: 25 });
+    await h.turn();
+    expect(h.sent).toHaveLength(1);
+    expect(h.sent[0].message.content).toContain("(baseline reset)");
+  });
+
+  test("`off` stops them again", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    await h.pi.command.handler("on", h.ctx);
+    await h.pi.command.handler("off", h.ctx);
+    h.setUsage(usage(400, 1000));
+    await h.turn();
+    expect(h.sent).toHaveLength(0);
   });
 });
