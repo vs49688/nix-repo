@@ -426,14 +426,21 @@
         "files.autoSave" = "onFocusChange";
 
         "git.openRepositoryInParentFolders" = "never";
+        "git.blame.editorDecoration.enabled" = true;
 
         "update.titleBar" = false;
         "update.showReleaseNotes" = false;
         "update.mode" = "none";
 
+        "telemetry.feedback.enabled" = false;
+        "telemetry.telemetryLevel" = "off";
+
         "clangd.enable" = true;
         "clangd.checkUpdates" = false;
         "clangd.path" =  lib.getExe' pkgs.llvmPackages_latest.clang-tools "clangd";
+
+        "redhat.telemetry.enabled" = false;
+        "ansible.lightspeed.enabled" = false;
 
         "[nix]" = {
           "editor.tabSize" = 2;
