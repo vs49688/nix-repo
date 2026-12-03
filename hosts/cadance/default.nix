@@ -482,7 +482,6 @@ in
     settings.PasswordAuthentication = true; # Paired with OTP
 
     hostKeys = [
-      { path = "/data/root/ssh_host_ed25519_key"; type = "ed25519"; }
       { path = "/data/root/ssh_host_rsa_key";     type = "rsa"; }
       {
         path = "/data/root/ssh_host_mldsa44_ed25519_key";
