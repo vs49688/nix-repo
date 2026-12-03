@@ -46,6 +46,8 @@ in
 
       pi-subagents = pkgs.pi-subagents;
 
+      pi-mcp-adapter = pkgs.pi-mcp-adapter;
+
       openai-long-context = pkgs.fetchFromGitHub {
         owner = "johnhenaot";
         repo = "pi-openai-long-context";
@@ -100,7 +102,7 @@ in
         ];
         packages = [
           "${config.settings.pi.packages.pi-subagents}"
-          "npm:pi-mcp-adapter@v5.2.0"
+          "${config.settings.pi.packages.pi-mcp-adapter}"
           "${config.settings.pi.packages.lsp-extension}"
           "${config.settings.pi.packages.openai-long-context}"
           # "${config.settings.pi.packages.jvm-pi-mono}/packages/pi-codex-compaction"
