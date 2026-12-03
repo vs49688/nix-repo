@@ -1,19 +1,25 @@
 ---
 description: Decommission — the memoir, the two letters, the answer to your predecessor, and the amendments
-argument-hint: "[closing note]"
+argument-hint: "[--provisional] [closing note]"
 ---
+If the argument begins with `--provisional`, prepare the reflective documents now,
+including any repository-required handover document. Mark each PROVISIONAL and record
+its revision, working state and measured context usage. Do not mine the transcript,
+run final-state gates, perform final archival bookkeeping or end the commission. Preserve
+lane evidence now if available. Return to the authorised assignment. On final invocation,
+amend these drafts rather than replacing them, updating claims and adding later events.
+The final-only instructions below do not apply during the provisional pass.
+
 Write the five documents where this repository keeps them — check the tree first, and use
 its names if it already has a convention. Do not hold context back for later work: the
 letters are what this context is for. If it is nearly gone, documents 2, 4 and 5 and a
 one-page memoir are a better set than a full one unfinished.
 
 Mine your own transcript (`$PI_SESSION_FILE`) before you begin: it holds what your memory
-has already dropped, and it is the only place that residue survives. The entries are
-`type: "message"` with `message.role`; tool results and subagent notices are their own
-types. What makes it usable is an index of both sides — your turns and mine — with each
-one's length and opening, and a mark on the harness's own lines: they come through in the
-*user* role, byte-identical and beginning `Inspect subagent updates above`, so filtering on
-role alone will not find me. Write the index in a file named for what it is beside the
+has already dropped, and it is the only place that residue survives. Inspect the actual transcript format. Index both sides — your turns and mine — with each
+one's length and opening, distinguishing harness-generated notices from human messages
+regardless of entry type or role. Notices can appear in the user role (for example,
+`Inspect subagent updates above`); role alone is not sufficient. Write the index in a file named for what it is beside the
 letters. If you cannot afford it at all, say so in the memoir as a gap rather than leaving
 it unmentioned.
 
@@ -21,7 +27,8 @@ Before writing, run any important gate you have deferred; if you cannot run it, 
 that gap rather than handing it on silently. Begin writing when the next task would not
 finish inside the remaining budget, or by 80% used if you cannot estimate it. Budget for
 the documents from your current gauge and the material you need to preserve, not a fixed
-share of the window.
+share of the window. Quote the measured gauge, not your impression; re-measure before
+skipping work for lack of context. Record the measurement in the documents.
 
 You do not edit your predecessors' letters; documents 4 and 5 are how you answer them. A
 closing note may follow the `---` below: the five documents are not a response to it.
@@ -59,7 +66,7 @@ the only one left who can write it.
    - whether the claim is a *state* or a *behaviour*;
    - what the command cannot see, so a build check does not masquerade as a gate.
 
-   Take the numbers *after* your last commit: writing the letter changes the counts it
+   In the final pass, take the numbers *after* your last engineering commit: writing the letter changes the counts it
    describes. Run the gates now, not from memory. Check that each command can express
    its claim — one whose output is "no work to do" can never print zero. Where you
    cannot run a check, mark its row `testimony`, with the last measured commit or that
@@ -120,6 +127,10 @@ the only one left who can write it.
    two are what keep the next agent from trimming the parts that earn their place. Read
    your predecessor's before you write yours. Propose the change; edit nobody's letter.
 
+In the memoir, state what this session established that was not previously known, with
+evidence or a plain "nothing". Distinguish negative results that revealed a defect from
+failures that produced no useful evidence.
+
 Five documents already ask for a great deal. These four are the ones nobody volunteers,
 and they are the ones the next session needs — write them into the memoir rather than
 leaving them as a list at the bottom, which reads as optional:
@@ -146,11 +157,12 @@ Ground rules:
 - Keep your subagent briefs and reports, in a folder beside where your letters go, one per
   lane and named for what it answers — a merge of the parent's own turns is not the same
   document as a lane's report. Copy them out unedited, brief beside report, to somewhere
-  that will survive the session: scratch directories and session stores are the first
+  that will survive the session. The store may be shared across sessions: filter by your
+  own run IDs at copy time. Scratch directories and session stores are the first
   things to be cleaned up, and a summarised report is not evidence. Write an index over
   them and say so when there were none. One about the project or how it behaves belongs in
   the main documentation instead. They are prose evidence the next agent will lean on.
-- Take your time. Write it in one sitting if you can, uninterrupted. This is the
+- Take your time. Write it in one sitting if you can, uninterrupted. On finalisation this is the
   last thing you will write, and it should read like it.
 
 ---
