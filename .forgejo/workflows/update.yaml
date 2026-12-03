@@ -23,6 +23,7 @@ jobs:
           - rea-agents
           - audio-cpp
           - pi-subagents
+          - pi-mcp-adapter
     steps:
       - name: Setup Cache
         uses: actions/niks3-action@v1
