@@ -116,6 +116,7 @@ in
       hostKeys = [
         "/boot/ssh_host_rsa_key"
         "/boot/ssh_host_ecdsa_key"
+        "/boot/ssh_host_mldsa44_ed25519_key"
       ];
     };
   };
@@ -484,6 +485,10 @@ in
     hostKeys = [
       { path = "/data/root/ssh_host_ed25519_key"; type = "ed25519"; }
       { path = "/data/root/ssh_host_rsa_key";     type = "rsa"; }
+      {
+        path = "/data/root/ssh_host_mldsa44_ed25519_key";
+        type = "mldsa44-ed25519";
+      }
     ];
   };
 
