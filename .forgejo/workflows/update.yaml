@@ -22,6 +22,7 @@ jobs:
           - kuna
           - rea-agents
           - audio-cpp
+          - pi-subagents
     steps:
       - name: Setup Cache
         uses: actions/niks3-action@v1
