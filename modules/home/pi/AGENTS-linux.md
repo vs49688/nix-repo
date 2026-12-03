@@ -27,3 +27,7 @@ what you need to know before you write anything:
 - Memory is the host's, zram included. Nearly-full swap and a low `free` figure are
   normal, and `MemAvailable` is the number that matters — but you share that RAM with
   the machine, so a wide `nix build -j` can genuinely hurt it.
+- The namespace keeps the mounts it was created with. A system rebuild replaces
+  what some of them point at, so a bound path can go empty or missing mid-session
+  with nothing wrong in its configuration: restart the session rather than
+  concluding the file is gone.
