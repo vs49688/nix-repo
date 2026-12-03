@@ -97,7 +97,7 @@ in
           "-builtin:mcp"
         ];
         packages = [
-          "npm:pi-subagents@v0.77.0"
+          "npm:pi-subagents@v0.90.0"
           "npm:pi-mcp-adapter@v5.2.0"
           "${config.settings.pi.packages.lsp-extension}"
           "${config.settings.pi.packages.openai-long-context}"
