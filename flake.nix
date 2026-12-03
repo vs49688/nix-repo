@@ -260,6 +260,37 @@
     '';
 
     ##
+    # The packaged extensions are loaded the way Pi loads them, with a fresh
+    # HOME and no NODE_PATH. Neither declares its tools at load time -- 0.90
+    # activates them per session -- so this asserts that the entry transpiles and
+    # every runtime dependency resolves, which is the failure that leaves `pi
+    # --version` working while sessions die.
+    ##
+    checks.x86_64-linux.pi-subagents = let
+      pkgs = self.inputs.nixpkgs.legacyPackages.x86_64-linux;
+    in pkgs.runCommandLocal "check-pi-subagents" {
+      nativeBuildInputs = [ pkgs.nodejs ];
+    } ''
+      export HOME="$TMPDIR/home"
+      mkdir -p "$HOME"
+      unset NODE_PATH
+      node ${./pkgs/pi-extension-check/check-load.mjs} ${self.packages.x86_64-linux.pi-subagents} ${pkgs.pi-coding-agent}
+      touch $out
+    '';
+
+    checks.x86_64-linux.pi-mcp-adapter = let
+      pkgs = self.inputs.nixpkgs.legacyPackages.x86_64-linux;
+    in pkgs.runCommandLocal "check-pi-mcp-adapter" {
+      nativeBuildInputs = [ pkgs.nodejs ];
+    } ''
+      export HOME="$TMPDIR/home"
+      mkdir -p "$HOME"
+      unset NODE_PATH
+      node ${./pkgs/pi-extension-check/check-load.mjs} ${self.packages.x86_64-linux.pi-mcp-adapter} ${pkgs.pi-coding-agent}
+      touch $out
+    '';
+
+    ##
     # I actively despise this shit OS.
     # How do they manage to make it so f***ing user-unfriendly?
     ##
