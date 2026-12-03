@@ -119,7 +119,10 @@ How the work gets done, across all the repos.
   instrument substitutes for the semantic reasoning the task asked for. When you
   report a verification, say what the instrument establishes and which relevant
   properties it does not measure.
-- **When in doubt, instrument and run rather than theorise.**
+- **When in doubt, instrument and run rather than theorise.** Preserve the method,
+  results and necessary reproducer of consequential experiments outside scratch
+  storage. Before teardown, identify what must survive and verify its preservation;
+  a digest identifies an artefact but does not preserve it.
 - **If something looks wrong, find out why.** Never ignore an anomaly.
 - **No hacks, no filtering, no suppression, no workarounds patched onto wrong
   foundations.** If the foundation is wrong, say so.
