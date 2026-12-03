@@ -420,6 +420,7 @@
 
         "terminal.integrated.shellIntegration.enabled" = false;
         "terminal.integrated.stickyScroll.enabled" = false;
+        "terminal.integrated.allowChords" = false;
 
         "explorer.confirmDragAndDrop" = false;
 
