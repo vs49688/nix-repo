@@ -115,7 +115,6 @@ in
       # NB: These are copied into the nix store
       hostKeys = [
         "/boot/ssh_host_rsa_key"
-        "/boot/ssh_host_ecdsa_key"
         "/boot/ssh_host_mldsa44_ed25519_key"
       ];
     };
