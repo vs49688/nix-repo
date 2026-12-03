@@ -395,6 +395,7 @@
         pkgs.vscode-extensions.bbenoist.nix
         pkgs.vscode-extensions.ms-vscode.cmake-tools
         pkgs.vscode-extensions.llvm-vs-code-extensions.vscode-clangd
+        pkgs.vscode-extensions.golang.go
         pkgs.ms-vscode-vs-keybindings
       ];
 
@@ -446,6 +447,9 @@
         "[nix]" = {
           "editor.tabSize" = 2;
         };
+
+        "go.showWelcome" = false;
+        "go.survey.prompt" = false;
       };
     };
   };
