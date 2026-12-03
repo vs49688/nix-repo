@@ -44,6 +44,8 @@ in
 
       lsp-extension = pkgs.pi-lsp-extension;
 
+      pi-subagents = pkgs.pi-subagents;
+
       openai-long-context = pkgs.fetchFromGitHub {
         owner = "johnhenaot";
         repo = "pi-openai-long-context";
@@ -97,7 +99,7 @@ in
           "-builtin:mcp"
         ];
         packages = [
-          "npm:pi-subagents@v0.90.0"
+          "${config.settings.pi.packages.pi-subagents}"
           "npm:pi-mcp-adapter@v5.2.0"
           "${config.settings.pi.packages.lsp-extension}"
           "${config.settings.pi.packages.openai-long-context}"

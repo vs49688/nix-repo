@@ -46,6 +46,8 @@ in (({
 
   pi-lsp-extension = super.callPackage ./pkgs/pi-lsp-extension { };
 
+  pi-subagents = super.callPackage ./pkgs/pi-subagents { };
+
   ms-vscode-vs-keybindings = super.callPackage ./pkgs/vscode-extensions/ms-vscode.vs-keybindings { };
 
   jdownloader = super.callPackage ./pkgs/jdownloader {
