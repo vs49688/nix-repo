@@ -424,6 +424,7 @@
         "terminal.integrated.allowChords" = false;
 
         "explorer.confirmDragAndDrop" = false;
+        "explorer.autoReveal" = false;
 
         "files.autoSave" = "onFocusChange";
 
