@@ -447,6 +447,12 @@
 
         "[nix]" = {
           "editor.tabSize" = 2;
+          "editor.insertSpaces" = true;
+        };
+
+        "[yaml]" = {
+          "editor.tabSize" = 2;
+          "editor.insertSpaces" = true;
         };
 
         "go.showWelcome" = false;
