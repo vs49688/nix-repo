@@ -458,6 +458,8 @@
         "go.showWelcome" = false;
         "go.survey.prompt" = false;
       };
+
+      mutableUserSettings = true;
     };
   };
 }
