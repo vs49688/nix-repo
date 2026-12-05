@@ -23,6 +23,20 @@
   '';
 
   piScripts = pkgs.callPackage ./scripts { };
+
+  openaiContextPolicies = {
+    "gpt-6.2-sol"   = { window = 272000; compactAt = 240000; keep = 60000; };
+    "gpt-6.2-astra" = { window = 272000; compactAt = 240000; keep = 80000; };
+
+    "gpt-6.1-terra" = { window = 272000; compactAt = 240000; keep = 40000; };
+    # https://developers.openai.com/api/docs/models/gpt-6.1-sol
+    # > GPT-6.1 Sol uses a default context window of 500K tokens in Codex and ChatGPT Work.
+    "gpt-6.1-sol"   = { window = 500000; compactAt = 450000; keep = 150000; };
+
+    "gpt-6-luna"    = { window = 272000; compactAt = 240000; keep = 30000; };
+    "gpt-6-sol"     = { window = 272000; compactAt = 240000; keep = 60000; };
+    "gpt-6-astra"   = { window = 272000; compactAt = 240000; keep = 80000; };
+  };
 in
 {
   options.programs.pi-coding-agent.mcpServers = with lib; mkOption {
@@ -47,13 +61,6 @@ in
       pi-subagents = pkgs.pi-subagents;
 
       pi-mcp-adapter = pkgs.pi-mcp-adapter;
-
-      openai-long-context = pkgs.fetchFromGitHub {
-        owner = "johnhenaot";
-        repo = "pi-openai-long-context";
-        rev = "8c4cccdf296805f12053558d9dd671ad579fc53a";
-        hash = "sha256-SbX0mvyyHk5wVDbJnzWBR9tI9iI7R8DNdEhlPBOPvdI=";
-      };
 
       jvm-pi-mono = pkgs.fetchFromGitHub {
         owner = "jvm";
@@ -106,7 +113,6 @@ in
           "${config.settings.pi.packages.pi-subagents}"
           "${config.settings.pi.packages.pi-mcp-adapter}"
           "${config.settings.pi.packages.lsp-extension}"
-          "${config.settings.pi.packages.openai-long-context}"
           # "${config.settings.pi.packages.jvm-pi-mono}/packages/pi-codex-compaction"
         ];
 
@@ -121,6 +127,20 @@ in
           enabled = false;
           reserveTokens =  100000;
           keepRecentTokens = 300000;
+
+          modelOverrides = let
+            openaiCompactionOverrides = lib.mapAttrs' (name: policy:
+              lib.nameValuePair "openai/${name}" {
+                reserveTokens = policy.window - policy.compactAt;
+                keepRecentTokens = policy.keep;
+              }
+            ) openaiContextPolicies;
+          in openaiCompactionOverrides // {
+            "deepseek/deepseek-flash" = {
+              keepRecentTokens = 300000;
+              reserveTokens = 100000;
+            };
+          };
         };
       };
 
@@ -155,6 +175,12 @@ in
           models = [
             (mkDeepseekModel "deepseek-flash")
           ];
+        };
+
+        providers.openai = {
+          modelOverrides = lib.mapAttrs (_: policy: {
+            contextWindow = policy.window;
+          }) openaiContextPolicies;
         };
       };
 
