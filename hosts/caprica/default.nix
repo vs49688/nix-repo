@@ -36,6 +36,8 @@ in
   boot.zfs.package = pkgs.zfs_2_4;
   boot.kernelPackages = pkgs.linuxPackages_6_18;
 
+  settings.sops.enable = true;
+
   networking.hostName = "CAPRICA";
   networking.hostId   = "100b9bbe";
 
@@ -204,18 +206,6 @@ in
 
   boot.zfs.requestEncryptionCredentials = [ "caprica/private" ];
   boot.zfs.forceImportAll = true; # Only adds the -f flag to "zpool import", doesn't import ALL pools.
-
-  services.openssh.hostKeys = [
-    {
-      path = "/data/etc/ssh/ssh_host_ed25519_key";
-      type = "ed25519";
-    }
-    {
-      path = "/data/etc/ssh/ssh_host_rsa_key";
-      type = "rsa";
-      bits = 4096;
-    }
-  ];
 
   environment.persistence."/data" = {
     enable = true;
