@@ -200,7 +200,7 @@
     # - Most machines have shitty speakers so just do this for all.
     ##
     services.easyeffects.enable = lib.mkDefault true;
-    services.easyeffects.preset = "Advanced Auto Gain";
+    services.easyeffects.preset = lib.mkDefault "Advanced Auto Gain";
     services.easyeffects.extraPresets = {
       "Advanced Auto Gain" = builtins.fromJSON (builtins.readFile ./AdvancedAutoGain.json);
     };
