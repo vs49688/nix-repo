@@ -20,6 +20,8 @@
     "appledrm.show_notch=1"
   ];
 
+  settings.sops.enable = true;
+
   hardware.graphics.enable32Bit = false;
   services.xserver.dpi = 192;
   hardware.cpu.intel.updateMicrocode = false;
