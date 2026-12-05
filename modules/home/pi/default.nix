@@ -92,6 +92,8 @@ in
           ("\n" + builtins.readFile ./AGENTS-linux.md);
 
       settings = {
+        "$schema" = "https://pi.dev/schemas/settings.schema.json";
+
         theme = "dark";
         defaultProvider = "deepseek";
         defaultModel = "deepseek-flash";
@@ -144,6 +146,8 @@ in
           };
         };
       in {
+        "$schema" = "https://pi.dev/schemas/models.schema.json";
+
         providers.deepseek = {
           baseUrl = "https://api.deepseek.com";
           api = "openai-completions";
