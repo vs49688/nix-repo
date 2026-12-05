@@ -137,13 +137,7 @@ in
   boot.zfs.requestEncryptionCredentials = [ "cadance/private" "candystor/storage" "scratch/private" ];
   boot.zfs.forceImportAll = true; # Only adds the -f flag to "zpool import", doesn't import ALL pools.
 
-  # These two are overridden privately.
-  sops.defaultSopsFile = lib.mkDefault "/secrets/cadance.yaml";
-  sops.validateSopsFiles = lib.mkDefault false;
-
-  sops.age.sshKeyPaths = [
-    "/data/root/ssh_host_ed25519_key"
-  ];
+  settings.sops.enable = true;
 
   sops.secrets."open-webui/env" = {
     restartUnits = [ "open-webui.service" ];
@@ -232,7 +226,7 @@ in
     restartUnits = [ "lldap.service" ];
 
     format = "binary";
-    sopsFile = lib.mkDefault "/secrets/lldap_server_key";
+    sopsFile = ./lldap_server_key;
   };
 
   sops.secrets."authelia/ldap_password" = {
@@ -480,14 +474,6 @@ in
   services.openssh = {
     settings.X11Forwarding = false;
     settings.PasswordAuthentication = true; # Paired with OTP
-
-    hostKeys = [
-      { path = "/data/root/ssh_host_rsa_key";     type = "rsa"; }
-      {
-        path = "/data/root/ssh_host_mldsa44_ed25519_key";
-        type = "mldsa44-ed25519";
-      }
-    ];
   };
 
   security.pam.oath.usersFile = "/etc/nixos/users.oath";
@@ -588,7 +574,7 @@ in
     offlineimap = {
       remoteHost = lib.mkDefault "imap.example.com";
       remoteUser = lib.mkDefault "backupuser@example.com";
-      passwordFile = lib.mkDefault "/secrets/email-backup-password";
+      passwordFile = config.sops.secrets."mail-backup/com-zanevaniperen-backup-cadance".path;
     };
   };
 
