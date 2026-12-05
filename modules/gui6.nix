@@ -34,7 +34,6 @@ in
 
     # Comms
     #nheko
-    telegram-desktop
 
     # Graphics
     gimp

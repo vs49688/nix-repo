@@ -154,6 +154,7 @@
     transmission_4-qt
     weechat
     signal-desktop
+    telegram-desktop
 
     # Office
     gnucash
