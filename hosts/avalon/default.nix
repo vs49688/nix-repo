@@ -45,6 +45,7 @@
 
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   hardware.nvidia.modesetting.enable = true;
+  hardware.graphics.enable32Bit = false;
 
   services.fail2ban.enable = true;
   services.fail2ban.ignoreIP = [
