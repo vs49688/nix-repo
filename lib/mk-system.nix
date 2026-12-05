@@ -8,6 +8,7 @@ rec {
       home-manager.nixosModules.home-manager
       self.outputs.nixosModules.nixos-base
       self.outputs.nixosModules.default
+      self.outputs.nixosModules.sops
       self.inputs.impermanence.nixosModules.impermanence
       self.inputs.sops-nix.nixosModules.sops
       ({ config, ... }: let
