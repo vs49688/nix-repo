@@ -23,7 +23,6 @@ in
     ungoogled-chromium
 
     # "Office" Packages
-    libreoffice
     xournalpp
     thunderbird
     remmina
