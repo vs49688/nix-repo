@@ -18,10 +18,6 @@ in
   programs.k3b.enable = lib.mkDefault true;
 
   environment.systemPackages = with pkgs; [
-    # Web Browsers
-    # firefox is handled by programs.firefox.enable.
-    ungoogled-chromium
-
     # "Office" Packages
     xournalpp
     thunderbird

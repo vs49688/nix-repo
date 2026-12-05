@@ -58,6 +58,8 @@
   in (with pkgs; [
     myPy
 
+    ungoogled-chromium
+
     # Sysadmin
     ansible
     opentofu
