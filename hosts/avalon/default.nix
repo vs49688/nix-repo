@@ -56,7 +56,6 @@
 
   environment.systemPackages = with pkgs; [
     gzdoom
-    scummvm
   ];
 
   services.smartd = {
