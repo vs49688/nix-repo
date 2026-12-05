@@ -358,6 +358,16 @@
         };
       };
 
+      krdpserverrc = {
+        General = {
+          Autostart = true;
+          # TODO: generate and store in sops
+          # Certificate=/home/zane/.local/share/krdpserver/krdp.crt
+          # CertificateKey=/home/zane/.local/share/krdpserver/krdp.key
+          SystemUserEnabled = true;
+        };
+      };
+
       # MORNINGSTAR
       kcminputrc.Libinput."1267"."12693"."ELAN0676:00 04F3:3195 Touchpad" = {
         DisableWhileTyping = false;
