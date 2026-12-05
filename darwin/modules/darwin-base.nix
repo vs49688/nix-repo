@@ -6,11 +6,11 @@
   '';
 
   nix.settings.substituters = [
-    "https://cadance.vs49688.net/cache"
+    "https://cache.vs49688.net"
   ];
 
   nix.settings.trusted-public-keys = [
-    "cadance.vs49688,net-1:EQcyD9wxzTEdAuqCHbRZUx09b++wE7eA7VZ+7M55npU="
+    "cache-vs49688-net-1:Xjaahyq7Wg/9WbLvLpnyIpRYi0PMruu0OLmcz7xbLVg="
   ];
 
   nixpkgs.config.allowUnfree = true;
