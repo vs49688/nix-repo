@@ -29,6 +29,8 @@
   # '';
 
 
+  settings.sops.enable = true;
+
   users.mutableUsers = false;
   users.users.root.hashedPasswordFile = "/data/passwords/root";
 
