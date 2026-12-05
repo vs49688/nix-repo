@@ -52,10 +52,10 @@ in {
         path = config.sops.secrets."ssh/host/rsa".path;
         type = "rsa";
       }
-      {
-        path = config.sops.secrets."ssh/host/ed25519".path;
-        type = "ed25519";
-      }
+      # {
+      #   path = config.sops.secrets."ssh/host/ed25519".path;
+      #   type = "ed25519";
+      # }
       {
         path = config.sops.secrets."ssh/host/mldsa44-ed25519".path;
         type = "mldsa44-ed25519";
