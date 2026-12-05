@@ -34,6 +34,8 @@
   boot.zfs.package = pkgs.zfs_2_4;
   boot.kernelPackages = pkgs.linuxPackages_6_18;
 
+  settings.sops.enable = true;
+
   security.tpm2.enable = true;
   security.tpm2.pkcs11.enable = true;
   security.tpm2.tctiEnvironment.enable = true;
@@ -152,18 +154,6 @@
   services.thermald.enable = true;
 
   system.stateVersion = "22.05";
-
-  services.openssh.hostKeys = [
-    {
-      path = "/data/etc/ssh/ssh_host_ed25519_key";
-      type = "ed25519";
-    }
-    {
-      path = "/data/etc/ssh/ssh_host_rsa_key";
-      type = "rsa";
-      bits = 4096;
-    }
-  ];
 
   services.postgresql.enable = true;
   services.postgresql.package = pkgs.postgresql_18;
