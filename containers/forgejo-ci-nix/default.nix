@@ -32,7 +32,7 @@ callPackage ./docker.nix {
 
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "cadance.vs49688,net-1:EQcyD9wxzTEdAuqCHbRZUx09b++wE7eA7VZ+7M55npU="
+      "cache-vs49688-net-1:Xjaahyq7Wg/9WbLvLpnyIpRYi0PMruu0OLmcz7xbLVg="
     ];
   };
 }
