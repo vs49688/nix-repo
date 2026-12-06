@@ -17,7 +17,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   src = npmTarball "narumitw" finalAttrs.pname finalAttrs.version
     "sha256-cZFZn1tX4pkgtmrM7g1wX7AjazYIOlt96uGU50mjgJo=";
 
-  patches = [ ./public-openai-compaction.patch ];
+  patches = [
+    ./public-openai-compaction.patch
+    ./request-timeout.patch
+  ];
   dontBuild = true;
 
   installPhase = ''

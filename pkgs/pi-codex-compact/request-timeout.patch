@@ -1,0 +1,149 @@
+diff --git a/README.md b/README.md
+index 7420aa6..4e9a44a 100644
+--- a/README.md
++++ b/README.md
+@@ -174,7 +174,7 @@ The session stores the provider ID, encrypted checkpoint, and bounded retained u
+ | Retained user text or Context Management output suffix | 64K approximate tokens by default; configurable from 8K to 128K |
+ | Settings file | 64 KiB |
+ | Transport retries | At most 2 |
+-| Request timeout | At most 10 minutes |
++| Request timeout | At most 60 minutes |
+ 
+ An individually oversized media item is dropped. The oldest fitting retained text item may be partially truncated to preserve newer context.
+ Context Management does not retain the original plaintext alongside its checkpoint and fails rather than truncating oversized post-checkpoint output. Hard byte ceilings are not configurable.
+diff --git a/dist/chunks/remote-context-management-BMSHEUTO.ts b/dist/chunks/remote-context-management-BMSHEUTO.ts
+index 5d53297..9d497c5 100644
+--- a/dist/chunks/remote-context-management-BMSHEUTO.ts
++++ b/dist/chunks/remote-context-management-BMSHEUTO.ts
+@@ -24,10 +24,9 @@ async function requestContextManagement(request) {
+   if (request.signal.aborted) throw abortError();
+   const controller = new AbortController();
+   const signal = AbortSignal.any([request.signal, controller.signal]);
+-  const timeout = setTimeout(
+-    () => controller.abort(new Error("Context management request timed out")),
+-    request.requestTimeoutMs ?? 3e5
+-  );
++  const timeoutMs = request.requestTimeoutMs ?? 3e5;
++  const timeoutError = new Error(`Client-side Context Management deadline reached (${timeoutMs / 1e3}s configured)`);
++  const timeout = setTimeout(() => controller.abort(timeoutError), timeoutMs);
+   const collector = createContextManagementCollector();
+   let sentInput;
+   let successes = 0;
+@@ -46,7 +45,7 @@ async function requestContextManagement(request) {
+       reasoningEffort: codexReasoningEffort(request),
+       transport: "sse",
+       cacheRetention: "none",
+-      timeoutMs: request.requestTimeoutMs ?? 3e5,
++      timeoutMs,
+       maxRetries: request.maxRetries ?? 2,
+       fetch: async (input, init) => {
+         const response = await baseFetch(input, {
+@@ -119,6 +118,10 @@ async function requestContextManagement(request) {
+     }
+     const replacementHistory = collector.finish();
+     return { item: replacementHistory[0], replacementHistory, promptInput: sentInput, usage };
++  } catch (error) {
++    // The stream may report a generic abort before the deadline race settles.
++    if (signal.reason === timeoutError) throw timeoutError;
++    throw error;
+   } finally {
+     clearTimeout(timeout);
+     if (onAbort) signal.removeEventListener("abort", onAbort);
+diff --git a/dist/chunks/settings-menu-OLOWF7KQ.ts b/dist/chunks/settings-menu-OLOWF7KQ.ts
+index 5551b98..630e468 100644
+--- a/dist/chunks/settings-menu-OLOWF7KQ.ts
++++ b/dist/chunks/settings-menu-OLOWF7KQ.ts
+@@ -109,7 +109,7 @@ function createCodexCompactMenu(runtime, options = {}) {
+             label: "Request timeout",
+             description: "Maximum time for the extension-owned remote compaction request.",
+             currentValue: timeoutLabel(state.settings.requestTimeoutMs),
+-            values: ["2 min", "5 min", "10 min"],
++            values: ["2 min", "5 min", "10 min", "15 min", "30 min", "60 min"],
+             action: "set-timeout"
+           },
+           {
+diff --git a/dist/index.ts b/dist/index.ts
+index 0f5789b..f25316c 100644
+--- a/dist/index.ts
++++ b/dist/index.ts
+@@ -783,7 +783,7 @@ var DEFAULT_CODEX_COMPACT_SETTINGS = Object.freeze({
+   checkpointRecovery: "cancel"
+ });
+ var LIMITS = Object.freeze({
+-  requestTimeoutMs: { minimum: 3e4, maximum: 6e5 },
++  requestTimeoutMs: { minimum: 3e4, maximum: 36e5 },
+   maxRetries: { minimum: 0, maximum: 2 },
+   replacementTokenBudget: { minimum: 8e3, maximum: 128e3 }
+ });
+@@ -1002,9 +1002,13 @@ function projectedCurrentMessages(event, route) {
+   }
+   return { messages: projected, prior: prior.details };
+ }
+-function notifyFailure(ctx, error, settings, requestValues, checkpointPresent = false, routePaused = true) {
++function elapsedTime(startedAt) {
++  return `${((performance.now() - startedAt) / 1e3).toFixed(1)}s`;
++}
++function notifyFailure(ctx, error, settings, requestValues, elapsed, httpStatus, checkpointPresent, routePaused) {
+   if (!ctx.hasUI || !settings.notifyOnFallback) return;
+-  const diagnosis = compactionFailureMessage(error, requestValues);
++  const response = httpStatus === undefined ? "" : ` Last upstream error response: HTTP ${httpStatus}.`;
++  const diagnosis = `${compactionFailureMessage(error, requestValues)} (elapsed ${elapsed}).${response}`;
+   const message = routePaused ? diagnosis : diagnosis.replace(
+     "This route is paused for this session; /reload retries it. ",
+     "This failure did not pause the route. "
+@@ -1039,7 +1043,9 @@ async function compactRemotely(pi, event, ctx, settings, ownerSignal, rejected,
+   const tools = JSON.stringify([pi.getActiveTools(), activeTools(pi)]);
+   const stillCurrent = () => sessionStillOwned(ctx, sessionId, signal) && isCurrent() && ctx.getSystemPrompt?.() === systemPrompt && JSON.stringify([pi.getActiveTools(), activeTools(pi)]) === tools && branchIsCurrent(ctx.sessionManager.getBranch());
+   let requestValues = [];
++  const startedAt = performance.now();
+   let remoteAttempted = false;
++  let httpStatus;
+   let rejectionError;
+   const remoteController = new AbortController();
+   const remoteSignal = AbortSignal.any([signal, remoteController.signal]);
+@@ -1120,6 +1126,7 @@ async function compactRemotely(pi, event, ctx, settings, ownerSignal, rejected,
+         }
+         remoteAttempted = true;
+         const response2 = await (fetch ?? globalThis.fetch)(input, init);
++        httpStatus = response2.ok ? undefined : response2.status;
+         if (!stillCurrent()) {
+           void response2.body?.cancel().catch(() => void 0);
+           throw new Error("Compaction ownership changed after response");
+@@ -1170,7 +1177,7 @@ async function compactRemotely(pi, event, ctx, settings, ownerSignal, rejected,
+     if (remoteAttempted && isOAuthOperationRejection(error))
+       recordRejection(error instanceof Error ? error : new Error(String(error)));
+     if (!paused || remoteAttempted)
+-      notifyFailure(ctx, rejectionError ?? error, settings, requestValues, checkpointPresent, rejected.has(routeKey));
++      notifyFailure(ctx, rejectionError ?? error, settings, requestValues, elapsedTime(startedAt), httpStatus, checkpointPresent, rejected.has(routeKey));
+     if (!checkpointPresent) return { cancel: true };
+     if (!checkpoint) return { cancel: true };
+     if (checkpoint.details.provider !== model.provider) return { cancel: true };
+@@ -1230,7 +1237,7 @@ async function compactRemotely(pi, event, ctx, settings, ownerSignal, rejected,
+       if (!stillCurrent()) return { cancel: true };
+       if (ctx.hasUI && settings.notifyOnFallback) {
+         ctx.ui.notify(
+-          `Checkpoint recovery could not complete; compaction cancelled and history preserved. ${compactionFailureDetail(recoveryError, requestValues)}`,
++          `Checkpoint recovery could not complete; compaction cancelled and history preserved. ${compactionFailureDetail(recoveryError, requestValues)} (elapsed ${elapsedTime(startedAt)}).`,
+           "warning"
+         );
+       }
+@@ -1356,6 +1363,7 @@ function createCodexCompactExtension(options = {}) {
+         const currentRoute = resolveCompactionRoute(ctx.model, currentSettings);
+         return JSON.stringify(currentSettings) === JSON.stringify(settings) && (key === void 0 || !!ctx.model && currentRoute.kind === "remote" && rejectionRouteKey(ctx.model, currentRoute) === key);
+       };
++      const startedAt = performance.now();
+       return compactRemotely(
+         pi,
+         event,
+@@ -1367,6 +1375,11 @@ function createCodexCompactExtension(options = {}) {
+         () => owners.get(ctx.sessionManager) === owner && owner.operation === operation,
+         options.fetch
+       ).then((result) => {
++        if (ctx.hasUI && event.signal.aborted) {
++          ctx.ui.notify(`Responses compaction cancelled after ${elapsedTime(startedAt)}.`, "info");
++        } else if (ctx.hasUI && result?.compaction && isCurrent()) {
++          ctx.ui.notify(`Remote compaction response received in ${elapsedTime(startedAt)}.`, "info");
++        }
+         const details = result && "compaction" in result ? parseCheckpointDetails(result.compaction?.details) : void 0;
+         if (run && owner.run === run && !run.used && isCurrent() && !owner.controller.signal.aborted && event.reason !== "manual" && !event.willRetry && route.kind === "remote" && route.protocol === "context-management" && key && details?.protocol === "context-management") {
+           run.pending = { checkpointId: details.checkpointId, routeKey: key, settingsKey: JSON.stringify(settings) };
