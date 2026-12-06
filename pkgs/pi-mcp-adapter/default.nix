@@ -8,13 +8,13 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "pi-mcp-adapter";
-  version = "5.2.0";
+  version = "7.0.1";
 
   src = fetchFromGitHub {
     owner = "nicobailon";
     repo = "pi-mcp-adapter";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-5rqEGUxi0jA7ExKh4i2KEQOHgZ3vJuZ0bf16NY23Res=";
+    hash = "sha256-OyHd9Se7HDjbu8K668Q8/Z+sq83apfqHoKn72N8PBqg=";
   };
 
   ##
@@ -42,7 +42,7 @@ buildNpmPackage (finalAttrs: {
 
     nativeBuildInputs = [ python3 ];
 
-    hash = "sha256-hvJ3YnrF2pEqN1FNvnAn/pn9SXg9tFr4j4+s0o15Gos=";
+    hash = "sha256-EdBsKHIF/OuqboASy5S5uaPgxtH1z0MZWJSSn8iBqW8=";
   };
 
   npmFlags = [ "--legacy-peer-deps" ];
