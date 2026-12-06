@@ -10,6 +10,8 @@
   boot.loader.systemd-boot.configurationLimit = 1;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  settings.sops.enable = true;
+
   networking.hostName = "AVALON";
   networking.hostId   = "6661afde";
 
