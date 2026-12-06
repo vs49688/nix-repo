@@ -67,12 +67,6 @@
       # Root
       ##
       { device = "/dev/disk/by-id/ata-KINGSTON_SUV400S37120G_50026B776504C496"; }
-
-      ##
-      # OldData
-      ##
-      { device = "/dev/disk/by-id/ata-WDC_WD10EZEX-00MFCA0_WD-WCC6Y2DFL54K"; }
-      { device = "/dev/disk/by-id/ata-WDC_WD10EZEX-00MFCA0_WD-WCC6Y3RS619P"; }
     ];
   };
 
