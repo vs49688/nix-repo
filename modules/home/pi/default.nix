@@ -61,13 +61,7 @@ in
       pi-subagents = pkgs.pi-subagents;
 
       pi-mcp-adapter = pkgs.pi-mcp-adapter;
-
-      jvm-pi-mono = pkgs.fetchFromGitHub {
-        owner = "jvm";
-        repo = "pi-mono";
-        rev = "9c8f99dcdfca454b8d829f6e9772a6aec087050f";
-        hash = "sha256-pupzXG97GCWsRFl/cdSNCOql7zMb+beBba5366V0ryk=";
-      };
+      pi-codex-compaction = pkgs.pi-codex-compaction;
     };
   };
 
@@ -113,7 +107,7 @@ in
           "${config.settings.pi.packages.pi-subagents}"
           "${config.settings.pi.packages.pi-mcp-adapter}"
           "${config.settings.pi.packages.lsp-extension}"
-          # "${config.settings.pi.packages.jvm-pi-mono}/packages/pi-codex-compaction"
+          "${config.settings.pi.packages.pi-codex-compaction}"
         ];
 
         enableInstallTelemetry = false;

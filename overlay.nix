@@ -48,6 +48,8 @@ in (({
 
   pi-subagents = super.callPackage ./pkgs/pi-subagents { };
 
+  pi-codex-compaction = super.callPackage ./pkgs/pi-codex-compaction { };
+
   pi-mcp-adapter = super.callPackage ./pkgs/pi-mcp-adapter { };
 
   ms-vscode-vs-keybindings = super.callPackage ./pkgs/vscode-extensions/ms-vscode.vs-keybindings { };
