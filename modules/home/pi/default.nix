@@ -249,6 +249,7 @@ in
     home.file.".pi/agent/agents/spec-editor.md".source = ./agents/spec-editor.md;
     home.file.".pi/agent/agents/spec-copyeditor.md".source = ./agents/spec-copyeditor.md;
     home.file.".pi/agent/agents/transcript-miner.md".source = ./agents/transcript-miner.md;
+    home.file.".pi/agent/agents/comment-census.md".source = ./agents/comment-census.md;
 
     # REA's workflow instructions ship inside the package; they are versioned
     # against the same catalog the server advertises.
