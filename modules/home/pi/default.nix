@@ -61,7 +61,7 @@ in
       pi-subagents = pkgs.pi-subagents;
 
       pi-mcp-adapter = pkgs.pi-mcp-adapter;
-      pi-codex-compaction = pkgs.pi-codex-compaction;
+      pi-codex-compact = pkgs.pi-codex-compact;
     };
   };
 
@@ -107,7 +107,7 @@ in
           "${config.settings.pi.packages.pi-subagents}"
           "${config.settings.pi.packages.pi-mcp-adapter}"
           "${config.settings.pi.packages.lsp-extension}"
-          "${config.settings.pi.packages.pi-codex-compaction}"
+          "${config.settings.pi.packages.pi-codex-compact}"
         ];
 
         enableInstallTelemetry = false;

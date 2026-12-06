@@ -1,0 +1,114 @@
+--- a/dist/index.ts
++++ b/dist/index.ts
+@@ -774,13 +774,13 @@
+ var MAX_SETTINGS_BYTES = 64 * 1024;
+ var DEFAULT_CODEX_COMPACT_SETTINGS = Object.freeze({
+   enabled: true,
+-  protocol: "auto",
++  protocol: "context-management",
+   apiProfiles: {},
+   requestTimeoutMs: 3e5,
+   maxRetries: 2,
+   replacementTokenBudget: 64e3,
+   notifyOnFallback: true,
+-  checkpointRecovery: "summarize"
++  checkpointRecovery: "cancel"
+ });
+ var LIMITS = Object.freeze({
+   requestTimeoutMs: { minimum: 3e4, maximum: 6e5 },
+@@ -843,7 +843,7 @@
+     }
+   }
+   return {
+-    checkpointRecovery: value.checkpointRecovery === "cancel" ? "cancel" : "summarize",
++    checkpointRecovery: value.checkpointRecovery ?? DEFAULT_CODEX_COMPACT_SETTINGS.checkpointRecovery,
+     enabled: typeof value.enabled === "boolean" ? value.enabled : DEFAULT_CODEX_COMPACT_SETTINGS.enabled,
+     protocol: value.protocol === "remote-v2" || value.protocol === "responses-compact" || value.protocol === "context-management" ? value.protocol : DEFAULT_CODEX_COMPACT_SETTINGS.protocol,
+     apiProfiles: normalizeApiProfiles(value.apiProfiles) ?? structuredClone(DEFAULT_CODEX_COMPACT_SETTINGS.apiProfiles),
+@@ -1013,7 +1013,7 @@
+     checkpointPresent ? message.replace(
+       "Responses compaction failed; using Pi compaction. ",
+       "Responses compaction failed; applying checkpoint recovery (summary or safe cancellation). "
+-    ) : message,
++    ) : message.replace("using Pi compaction.", "compaction cancelled and history preserved."),
+     "warning"
+   );
+ }
+@@ -1171,16 +1171,14 @@
+       recordRejection(error instanceof Error ? error : new Error(String(error)));
+     if (!paused || remoteAttempted)
+       notifyFailure(ctx, rejectionError ?? error, settings, requestValues, checkpointPresent, rejected.has(routeKey));
+-    if (!checkpointPresent) return void 0;
++    if (!checkpointPresent) return { cancel: true };
+     if (!checkpoint) return { cancel: true };
+     if (checkpoint.details.provider !== model.provider) return { cancel: true };
+     if (settings.checkpointRecovery === "cancel") return { cancel: true };
+-    let nativeFallbackAllowed = false;
+     try {
+       const current = projectedCurrentMessages(event, route);
+       if (!current.prior) throw new Error("Checkpoint recovery lost its checkpoint");
+       const messages = summaryPrefix(current.messages, keptMessages(event), fingerprintMessage);
+-      nativeFallbackAllowed = true;
+       const auth = await ctx.modelRegistry.getApiKeyAndHeaders(model);
+       if (!stillCurrent()) return { cancel: true };
+       if (!auth.ok) throw new Error(auth.error);
+@@ -1216,7 +1214,6 @@
+             const endpoint = new URL(input instanceof Request ? input.url : String(input));
+             if (route.protocol === "responses-compact") endpoint.pathname += "/compact";
+             if (endpointObserved && rejectionRouteKey(model, route, endpoint.toString()) !== routeKey) {
+-              nativeFallbackAllowed = false;
+               return Response.json(
+                 { error: { message: "Checkpoint recovery backend changed before dispatch" } },
+                 { status: 400, headers: { "x-should-retry": "false" } }
+@@ -1232,13 +1229,12 @@
+     } catch (recoveryError) {
+       if (!stillCurrent()) return { cancel: true };
+       if (ctx.hasUI && settings.notifyOnFallback) {
+-        const outcome = nativeFallbackAllowed ? "using Pi native compaction. Older context stored only in the opaque checkpoint may be lost." : "compaction cancelled and history preserved.";
+         ctx.ui.notify(
+-          `Checkpoint recovery could not complete; ${outcome} ${compactionFailureDetail(recoveryError, requestValues)}`,
++          `Checkpoint recovery could not complete; compaction cancelled and history preserved. ${compactionFailureDetail(recoveryError, requestValues)}`,
+           "warning"
+         );
+       }
+-      return nativeFallbackAllowed ? void 0 : { cancel: true };
++      return { cancel: true };
+     }
+   } finally {
+     remoteController.abort();
+@@ -1247,6 +1243,11 @@
+     }
+   }
+ }
++function isPublicOpenAI(model) {
++  return model?.provider === "openai" && model.api === "openai-responses" &&
++    model.baseUrl.replace(/\/$/, "") === "https://api.openai.com/v1";
++}
++
+ function createCodexCompactExtension(options = {}) {
+   return (pi) => {
+     const providerWarnings = /* @__PURE__ */ new Set();
+@@ -1337,6 +1338,7 @@
+       if (!owner.controller.signal.aborted) owner.run = { used: false };
+     });
+     pi.on("session_before_compact", (event, ctx) => {
++      if (!isPublicOpenAI(ctx.model)) return;
+       const owner = ownerFor(ctx);
+       const run = owner.run;
+       if (run) run.pending = void 0;
+@@ -1425,6 +1427,7 @@
+       if (owner) owner.run = void 0;
+     });
+     pi.on("context", async (event, ctx) => {
++      if (!isPublicOpenAI(ctx.model)) return;
+       if (!settingsRuntime.get().settings.enabled) return void 0;
+       const settings = settingsRuntime.get().settings;
+       const checkpoint = activeCheckpoint(ctx);
+@@ -1504,6 +1507,7 @@
+       }
+     });
+     pi.on("before_provider_request", (event, ctx) => {
++      if (!isPublicOpenAI(ctx.model)) return;
+       const run = owners.get(ctx.sessionManager)?.run;
+       if (run?.pending?.entryId) run.pending = void 0;
+       if (!settingsRuntime.get().settings.enabled) return void 0;

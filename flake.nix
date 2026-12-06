@@ -292,16 +292,16 @@
       touch $out
     '';
 
-    checks.x86_64-linux.pi-codex-compaction = let
+    checks.x86_64-linux.pi-codex-compact = let
       pkgs = self.inputs.nixpkgs.legacyPackages.x86_64-linux;
-    in pkgs.runCommandLocal "check-pi-codex-compaction" {
+    in pkgs.runCommandLocal "check-pi-codex-compact" {
       nativeBuildInputs = [ pkgs.nodejs ];
     } ''
       export HOME="$TMPDIR/home"
       export PI_OFFLINE=1
       mkdir -p "$HOME"
       unset NODE_PATH
-      node ${./pkgs/pi-extension-check/check-load.mjs} ${self.packages.x86_64-linux.pi-codex-compaction} ${pkgs.pi-coding-agent}
+      node ${./pkgs/pi-extension-check/check-load.mjs} ${self.packages.x86_64-linux.pi-codex-compact} ${pkgs.pi-coding-agent}
       touch $out
     '';
 

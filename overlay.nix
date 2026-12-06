@@ -48,7 +48,7 @@ in (({
 
   pi-subagents = super.callPackage ./pkgs/pi-subagents { };
 
-  pi-codex-compaction = super.callPackage ./pkgs/pi-codex-compaction { };
+  pi-codex-compact = super.callPackage ./pkgs/pi-codex-compact { };
 
   pi-mcp-adapter = super.callPackage ./pkgs/pi-mcp-adapter { };
 
