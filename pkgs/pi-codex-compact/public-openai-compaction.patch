@@ -112,3 +112,13 @@
        const run = owners.get(ctx.sessionManager)?.run;
        if (run?.pending?.entryId) run.pending = void 0;
        if (!settingsRuntime.get().settings.enabled) return void 0;
+diff --git a/dist/chunks/chunk-34N2K3LY.ts b/dist/chunks/chunk-34N2K3LY.ts
+--- a/dist/chunks/chunk-34N2K3LY.ts
++++ b/dist/chunks/chunk-34N2K3LY.ts
+@@ -3,5 +3,5 @@
+ 
+ // src/protocol.ts
+-var MAX_SSE_BYTES = 8 * 1024 * 1024;
++var MAX_SSE_BYTES = 100 * 1024 * 1024;
+ var MAX_COMPACT_JSON_BYTES = 8 * 1024 * 1024;
+ var MAX_COMPACTION_ITEM_BYTES = 2 * 1024 * 1024;
