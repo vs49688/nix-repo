@@ -5,8 +5,6 @@
     ../../modules/gui6.nix
   ];
 
-  boot.supportedFilesystems = [ "zfs" ];
-
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 1;
@@ -23,24 +21,7 @@
     options       = [ "noatime" "nodiratime" "discard" ];
   };
 
-  services.zfs.autoScrub = {
-    enable   = true;
-    interval = "*-*-01 02:00:00";
-  };
-
-  services.zfs.autoSnapshot = {
-    enable = true;
-    frequent = 8;
-    monthly  = 2;
-  };
-
   services.xserver.videoDrivers = [
-    ##
-    # Use proprietary driver for, but NB:
-    # There's a bug with Xorg and Nvidia in which using the
-    # XPresent causes segfaults. I've configured the WMs
-    # to use GLX instead, but be careful.
-    ##
     "nvidia"
   ];
 
@@ -53,10 +34,6 @@
   services.fail2ban.enable = true;
   services.fail2ban.ignoreIP = [
     "192.168.0.0/22"
-  ];
-
-  environment.systemPackages = with pkgs; [
-    gzdoom
   ];
 
   services.smartd = {
@@ -76,36 +53,6 @@
 
   services.prometheus.exporters.node.enable = true;
   services.prometheus.exporters.node.openFirewall = true;
-
-  networking.firewall.allowedTCPPorts = [
-    # Samba
-    139 445
-  ];
-
-  networking.firewall.allowedUDPPorts = [
-    # Samba
-    137 138 445
-  ];
-
-
-  services.samba   = {
-    enable         = true;
-
-    nmbd.enable = true;
-    winbindd.enable = false;
-
-    settings.global = {
-      "workgroup" = "WORKGROUP";
-      "server string" = "%h";
-      "server role" = "standalone server";
-      "obey pam restrictions" = "yes";
-      "map to guest" = "bad user";
-      "local master" = "no";
-      "domain master" = "no";
-      "preferred master" = "no";
-      "security" = "user";
-    };
-  };
 
   services.syncthing.enable = true;
 
