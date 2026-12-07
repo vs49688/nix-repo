@@ -31,8 +31,6 @@
   hardware.nvidia.modesetting.enable = true;
   hardware.graphics.enable32Bit = false;
 
-  virtualisation.libvirtd.enable = false;
-
   services.fail2ban.enable = true;
   services.fail2ban.ignoreIP = [
     "192.168.0.0/22"
