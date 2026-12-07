@@ -404,6 +404,7 @@
         pkgs.vscode-extensions.bbenoist.nix
         pkgs.vscode-extensions.ms-vscode.cmake-tools
         pkgs.vscode-extensions.llvm-vs-code-extensions.vscode-clangd
+        pkgs.vscode-extensions.vadimcn.vscode-lldb
         pkgs.vscode-extensions.golang.go
         pkgs.ms-vscode-vs-keybindings
       ];
@@ -466,6 +467,13 @@
 
         "go.showWelcome" = false;
         "go.survey.prompt" = false;
+
+        "cmake.debugConfig" = {
+            "type" = "lldb";
+            "request" = "launch";
+            "stopOnEntry" = false;
+        };
+        "cmake.buildBeforeRun" = true;
       };
 
       mutableUserSettings = true;
