@@ -66,13 +66,6 @@
   networking.hostName = "ZAIR";
   networking.hostId   = "faaf43fa";
 
-  networking.firewall = let
-    torrentPort = 62092;
-  in {
-    interfaces.airvpn.allowedTCPPorts = [ torrentPort 8080 ];
-    interfaces.airvpn.allowedUDPPorts = [ torrentPort ];
-  };
-
   networking.extraHosts = ''
     127.0.1.1 zair.vs49688.net
   '';
