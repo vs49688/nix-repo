@@ -35,6 +35,8 @@
 
   programs.cdemu.enable = lib.mkDefault false;
 
+  virtualisation.libvirtd.enable = lib.mkDefault true;
+
   environment.systemPackages = let
     myPy = (pkgs.python3.withPackages (pi: with pi; [
       pip

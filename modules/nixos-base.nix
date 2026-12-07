@@ -85,8 +85,6 @@ in
       virtiofsd
     ];
 
-    virtualisation.libvirtd.enable = lib.mkDefault true;
-
     programs.git.enable = lib.mkDefault true;
     programs.git.lfs.enable = lib.mkDefault true;
 
