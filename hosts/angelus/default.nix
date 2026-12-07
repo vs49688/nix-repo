@@ -35,6 +35,8 @@
 
   services.hardware.bolt.enable = true;
 
+  virtualisation.libvirtd.enable = false;
+
   # Conflicts hard with the built-in Asahi stuff.
   home-manager.users.${config.settings.primaryUser.username}.services.easyeffects.enable = false;
 
