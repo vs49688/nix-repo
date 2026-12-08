@@ -36,6 +36,7 @@
   programs.cdemu.enable = lib.mkDefault false;
 
   virtualisation.libvirtd.enable = lib.mkDefault true;
+  virtualisation.libvirtd.qemu.package = lib.mkDefault pkgs.qemu_kvm;
 
   environment.systemPackages = let
     myPy = (pkgs.python3.withPackages (pi: with pi; [
