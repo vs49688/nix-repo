@@ -9,7 +9,6 @@
 | Package         |    | Description                                                 | Link |
 |-----------------|----|-------------------------------------------------------------|------|
 | _010editor      |🐧  | 010 Editor v12.0.1[^1]                                      | [Link](https://www.sweetscape.com/010editor/) |
-| jdownloader     |🐧  | JDownloader is a free, open-source download management tool | [Link](https://jdownloader.org/) |
 | raftools        |🐧🍎| League of Legends Legacy extraction utility                 | [Link](https://github.com/vs49688/RAFTools) |
 | vgmtrans        |🐧  | A tool to convert proprietary, sequenced videogame music to industry-standard formats | [Link](https://github.com/vgmtrans/vgmtrans) |
 
