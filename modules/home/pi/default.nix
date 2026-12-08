@@ -195,7 +195,7 @@ in
         firefox = {
           command = lib.getExe pkgs.firefox-devtools-mcp;
           args = [
-            "--firefox-path" "${lib.getExe pkgs.firefox}"
+            "--firefox-path" "${pkgs.librewolf-unwrapped}/lib/librewolf/librewolf"
           ];
           lifecycle = "lazy-keep-alive";
         };
