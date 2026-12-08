@@ -209,7 +209,7 @@ in
           ];
           env = {
             GHIDRA_INSTALL_DIR = "${pkgs.ghidra}/lib/ghidra";
-            JAVA_HOME = "${pkgs.jdk21}/lib/openjdk";
+            JAVA_HOME = "${pkgs.jdk25}/lib/openjdk";
             # REA drives kuna as an optional provider, and will not go looking
             # for it: the command has to be an absolute path. It reports any
             # release other than the one it verified as unverified, which is

@@ -31,7 +31,7 @@
   programs.wireshark.package = pkgs.wireshark;
 
   programs.java.enable  = true;
-  programs.java.package = pkgs.jdk;
+  programs.java.package = pkgs.jdk25;
 
   programs.cdemu.enable = lib.mkDefault false;
 
