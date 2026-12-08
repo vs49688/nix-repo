@@ -2,7 +2,8 @@
 """Query the subagent briefs in the pi session store.
 
 Read briefs stored directly in `subagent` calls: one `task`, or one per lane
-in a `tasks` array. Workflow identifiers and paths can be listed, but this tool
+in a `tasks` array. Accept both flat calls and calls wrapped in `args`.
+Workflow identifiers and paths can be listed, but this tool
 does not decode JavaScript workflow bodies or recover the child briefs inside them.
 
 The default filter is the transcript-mining keyword set rather than nothing:
@@ -51,6 +52,32 @@ DEFAULT_PATTERN = (
     r"|(?:\bmine|\bmining|extract|harvest).*?"
     r"(?:transcript|session\.jsonl|session\.html)"
 )
+
+
+def unwrap_args(args):
+    """Lift the tool's args envelope while preserving workflow inputs."""
+    inner = args.get("args")
+    if not isinstance(inner, dict):
+        return args
+    workflow = args.get("workflow", "null")
+    options = args.get("options")
+    if (workflow is not False and workflow not in ("null", "false")) or (
+        isinstance(options, dict) and "script" in options
+    ):
+        return args
+
+    # Real top-level fields take precedence over wrapped fields. Providers
+    # can send blank duplicates for fields outside the declared envelope.
+    outer = {
+        key: value
+        for key, value in args.items()
+        if key != "args"
+        and not (
+            key in inner
+            and (value is True or value is None or value in ("true", "null", {}))
+        )
+    }
+    return {**inner, **outer}
 
 
 def records(args):
@@ -125,6 +152,7 @@ def walk(path):
                         args = {"task": args}
                 if not isinstance(args, dict):
                     continue
+                args = unwrap_args(args)
                 default_agent = args.get("agent")
                 if not isinstance(default_agent, str) or not default_agent:
                     default_agent = "workflow" if "workflow" in args else "?"
