@@ -9,13 +9,13 @@
 let
   finalAttrs = {
     pname = "nsz";
-    version = "4.6.1";
+    version = "5.0.0";
 
     src = fetchFromGitHub {
       owner = "nicoboss";
       repo = finalAttrs.pname;
       rev = finalAttrs.version;
-      hash = "sha256-ch4HzQFa95o3HMsi7R0LpPWmhN/Z9EYfrmCdUZLwPSE=";
+      hash = "sha256-vYUHbPoE5dCJX1lVTm+3rATCC+nuIcRPD6vPPCsndAs=";
     };
 
     pyproject = true;
