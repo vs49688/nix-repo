@@ -24,6 +24,8 @@ jobs:
           - audio-cpp
           - pi-subagents
           - pi-mcp-adapter
+          - pi-lsp-extension
+          - nstool
     steps:
       - name: Setup Cache
         uses: actions/niks3-action@v1
