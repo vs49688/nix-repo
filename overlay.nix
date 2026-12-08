@@ -54,15 +54,6 @@ in (({
 
   ms-vscode-vs-keybindings = super.callPackage ./pkgs/vscode-extensions/ms-vscode.vs-keybindings { };
 
-  jdownloader = super.callPackage ./pkgs/jdownloader {
-    ##
-    # Needs to be built with max 11:
-    #   [javac] error: Source option 6 is no longer supported. Use 7 or later.
-    #   [javac] error: Target option 6 is no longer supported. Use 7 or later.
-    ##
-    jdk = super.jdk11;
-  };
-
   mailpump = super.callPackage ./pkgs/mailpump { };
 
   mangostwo-server = super.callPackage ./pkgs/mangostwo-server { };
