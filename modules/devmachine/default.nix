@@ -80,6 +80,14 @@
     # uasm
     # dosbox-x
 
+    # LSPs/Formatters/Debuggers
+    neocmakelsp
+    marksman
+    nixd
+    nixfmt-rs
+    llvmPackages_latest.lldb
+    gopls
+
     # Kubernetes/Container Stuff
     kubectl
     kubernetes-helm
