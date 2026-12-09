@@ -9,18 +9,18 @@
 }:
 stdenvNoCC.mkDerivation {
   pname   = "mangostwo-database";
-  version = "unstable-2024-01-08.0";
+  version = "0-unstable-2026-09-08";
 
   src = fetchFromGitHub {
     owner           = "mangostwo";
     repo            = "database";
-    rev             = "269d7ade265b268f7bc2316e6b9d5a8a4186fc2a";
+    rev             = "19e19c6a0449b11df47991c4883dd09730da4be6";
     fetchSubmodules = true;
-    hash            = "sha256-7qvf3plYcZhD+kjnLDX7QV5icChzpK72Dk6NWpbe2Jk=";
+    hash            = "sha256-37eMj81L8zQ+1odKiP5JHnl8p0bkZ5z7/je8P3JekJs=";
   };
 
   dontConfigure = true;
-  dontbuild     = true;
+  dontBuild     = true;
 
   patches = [
     # ./0001-InstallDatabases.sh-use-mariadb-socket.patch
