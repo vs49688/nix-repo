@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   isStable = lib.versionOlder config.system.nixos.version "25.05";
 in
@@ -17,114 +22,117 @@ in
 
   programs.k3b.enable = lib.mkDefault true;
 
-  environment.systemPackages = with pkgs; [
-    # "Office" Packages
-    xournalpp
-    thunderbird
-    remmina
-    simple-scan
-    foliate
+  environment.systemPackages =
+    with pkgs;
+    [
+      # "Office" Packages
+      xournalpp
+      thunderbird
+      remmina
+      simple-scan
+      foliate
 
-    wordcraft # doc
-    # gridcraft # xls
-    deckcraft # ppt
+      wordcraft # doc
+      # gridcraft # xls
+      deckcraft # ppt
 
-    photocraft  # ps
-    vectorcraft # ai
+      photocraft # ps
+      vectorcraft # ai
 
-    # Comms
-    #nheko
+      # Comms
+      #nheko
 
-    # Graphics
-    gimp
-    inkscape
-    adwaita-icon-theme # Needed for Inkscape, should be a dep.
+      # Graphics
+      gimp
+      inkscape
+      adwaita-icon-theme # Needed for Inkscape, should be a dep.
 
-    # Audio/Video
-    audacious
-    audacity
-    vlc
-    supersonic
-    mpv
-    pwvucontrol
-    qpwgraph
+      # Audio/Video
+      audacious
+      audacity
+      vlc
+      supersonic
+      mpv
+      pwvucontrol
+      qpwgraph
 
-    # Misc
-    keepassxc
-    otpclient
+      # Misc
+      keepassxc
+      otpclient
 
-    # CLI Tools
-    yt-dlp
-    ffmpeg-full
-    gopass
-    imagemagick
+      # CLI Tools
+      yt-dlp
+      ffmpeg-full
+      gopass
+      imagemagick
 
-    # Administrative Packages
-    qdirstat
-    gparted
-    x11vnc
-    mesa-demos
-  ] ++ (with kdePackages; [
-    kate
-    ark
-    marble
-    krdc
-    kfind
-    kcolorchooser
-    kcharselect
-    kolourpaint
-    kompare
-    skanlite
-    kget
-    konqueror
-    krfb
-    okteta
-    kmplot
-    kweather
-    #kwave # Bad
-    kruler
-    kdebugsettings
-    ksystemlog
-    keditbookmarks
+      # Administrative Packages
+      qdirstat
+      gparted
+      x11vnc
+      mesa-demos
+    ]
+    ++ (with kdePackages; [
+      kate
+      ark
+      marble
+      krdc
+      kfind
+      kcolorchooser
+      kcharselect
+      kolourpaint
+      kompare
+      skanlite
+      kget
+      konqueror
+      krfb
+      okteta
+      kmplot
+      kweather
+      #kwave # Bad
+      kruler
+      kdebugsettings
+      ksystemlog
+      keditbookmarks
 
-    kshisen
-    ksquares
-    kspaceduel
-    kapman
-    kblocks
-    ksudoku
-    katomic
-    kbounce
-    klines
-    #ktouch # Bad
-    kmines
-    kbreakout
-    bovo
-    bomber
-    granatier
-    kblackbox
-    kolf
-    knights
-    knetwalk
-    kgeography
-    kpat
+      kshisen
+      ksquares
+      kspaceduel
+      kapman
+      kblocks
+      ksudoku
+      katomic
+      kbounce
+      klines
+      #ktouch # Bad
+      kmines
+      kbreakout
+      bovo
+      bomber
+      granatier
+      kblackbox
+      kolf
+      knights
+      knetwalk
+      kgeography
+      kpat
 
-    # digikam
-    exiftool
+      # digikam
+      exiftool
 
-    partitionmanager
+      partitionmanager
 
-    # For KInfoCenter to work
-    vulkan-tools
-    wayland-utils
-    xdpyinfo
-    aha
-    clinfo
+      # For KInfoCenter to work
+      vulkan-tools
+      wayland-utils
+      xdpyinfo
+      aha
+      clinfo
 
-    wl-clipboard
+      wl-clipboard
 
-    xboomer
-  ]);
+      xboomer
+    ]);
 
   programs.dconf.enable = lib.mkDefault true;
 
@@ -150,10 +158,10 @@ in
   # Disabled by default for now, but configured.
   ##
   services.pipewire = {
-    enable            = lib.mkDefault true;
-    alsa.enable       = true;
+    enable = lib.mkDefault true;
+    alsa.enable = true;
     alsa.support32Bit = true;
-    pulse.enable      = true;
+    pulse.enable = true;
   };
 
   hardware.graphics.enable32Bit = lib.mkDefault config.hardware.graphics.enable;

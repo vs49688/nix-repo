@@ -1,21 +1,36 @@
-{ stdenv, lib, requireFile, autoPatchelfHook, makeBinaryWrapper
-, makeDesktopItem, copyDesktopItems
-, curl, zlib, lttng-ust
-, icu78, SDL2, openssl_1_1
-, alsa-lib, libpulseaudio
-, bubblewrap
+{
+  stdenv,
+  lib,
+  requireFile,
+  autoPatchelfHook,
+  makeBinaryWrapper,
+  makeDesktopItem,
+  copyDesktopItems,
+  curl,
+  zlib,
+  lttng-ust,
+  icu78,
+  SDL2,
+  openssl_1_1,
+  alsa-lib,
+  libpulseaudio,
+  bubblewrap,
 }:
 stdenv.mkDerivation rec {
-  pname   = "solar2";
+  pname = "solar2";
   version = "1.26";
 
-  src = (requireFile {
-    message = ''
-      Please prefetch "Solar2_v1.26_amd64.tar.gz" from Humble Bundle.
-    '';
-    name   = "Solar2_v1.26_amd64.tar.gz";
-    sha256 = "sha256-kDyD36MQJAtGM5Iz4cdZcx2Jh4Xe3MppTeljszNFr7o=";
-  }).overrideAttrs(old: { allowSubstitutes = true; });
+  src =
+    (requireFile {
+      message = ''
+        Please prefetch "Solar2_v1.26_amd64.tar.gz" from Humble Bundle.
+      '';
+      name = "Solar2_v1.26_amd64.tar.gz";
+      sha256 = "sha256-kDyD36MQJAtGM5Iz4cdZcx2Jh4Xe3MppTeljszNFr7o=";
+    }).overrideAttrs
+      (old: {
+        allowSubstitutes = true;
+      });
 
   nativeBuildInputs = [
     autoPatchelfHook
@@ -46,7 +61,15 @@ stdenv.mkDerivation rec {
       --add-flags "--bind / /" \
       --add-flags "--dev-bind /dev /dev" \
       --add-flag --unshare-net \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ icu78 SDL2 openssl_1_1 alsa-lib libpulseaudio ]}:/run/opengl-driver/lib \
+      --prefix LD_LIBRARY_PATH : ${
+        lib.makeLibraryPath [
+          icu78
+          SDL2
+          openssl_1_1
+          alsa-lib
+          libpulseaudio
+        ]
+      }:/run/opengl-driver/lib \
       --add-flag -- \
       --add-flag "$out/share/solar2/Solar2"
 
@@ -57,20 +80,20 @@ stdenv.mkDerivation rec {
 
   desktopItems = [
     (makeDesktopItem {
-      name        = pname;
-      exec        = "Solar2";
-      icon        = pname;
-      comment     = "Solar 2";
+      name = pname;
+      exec = "Solar2";
+      icon = pname;
+      comment = "Solar 2";
       desktopName = "Solar 2";
-      categories  = [ "Game" ];
+      categories = [ "Game" ];
     })
   ];
 
   meta = with lib; {
     description = "Solar 2";
-    homepage    = "http://murudai.com/solar/";
-    platforms   = [ "x86_64-linux" ];
-    license     = licenses.unfree;
+    homepage = "http://murudai.com/solar/";
+    platforms = [ "x86_64-linux" ];
+    license = licenses.unfree;
     maintainers = with maintainers; [ zane ];
   };
 }

@@ -1,4 +1,10 @@
-{ config, pkgs, lib, utils, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  utils,
+  ...
+}:
 
 {
   imports = [
@@ -28,7 +34,6 @@
   #   ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="none"
   # '';
 
-
   settings.sops.enable = true;
 
   users.mutableUsers = false;
@@ -39,7 +44,10 @@
 
     packages = with pkgs; [
       luanti
-      (croc-lotg.override { version = "1.5.7"; allowSubstitutes = true; })
+      (croc-lotg.override {
+        version = "1.5.7";
+        allowSubstitutes = true;
+      })
     ];
   };
 
@@ -64,19 +72,27 @@
   };
 
   networking.hostName = "ZAIR";
-  networking.hostId   = "faaf43fa";
+  networking.hostId = "faaf43fa";
 
   networking.extraHosts = ''
     127.0.1.1 zair.vs49688.net
   '';
 
   fileSystems."/" = {
-    options = [ "defaults" "size=25%" "mode=755" ];
+    options = [
+      "defaults"
+      "size=25%"
+      "mode=755"
+    ];
   };
 
   fileSystems."/.root" = {
     neededForBoot = true;
-    options = [ "noatime" "nodiratime" "discard" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "discard"
+    ];
   };
 
   fileSystems."/nix" = {
@@ -106,7 +122,7 @@
     "L /usr/lib/locale/locale-archive - - - - /run/current-system/sw/lib/locale/locale-archive"
   ];
 
-  services.syncthing.enable  = true;
+  services.syncthing.enable = true;
 
   environment.persistence."/data" = {
     enable = true;

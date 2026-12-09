@@ -18,7 +18,7 @@
 #
 # Useful stuff:
 # - echo 0 > /sys/devices/virtual/vtconsole/vtcon1/bind
-# - echo efi-framebuffer.0 > /sys/bus/platform/drivers/efi-framebuffer/unbind 
+# - echo efi-framebuffer.0 > /sys/bus/platform/drivers/efi-framebuffer/unbind
 # - https://www.kernel.org/doc/Documentation/console/console.txt
 #
 ##
@@ -45,16 +45,16 @@ in
     modprobe -i vfio-pci
   '';
 
-  boot.kernelParams  = [ "amd_iommu=on" ];
+  boot.kernelParams = [ "amd_iommu=on" ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.blacklistedKernelModules = [ "nouveau" ];
 
   virtualisation.libvirtd = {
-    enable           = true;
+    enable = true;
     qemu.ovmf.enable = true;
-    qemu.runAsRoot   = false;
-    onBoot           = "ignore";
-    onShutdown       = "shutdown";
+    qemu.runAsRoot = false;
+    onBoot = "ignore";
+    onShutdown = "shutdown";
   };
 
   # scream -vv -i virbr0

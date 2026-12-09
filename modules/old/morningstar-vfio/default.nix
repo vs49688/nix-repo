@@ -14,7 +14,7 @@ in
 {
   nixpkgs.overlays = [
     (self: super: {
-      looking-glass-client = super.looking-glass-client.overrideAttrs(old: rec {
+      looking-glass-client = super.looking-glass-client.overrideAttrs (old: rec {
         version = "B6";
         src = super.fetchFromGitHub {
           owner = "gnif";
@@ -32,21 +32,28 @@ in
     })
   ];
 
-  boot.initrd.kernelModules = [ "kvmgt" "vfio-iommu-type1" "mdev" ];
+  boot.initrd.kernelModules = [
+    "kvmgt"
+    "vfio-iommu-type1"
+    "mdev"
+  ];
 
   boot.initrd.preDeviceCommands = ''
     echo 6f33cc3d-6923-4711-b795-795e12455c72 > /sys/devices/pci0000:00/0000:00:02.0/mdev_supported_types/i915-GVTg_V5_4/create
   '';
 
-  boot.kernelParams  = [ "intel_iommu=on" "iommu=pt" ];
+  boot.kernelParams = [
+    "intel_iommu=on"
+    "iommu=pt"
+  ];
   boot.kernelModules = [ "kvm_intel" ];
 
   virtualisation.libvirtd = {
-    enable           = true;
+    enable = true;
     qemu.ovmf.enable = true;
-    qemu.runAsRoot   = false;
-    onBoot           = "ignore";
-    onShutdown       = "shutdown";
+    qemu.runAsRoot = false;
+    onBoot = "ignore";
+    onShutdown = "shutdown";
   };
 
   # scream -vv -i virbr0

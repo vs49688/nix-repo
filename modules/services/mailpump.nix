@@ -1,27 +1,36 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   cfg = config.services.mailpump;
 
-  settingsFormat = pkgs.formats.json {};
+  settingsFormat = pkgs.formats.json { };
 
   # Does the connection have a password_file
   hasPasswordFile = conn: (builtins.hasAttr "password_file" conn) && conn.password_file != "";
 
   # Map the password file to a systemd credential using the slug.
-  patchConnection = slug: conn:
-    (builtins.removeAttrs conn ["password_file"]) //
-    (lib.optionals (hasPasswordFile conn) { systemd_credential = slug; })
-  ;
+  patchConnection =
+    slug: conn:
+    (builtins.removeAttrs conn [ "password_file" ])
+    // (lib.optionals (hasPasswordFile conn) { systemd_credential = slug; });
 
   patchSources = builtins.mapAttrs (k: v: v // { connection = patchConnection k v.connection; });
 
-  patchConfig = cfg: cfg // {
-    destination = patchConnection "destination" cfg.destination;
-    sources     = patchSources cfg.sources;
-  };
+  patchConfig =
+    cfg:
+    cfg
+    // {
+      destination = patchConnection "destination" cfg.destination;
+      sources = patchSources cfg.sources;
+    };
 
   settingsJSON = settingsFormat.generate "config.json" (patchConfig cfg.settings);
-in {
+in
+{
   options.services.mailpump = with lib; {
     enable = mkOption {
       default = false;
@@ -30,20 +39,27 @@ in {
 
     settings = mkOption {
       type = settingsFormat.type;
-      default = {};
+      default = { };
     };
   };
 
   config = lib.mkIf cfg.enable {
     systemd.services.mailpump = {
       description = "MailPump Multi service";
-      after       = [ "network.target" ];
-      wantedBy    = [ "multi-user.target" ];
+      after = [ "network.target" ];
+      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        LoadCredential = []
-          ++ builtins.filter (x: x != "") (lib.mapAttrsToList (k: v: if (hasPasswordFile v.connection) then "${k}:${v.connection.password_file}" else "") cfg.settings.sources)
-          ++ lib.optionals (hasPasswordFile cfg.settings.destination) ["destination:${cfg.settings.destination.password_file}"];
+        LoadCredential =
+          [ ]
+          ++ builtins.filter (x: x != "") (
+            lib.mapAttrsToList (
+              k: v: if (hasPasswordFile v.connection) then "${k}:${v.connection.password_file}" else ""
+            ) cfg.settings.sources
+          )
+          ++ lib.optionals (hasPasswordFile cfg.settings.destination) [
+            "destination:${cfg.settings.destination.password_file}"
+          ];
 
         ExecStart = ''
           ${pkgs.mailpump}/bin/mailpump run-multi --config=${settingsJSON}
@@ -61,7 +77,11 @@ in {
           "/etc/static/ssl/certs"
         ];
         CapabilityBoundingSet = "";
-        RestrictAddressFamilies = [ "AF_UNIX" "AF_INET" "AF_INET6" ];
+        RestrictAddressFamilies = [
+          "AF_UNIX"
+          "AF_INET"
+          "AF_INET6"
+        ];
         RestrictNamespaces = true;
         PrivateDevices = true;
         PrivateUsers = true;
@@ -72,7 +92,10 @@ in {
         ProtectKernelModules = true;
         ProtectKernelTunables = true;
         SystemCallArchitectures = "native";
-        SystemCallFilter = [ "@network-io" "@system-service" ];
+        SystemCallFilter = [
+          "@network-io"
+          "@system-service"
+        ];
         RestrictRealtime = true;
         LockPersonality = true;
         MemoryDenyWriteExecute = true;

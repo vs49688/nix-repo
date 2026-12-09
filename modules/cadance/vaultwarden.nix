@@ -1,8 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.cadance.vaultwarden;
   vwCfg = config.services.vaultwarden;
-in {
+in
+{
   options.cadance.vaultwarden = with lib; {
     enable = mkEnableOption "Enable CADANCE Vaultwarden";
 
@@ -42,7 +48,10 @@ in {
     ];
 
     services.postgresql.ensureUsers = [
-      { name = "vaultwarden"; ensureDBOwnership = true; }
+      {
+        name = "vaultwarden";
+        ensureDBOwnership = true;
+      }
     ];
 
     services.vaultwarden = {
@@ -80,9 +89,9 @@ in {
     systemd.services.vaultwarden = {
       requires = [ "postgresql.target" ];
 
-      confinement.enable   = true;
-      confinement.mode     = "full-apivfs";
-      confinement.binSh    = "${pkgs.bash}/bin/sh";
+      confinement.enable = true;
+      confinement.mode = "full-apivfs";
+      confinement.binSh = "${pkgs.bash}/bin/sh";
       confinement.configureNetworking = true;
       # confinement.configureSendmail = true;
       confinement.packages = [

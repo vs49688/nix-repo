@@ -1,4 +1,10 @@
-{ lib, utils, config, pkgs, ... }:
+{
+  lib,
+  utils,
+  config,
+  pkgs,
+  ...
+}:
 let
   cfg = config.cadance.ai;
 
@@ -26,7 +32,9 @@ let
     litellm_params = {
       model = "anthropic/${name}";
       api_key = "os.environ/ANTHROPIC_API_KEY";
-      cache_control = { type = "ephemeral"; };
+      cache_control = {
+        type = "ephemeral";
+      };
       additional_drop_params = dropForeignParams;
     };
   };
@@ -134,7 +142,7 @@ in
           };
 
           models = mkOption {
-            default = [];
+            default = [ ];
             type = types.listOf types.attrs;
           };
 
@@ -166,11 +174,13 @@ in
     };
   };
 
-
   config = lib.mkIf cfg.enable {
     services.postgresql.ensureDatabases = [ "open-webui" ];
     services.postgresql.ensureUsers = [
-      { name = "open-webui"; ensureDBOwnership = true; }
+      {
+        name = "open-webui";
+        ensureDBOwnership = true;
+      }
     ];
 
     services.litellm = {
@@ -178,98 +188,108 @@ in
 
       environmentFile = cfg.litellmEnvironmentFile;
 
-      settings.model_list = (lib.optionals cfg.enableOpenAIModels (map makeOpenAIModel [
-        "gpt-6-astra"
-        "gpt-6.1-sol"
-        "gpt-6.1-terra"
-        "gpt-6-luna"
-      ])) ++ (lib.optionals cfg.enableAnthropicModels (map makeAnthropicModel [
-        ##
-        # Thinking is a request parameter, not a deployment: `thinking` pinned in
-        # litellm_params is only a default the client overrides, so a "-thinking"
-        # twin buys a second entry per model and nothing else.
-        ##
-        "claude-haiku-5-5"
-        "claude-sonnet-5-5"
-        "claude-opus-5-5"
-        "claude-opus-4-8"
-      ])) ++ (lib.optionals cfg.enableXAIModels [
-        ##
-        # grok-4-1-fast-* is gone: xAI's documentation no longer lists it, and
-        # the cost map has no entry for it, so nothing describes or prices it.
-        # These are the current models in its place, both already in the map.
-        ##
-        {
-          model_name = "grok-4.7";
-          litellm_params = {
-            model = "xai/grok-4.7";
-            api_key = "os.environ/XAI_API_KEY";
-            additional_drop_params = dropForeignParams;
-          };
-        }
-        {
-          model_name = "grok-4.3";
-          litellm_params = {
-            model = "xai/grok-4.3";
-            api_key = "os.environ/XAI_API_KEY";
-            additional_drop_params = dropForeignParams;
-          };
-        }
-        {
-          model_name = "grok-4.20-non-reasoning";
-          litellm_params = {
-            model = "xai/grok-4.20-0309-non-reasoning";
-            api_key = "os.environ/XAI_API_KEY";
-            additional_drop_params = dropForeignParams;
-          };
-        }
-        {
-          model_name = "grok-imagine-image";
-          litellm_params = {
-            model = "xai/grok-imagine-image";
-            api_key = "os.environ/XAI_API_KEY";
-            additional_drop_params = dropForeignParams ++ [
-              "size"
-            ];
-          };
-        }
-      ]) ++ (lib.optionals cfg.enableDeepSeekModels [
-        {
-          model_name = "deepseek-flash";
-          litellm_params = {
-            model = "deepseek/deepseek-flash";
-            api_key = "os.environ/DEEPSEEK_API_KEY";
-          };
-        }
-      ]) ++ [
-        {
-          model_name = "fireworks-deepseek-v4p1-flash";
-          litellm_params = {
-            model = "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash-1017";
-            api_key = "os.environ/FIREWORKS_AI_API_KEY";
-            additional_drop_params = dropForeignParams;
-          };
-        }
-        {
-          model_name = "kokoro-82m";
-          litellm_params = {
-            model = "openai/kokoro";
-            api_base = "http://localhost:${toString cfg.kokoroTTS.port}/v1";
-            api_key = "unnecessary";
-          };
-          # A local server has no cost-map entry, and without a mode the proxy
-          # advertises it as untyped, which offers it to clients as a chat model.
-          model_info.mode = "audio_speech";
-        }
-        {
-          model_name = "whisper-1";
-          litellm_params = {
-            model = "openai/whisper-1";
-            api_base = "http://localhost:${toString cfg.whispercpp.port}";
-            api_key = "unnecessary";
-          };
-        }
-      ] ++ cfg.litellmExtraModels;
+      settings.model_list =
+        (lib.optionals cfg.enableOpenAIModels (
+          map makeOpenAIModel [
+            "gpt-6-astra"
+            "gpt-6.1-sol"
+            "gpt-6.1-terra"
+            "gpt-6-luna"
+          ]
+        ))
+        ++ (lib.optionals cfg.enableAnthropicModels (
+          map makeAnthropicModel [
+            ##
+            # Thinking is a request parameter, not a deployment: `thinking` pinned in
+            # litellm_params is only a default the client overrides, so a "-thinking"
+            # twin buys a second entry per model and nothing else.
+            ##
+            "claude-haiku-5-5"
+            "claude-sonnet-5-5"
+            "claude-opus-5-5"
+            "claude-opus-4-8"
+          ]
+        ))
+        ++ (lib.optionals cfg.enableXAIModels [
+          ##
+          # grok-4-1-fast-* is gone: xAI's documentation no longer lists it, and
+          # the cost map has no entry for it, so nothing describes or prices it.
+          # These are the current models in its place, both already in the map.
+          ##
+          {
+            model_name = "grok-4.7";
+            litellm_params = {
+              model = "xai/grok-4.7";
+              api_key = "os.environ/XAI_API_KEY";
+              additional_drop_params = dropForeignParams;
+            };
+          }
+          {
+            model_name = "grok-4.3";
+            litellm_params = {
+              model = "xai/grok-4.3";
+              api_key = "os.environ/XAI_API_KEY";
+              additional_drop_params = dropForeignParams;
+            };
+          }
+          {
+            model_name = "grok-4.20-non-reasoning";
+            litellm_params = {
+              model = "xai/grok-4.20-0309-non-reasoning";
+              api_key = "os.environ/XAI_API_KEY";
+              additional_drop_params = dropForeignParams;
+            };
+          }
+          {
+            model_name = "grok-imagine-image";
+            litellm_params = {
+              model = "xai/grok-imagine-image";
+              api_key = "os.environ/XAI_API_KEY";
+              additional_drop_params = dropForeignParams ++ [
+                "size"
+              ];
+            };
+          }
+        ])
+        ++ (lib.optionals cfg.enableDeepSeekModels [
+          {
+            model_name = "deepseek-flash";
+            litellm_params = {
+              model = "deepseek/deepseek-flash";
+              api_key = "os.environ/DEEPSEEK_API_KEY";
+            };
+          }
+        ])
+        ++ [
+          {
+            model_name = "fireworks-deepseek-v4p1-flash";
+            litellm_params = {
+              model = "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash-1017";
+              api_key = "os.environ/FIREWORKS_AI_API_KEY";
+              additional_drop_params = dropForeignParams;
+            };
+          }
+          {
+            model_name = "kokoro-82m";
+            litellm_params = {
+              model = "openai/kokoro";
+              api_base = "http://localhost:${toString cfg.kokoroTTS.port}/v1";
+              api_key = "unnecessary";
+            };
+            # A local server has no cost-map entry, and without a mode the proxy
+            # advertises it as untyped, which offers it to clients as a chat model.
+            model_info.mode = "audio_speech";
+          }
+          {
+            model_name = "whisper-1";
+            litellm_params = {
+              model = "openai/whisper-1";
+              api_base = "http://localhost:${toString cfg.whispercpp.port}";
+              api_key = "unnecessary";
+            };
+          }
+        ]
+        ++ cfg.litellmExtraModels;
     };
 
     systemd.services.litellm = {
@@ -297,10 +317,16 @@ in
       host = "127.0.0.1";
       port = 8090;
 
-      package = pkgs.open-webui.overrideAttrs(old: {
-        propagatedBuildInputs = old.propagatedBuildInputs ++ (with pkgs.python3Packages; [
-          psycopg2 itsdangerous aiohttp fastapi pydantic
-        ]);
+      package = pkgs.open-webui.overrideAttrs (old: {
+        propagatedBuildInputs =
+          old.propagatedBuildInputs
+          ++ (with pkgs.python3Packages; [
+            psycopg2
+            itsdangerous
+            aiohttp
+            fastapi
+            pydantic
+          ]);
       });
 
       environmentFile = cfg.openWebUIEnvironmentFile;
@@ -340,117 +366,131 @@ in
       };
     };
 
-    virtualisation.oci-containers.containers.kokoro = let
-      imageFile = pkgs.dockerTools.pullImage {
-        # imageName = "ghcr.io/remsky/kokoro-fastapi-cpu";
-        imageName = "git.vs49688.net/oci/kokoro-fastapi-cpu";
-        imageDigest = "sha256:adb6694cbdaaa8d2c206c06c4b21eb8dc7f5cda051202ee322d2b66b4f2f787b";
-        hash = "sha256-L3qCwC0gaOrP5Nq/Y8IMXmmwYllv3woOu+6i4SD0nhA=";
-        finalImageName = "localhost/kokoro-fastapi-cpu";
-        finalImageTag = "v0.9.2";
+    virtualisation.oci-containers.containers.kokoro =
+      let
+        imageFile = pkgs.dockerTools.pullImage {
+          # imageName = "ghcr.io/remsky/kokoro-fastapi-cpu";
+          imageName = "git.vs49688.net/oci/kokoro-fastapi-cpu";
+          imageDigest = "sha256:adb6694cbdaaa8d2c206c06c4b21eb8dc7f5cda051202ee322d2b66b4f2f787b";
+          hash = "sha256-L3qCwC0gaOrP5Nq/Y8IMXmmwYllv3woOu+6i4SD0nhA=";
+          finalImageName = "localhost/kokoro-fastapi-cpu";
+          finalImageTag = "v0.9.2";
+        };
+      in
+      {
+        inherit imageFile;
+
+        image = "${imageFile.imageName}:${imageFile.imageTag}";
+
+        # Grrr, this breaks ports = []. FIXME: figure out an easy way to do this.
+        # extraOptions = [
+        #   # Network is unnecessary.
+        #   "--network=none"
+        # ];
+
+        ports = [
+          "127.0.0.1:${toString cfg.kokoroTTS.port}:8880"
+        ];
+
+        environment = {
+          DOWNLOAD_MODEL = "false";
+        };
       };
-    in {
-      inherit imageFile;
 
-      image = "${imageFile.imageName}:${imageFile.imageTag}";
+    systemd.services.whisper-cpp =
+      let
+        # whisperModel = pkgs.fetchurl {
+        #   url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
+        #   hash = "sha256-YO1bw90U7qhWST0zQ0m0BXgt3K8AKNS130CINF+6Lv4=";
+        # };
 
-      # Grrr, this breaks ports = []. FIXME: figure out an easy way to do this.
-      # extraOptions = [
-      #   # Network is unnecessary.
-      #   "--network=none"
-      # ];
+        whisperModel = pkgs.fetchurl {
+          url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin";
+          hash = "sha256-G+OpsgY4Z7k35k4ux0gzZKeZF+FX+pjF2UtcH//qmHs=";
+        };
+      in
+      {
+        description = "whisper.cpp STT server";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" ];
 
-      ports = [
-        "127.0.0.1:${toString cfg.kokoroTTS.port}:8880"
-      ];
+        # confinement.enable = true; # Fucks with DeviceAllow=
 
-      environment = {
-        DOWNLOAD_MODEL = "false";
-      };
-    };
+        path = with pkgs; [
+          ffmpeg-headless
+          whisper-cpp-vulkan
+        ];
 
-    systemd.services.whisper-cpp = let
-      # whisperModel = pkgs.fetchurl {
-      #   url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
-      #   hash = "sha256-YO1bw90U7qhWST0zQ0m0BXgt3K8AKNS130CINF+6Lv4=";
-      # };
+        serviceConfig = {
+          ExecStart =
+            let
+              args = [
+                "--host"
+                "127.0.0.1"
+                "--port"
+                (toString cfg.whispercpp.port)
+                "--inference-path"
+                "/audio/transcriptions"
+                "-m"
+                whisperModel
+                "--convert"
+                "--tmp-dir"
+                "/tmp" # PrivateTmp=yes
+                "--suppress-nst"
+              ];
+            in
+            "${pkgs.whisper-cpp-vulkan}/bin/whisper-server ${utils.escapeSystemdExecArgs args}";
 
-      whisperModel = pkgs.fetchurl {
-        url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin";
-        hash = "sha256-G+OpsgY4Z7k35k4ux0gzZKeZF+FX+pjF2UtcH//qmHs=";
-      };
-    in {
-      description = "whisper.cpp STT server";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" ];
+          # Identity
+          DynamicUser = true;
 
-      # confinement.enable = true; # Fucks with DeviceAllow=
+          # Privilege hardening
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          PrivateUsers = true;
+          ProtectSystem = "strict";
+          ProtectHome = true;
+          ProtectKernelTunables = true;
+          ProtectKernelModules = true;
+          ProtectKernelLogs = true;
+          ProtectControlGroups = true;
+          ProtectClock = true;
+          ProtectHostname = true;
+          ProtectProc = "invisible";
+          ProcSubset = "pid";
+          RestrictNamespaces = true;
+          RestrictRealtime = true;
+          RestrictSUIDSGID = true;
+          LockPersonality = true;
+          MemoryDenyWriteExecute = false; # Vulkan shader JIT
+          RemoveIPC = true;
 
-      path = with pkgs; [
-        ffmpeg-headless
-        whisper-cpp-vulkan
-      ];
-
-      serviceConfig = {
-        ExecStart = let
-          args = [
-            "--host" "127.0.0.1"
-            "--port" (toString cfg.whispercpp.port)
-            "--inference-path" "/audio/transcriptions"
-            "-m" whisperModel
-            "--convert"
-            "--tmp-dir" "/tmp" # PrivateTmp=yes
-            "--suppress-nst"
+          # Filesystem
+          PrivateDevices = false;
+          DeviceAllow = [
+            "/dev/dri/card0 rw"
+            "/dev/dri/renderD128 rw"
           ];
-        in "${pkgs.whisper-cpp-vulkan}/bin/whisper-server ${utils.escapeSystemdExecArgs args}";
 
-        # Identity
-        DynamicUser = true;
+          # Network
+          RestrictAddressFamilies = [
+            "AF_INET"
+            "AF_UNIX"
+          ];
 
-        # Privilege hardening
-        NoNewPrivileges = true;
-        PrivateTmp = true;
-        PrivateUsers = true;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-        ProtectKernelTunables = true;
-        ProtectKernelModules = true;
-        ProtectKernelLogs = true;
-        ProtectControlGroups = true;
-        ProtectClock = true;
-        ProtectHostname = true;
-        ProtectProc = "invisible";
-        ProcSubset = "pid";
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        LockPersonality = true;
-        MemoryDenyWriteExecute = false; # Vulkan shader JIT
-        RemoveIPC = true;
+          # Syscalls
+          SystemCallArchitectures = "native";
+          SystemCallFilter = [
+            "@system-service"
+            "@pkey"
+            "~@privileged"
+            "~@obsolete"
+          ];
 
-        # Filesystem
-        PrivateDevices = false;
-        DeviceAllow = [
-          "/dev/dri/card0 rw"
-          "/dev/dri/renderD128 rw"
-        ];
-
-        # Network
-        RestrictAddressFamilies = [ "AF_INET" "AF_UNIX" ];
-
-        # Syscalls
-        SystemCallArchitectures = "native";
-        SystemCallFilter = [
-          "@system-service"
-          "@pkey"
-          "~@privileged"
-          "~@obsolete"
-        ];
-
-        CapabilityBoundingSet = "";
-        AmbientCapabilities = "";
+          CapabilityBoundingSet = "";
+          AmbientCapabilities = "";
+        };
       };
-    };
 
     systemd.services.audio-cpp = {
       description = "audio.cpp TTS server";
@@ -464,18 +504,25 @@ in
       ];
 
       serviceConfig = {
-        ExecStart = let
-          args = [
-            "--host"      "127.0.0.1"
-            "--port"      (toString cfg.audioCpp.port)
-            "--ui"
-            "--backend"   "vulkan"
-            "--config"    (toString cfg.audioCpp.configJSON)
-            "--voice-dir" "/var/lib/audiocpp/voices"
+        ExecStart =
+          let
+            args = [
+              "--host"
+              "127.0.0.1"
+              "--port"
+              (toString cfg.audioCpp.port)
+              "--ui"
+              "--backend"
+              "vulkan"
+              "--config"
+              (toString cfg.audioCpp.configJSON)
+              "--voice-dir"
+              "/var/lib/audiocpp/voices"
+            ];
+          in
+          [
+            "${pkgs.audio-cpp}/bin/audiocpp_server ${utils.escapeSystemdExecArgs args}"
           ];
-        in [
-          "${pkgs.audio-cpp}/bin/audiocpp_server ${utils.escapeSystemdExecArgs args}"
-        ];
 
         StateDirectory = [
           "audiocpp"
@@ -513,7 +560,10 @@ in
         ];
 
         # Network
-        RestrictAddressFamilies = [ "AF_INET" "AF_UNIX" ];
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_UNIX"
+        ];
 
         # Syscalls
         SystemCallArchitectures = "native";

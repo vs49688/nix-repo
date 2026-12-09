@@ -1,5 +1,6 @@
-{ system ? builtins.currentSystem
-, pkgs ? import <nixpkgs> { inherit system; }
+{
+  system ? builtins.currentSystem,
+  pkgs ? import <nixpkgs> { inherit system; },
 }:
 let
   lib = pkgs.lib // {
@@ -13,7 +14,9 @@ let
     inherit lib overlay;
     callPackage = lib.callPackage;
     callPackages = lib.callPackages;
-  } // (overlay self pkgs) // {
+  }
+  // (overlay self pkgs)
+  // {
     pkgsStatic = pkgs.pkgsStatic // rec {
       callPackage = pkgs.lib.callPackageWith (pkgs.pkgsStatic // self.pkgsStatic);
       callPackages = pkgs.lib.callPackagesWith (pkgs.pkgsStatic // self.pkgsStatic);
@@ -21,4 +24,5 @@ let
 
     pkgs = pkgs // self;
   };
-in self
+in
+self

@@ -1,8 +1,15 @@
-{ config, lib, pkgs, ... }: let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
   lowPrio = lib.mkOverride 2000;
 
   primaryUser = config.settings.primaryUser;
-in {
+in
+{
   imports = [
     ../../modules/darwin-base.nix
     ../../../modules/settings
@@ -21,9 +28,11 @@ in {
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
   # Until the modules are updated to use darwinConfig.
-  home-manager.extraSpecialArgs = { hostName = config.networking.hostName; };
+  home-manager.extraSpecialArgs = {
+    hostName = config.networking.hostName;
+  };
 
-  networking.hostName =  "Zanes-MacBook-Air";
+  networking.hostName = "Zanes-MacBook-Air";
 
   system.primaryUser = primaryUser.username;
 
@@ -33,13 +42,13 @@ in {
   ];
 
   users.users.${primaryUser.username} = {
-    createHome  = true;
+    createHome = true;
     description = primaryUser.fullName;
-    home        = primaryUser.home;
-    uid         = 501; # ${primaryUser.username}
-    gid         = 20;  # staff
-    isHidden    = false;
-    shell       = pkgs.bashInteractive;
+    home = primaryUser.home;
+    uid = 501; # ${primaryUser.username}
+    gid = 20; # staff
+    isHidden = false;
+    shell = pkgs.bashInteractive;
 
     openssh.authorizedKeys.keys = primaryUser.authorizedKeys;
   };

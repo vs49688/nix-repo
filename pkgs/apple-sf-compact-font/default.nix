@@ -1,9 +1,11 @@
-{ stdenvNoCC
-, lib
-, fetchurl
-, p7zip
-, cpio
-}: stdenvNoCC.mkDerivation(finalAttrs: {
+{
+  stdenvNoCC,
+  lib,
+  fetchurl,
+  p7zip,
+  cpio,
+}:
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "apple-sf-compact-font";
   version = "0-unstable-2025-10-28";
 
@@ -40,8 +42,8 @@
 
   meta = with lib; {
     description = "Sharing many features with SF Pro, SF Compact features an efficient, compact design that is optimized for small sizes and narrow columns";
-    homepage    = "https://developer.apple.com/fonts";
-    platforms   = platforms.all;
-    license     = licenses.unfree;
+    homepage = "https://developer.apple.com/fonts";
+    platforms = platforms.all;
+    license = licenses.unfree;
   };
 })

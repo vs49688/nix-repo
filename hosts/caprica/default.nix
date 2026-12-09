@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   notifyEmail = "zane@zanevaniperen.com";
   noreplyEmail = "noreply@cadance.vs49688.net";
@@ -39,60 +44,76 @@ in
   settings.sops.enable = true;
 
   networking.hostName = "CAPRICA";
-  networking.hostId   = "100b9bbe";
+  networking.hostId = "100b9bbe";
 
-  networking.firewall = let
-    sambaTCPPorts = [ 139 445 ];
-    sambaUDPPorts = [ 137 138 445 ];
+  networking.firewall =
+    let
+      sambaTCPPorts = [
+        139
+        445
+      ];
+      sambaUDPPorts = [
+        137
+        138
+        445
+      ];
 
-    torrentPort = 47944;
-  in {
-    interfaces.enp5s0.allowedTCPPorts = sambaTCPPorts ++ [
-      # Minecrafft
-      25565
-      # WoW Realmd
-      3724
-      # WoW Mangosd
-      8085
-      # For Dev Web Servers
-      8080
-      # Torrenting
-      torrentPort
-    ];
+      torrentPort = 47944;
+    in
+    {
+      interfaces.enp5s0.allowedTCPPorts = sambaTCPPorts ++ [
+        # Minecrafft
+        25565
+        # WoW Realmd
+        3724
+        # WoW Mangosd
+        8085
+        # For Dev Web Servers
+        8080
+        # Torrenting
+        torrentPort
+      ];
 
-    interfaces.enp5s0.allowedUDPPorts = sambaUDPPorts ++ [
-      torrentPort
-    ];
+      interfaces.enp5s0.allowedUDPPorts = sambaUDPPorts ++ [
+        torrentPort
+      ];
 
-    interfaces.airvpn.allowedTCPPorts = [ torrentPort ];
-    interfaces.airvpn.allowedUDPPorts = [ torrentPort ];
+      interfaces.airvpn.allowedTCPPorts = [ torrentPort ];
+      interfaces.airvpn.allowedUDPPorts = [ torrentPort ];
 
-    interfaces.virbr0.allowedTCPPorts = sambaTCPPorts;
-    interfaces.virbr0.allowedUDPPorts = sambaUDPPorts;
-  };
+      interfaces.virbr0.allowedTCPPorts = sambaTCPPorts;
+      interfaces.virbr0.allowedUDPPorts = sambaUDPPorts;
+    };
 
   networking.extraHosts = ''
     127.0.1.1   caprica.vs49688.net
   '';
 
   fileSystems."/" = {
-    options       = [ "defaults" "size=25%" "mode=755" ];
+    options = [
+      "defaults"
+      "size=25%"
+      "mode=755"
+    ];
   };
 
   fileSystems."/nix" = {
     neededForBoot = true;
-    options       = [ "noatime" "nodiratime" ];
+    options = [
+      "noatime"
+      "nodiratime"
+    ];
   };
 
   services.zfs.autoScrub = {
-    enable   = true;
+    enable = true;
     interval = "*-*-01 02:00:00";
   };
 
   services.zfs.autoSnapshot = {
     enable = true;
     frequent = 8;
-    monthly  = 2;
+    monthly = 2;
   };
 
   services.smartd = {
@@ -106,10 +127,10 @@ in
     ];
 
     notifications.mail = {
-      enable    = true;
-      mailer    = "${pkgs.system-sendmail}/bin/sendmail";
+      enable = true;
+      mailer = "${pkgs.system-sendmail}/bin/sendmail";
       recipient = notifyEmail;
-      sender    = noreplyEmail;
+      sender = noreplyEmail;
     };
   };
 
@@ -126,10 +147,10 @@ in
 
   services.nullmailer.enable = true;
   services.nullmailer.config = {
-    me          = "CAPRICA";
-    adminaddr   = notifyEmail;
+    me = "CAPRICA";
+    adminaddr = notifyEmail;
     allmailfrom = noreplyEmail;
-    helohost    = "caprica.vs49688.net";
+    helohost = "caprica.vs49688.net";
   };
   services.nullmailer.remotesFile = "/etc/nixos/remotes.nullmailer.conf";
   services.nullmailer.setSendmail = true;
@@ -156,23 +177,26 @@ in
 
       solar2
       supermeatboy
-      (croc-lotg.override { version = "1.5.7"; allowSubstitutes = true; })
+      (croc-lotg.override {
+        version = "1.5.7";
+        allowSubstitutes = true;
+      })
       # xash3d-fwgs-full
     ];
   };
 
   programs.steam.enable = true;
 
-  boot.initrd.kernelModules     = [ "amdgpu" ];
+  boot.initrd.kernelModules = [ "amdgpu" ];
   services.xserver.videoDrivers = [ "amdgpu" ];
   hardware.graphics.extraPackages = with pkgs; [
     #rocm-opencl-icd
     #rocm-opencl-runtime
   ];
 
-  services.samba   = {
-    enable          = true;
-    nmbd.enable     = true;
+  services.samba = {
+    enable = true;
+    nmbd.enable = true;
     winbindd.enable = true;
 
     settings.global = {
@@ -189,7 +213,7 @@ in
     };
   };
 
-  services.syncthing.enable  = true;
+  services.syncthing.enable = true;
 
   powerManagement.cpuFreqGovernor = "performance";
 
@@ -197,11 +221,21 @@ in
 
   fileSystems."/data" = {
     neededForBoot = true;
-    options       = [ "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   fileSystems."/games" = {
-    options = [ "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   boot.zfs.requestEncryptionCredentials = [ "caprica/private" ];
@@ -211,8 +245,14 @@ in
     enable = true;
 
     directories = [
-      { directory = "/var/lib/samba";      mode = "0755"; }
-      { directory = "/var/lib/postgresql"; mode = "0750"; }
+      {
+        directory = "/var/lib/samba";
+        mode = "0755";
+      }
+      {
+        directory = "/var/lib/postgresql";
+        mode = "0750";
+      }
     ];
   };
 }

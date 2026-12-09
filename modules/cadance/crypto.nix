@@ -1,6 +1,8 @@
-{ lib, config, ... }: let
+{ lib, config, ... }:
+let
   cfg = config.cadance.crypto;
-in {
+in
+{
   options.cadance.crypto = with lib; {
     enable = mkEnableOption "Enable Crypto";
   };

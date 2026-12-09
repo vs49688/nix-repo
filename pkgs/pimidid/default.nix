@@ -1,17 +1,27 @@
-{ stdenv, lib, cmake, fetchFromGitHub, alsa-lib, udev }:
+{
+  stdenv,
+  lib,
+  cmake,
+  fetchFromGitHub,
+  alsa-lib,
+  udev,
+}:
 stdenv.mkDerivation rec {
-  pname   = "pimidid";
+  pname = "pimidid";
   version = "0.0.1";
 
   src = fetchFromGitHub {
-    owner  = "vs49688";
-    repo   = pname;
-    rev    = "173b0993a2739ed9434ac9e7d24459876990dc5e";
+    owner = "vs49688";
+    repo = pname;
+    rev = "173b0993a2739ed9434ac9e7d24459876990dc5e";
     sha256 = "0a6qflp0fy819i5a05q26rpaljqjkzi8jxri3i7qwx5lgppjblb8";
   };
 
   nativeBuildInputs = [ cmake ];
-  buildInputs       = [ alsa-lib udev ];
+  buildInputs = [
+    alsa-lib
+    udev
+  ];
 
   installPhase = ''
     mkdir -p $out/bin
@@ -20,9 +30,9 @@ stdenv.mkDerivation rec {
 
   meta = with lib; {
     description = "Small daemon to automatically connect MIDI devices to FluidSynth";
-    homepage    = "https://github.com/vs49688/pimidid";
-    platforms   = platforms.linux;
-    license     = licenses.gpl2;
+    homepage = "https://github.com/vs49688/pimidid";
+    platforms = platforms.linux;
+    license = licenses.gpl2;
     maintainers = with maintainers; [ zane ];
   };
 }

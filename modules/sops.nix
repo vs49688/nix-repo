@@ -1,33 +1,39 @@
-{ config, lib, ... }: let
+{ config, lib, ... }:
+let
   cfg = config.settings.sops;
-in {
-  options.settings.sops = with lib; mkOption {
-    type = types.submodule {
-      options = {
-        enable = mkEnableOption "System-level SOPS secrets";
+in
+{
+  options.settings.sops =
+    with lib;
+    mkOption {
+      type = types.submodule {
+        options = {
+          enable = mkEnableOption "System-level SOPS secrets";
 
-        hostKey = mkOption {
-          type = types.str;
-          default = let
-            prefix = if config.environment.persistence."/data".enable then "/data" else "";
-          in "${prefix}/var/lib/sops-nix/host.key";
-          description = "Path to the host's SOPS decryption identity.";
-        };
+          hostKey = mkOption {
+            type = types.str;
+            default =
+              let
+                prefix = if config.environment.persistence."/data".enable then "/data" else "";
+              in
+              "${prefix}/var/lib/sops-nix/host.key";
+            description = "Path to the host's SOPS decryption identity.";
+          };
 
-        hostSecretsFile = mkOption {
-          type = types.path;
-          default = ../hosts + "/${lib.toLower config.networking.hostName}/secrets.yaml";
-          description = "Encrypted host-specific SOPS secrets file.";
+          hostSecretsFile = mkOption {
+            type = types.path;
+            default = ../hosts + "/${lib.toLower config.networking.hostName}/secrets.yaml";
+            description = "Encrypted host-specific SOPS secrets file.";
+          };
         };
       };
     };
-  };
 
   config = lib.mkIf cfg.enable {
     sops.age.generateKey = false;
     sops.age.keyFile = cfg.hostKey;
-    sops.age.sshKeyPaths = [];
-    sops.gnupg.sshKeyPaths = [];
+    sops.age.sshKeyPaths = [ ];
+    sops.gnupg.sshKeyPaths = [ ];
 
     sops.defaultSopsFile = lib.mkDefault cfg.hostSecretsFile;
     sops.validateSopsFiles = lib.mkDefault true;
@@ -55,7 +61,10 @@ in {
 
     environment.persistence."/data" = {
       directories = [
-        { directory = "/var/lib/sops-nix"; mode = "0700"; }
+        {
+          directory = "/var/lib/sops-nix";
+          mode = "0700";
+        }
       ];
     };
   };

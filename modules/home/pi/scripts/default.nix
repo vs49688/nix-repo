@@ -1,5 +1,5 @@
 { stdenvNoCC, python3 }:
-stdenvNoCC.mkDerivation(finalAttrs: {
+stdenvNoCC.mkDerivation (finalAttrs: {
   name = "pi-scripts";
 
   dontUnpack = true;

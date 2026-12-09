@@ -1,17 +1,18 @@
-{ stdenv
-, fetchFromGitHub
-, callPackage
-, cmake
-, qtbase
-, wrapQtAppsHook
-, glm
-, spdlog
-, openal-soft
+{
+  stdenv,
+  fetchFromGitHub,
+  callPackage,
+  cmake,
+  qtbase,
+  wrapQtAppsHook,
+  glm,
+  spdlog,
+  openal-soft,
 }:
 let
   libnyquist = callPackage ./libnyquist.nix { };
 in
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "halflife-asset-manager";
   version = "3.0.0";
 

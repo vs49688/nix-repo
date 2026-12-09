@@ -1,15 +1,23 @@
-{ lib, pkgs, config, ... }: let
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
+let
   cfg = config.programs.pi-coding-agent;
 
   jsonFormat = pkgs.formats.json { };
 
-  myPy = pkgs.python3.withPackages(p: with p; [
-    virtualenv
+  myPy = pkgs.python3.withPackages (
+    p: with p; [
+      virtualenv
 
-    ddgs
-    mcp     # Need for "ddgs mcp"
-    fastapi # Also needed for "ddgs mcp"
-  ]);
+      ddgs
+      mcp # Need for "ddgs mcp"
+      fastapi # Also needed for "ddgs mcp"
+    ]
+  );
 
   ##
   # REA drives Ghidra headlessly over its own loopback bridge. Running it in a
@@ -25,45 +33,77 @@
   piScripts = pkgs.callPackage ./scripts { };
 
   openaiContextPolicies = {
-    "gpt-6.2-sol"   = { window = 272000; compactAt = 240000; keep = 60000; };
-    "gpt-6.2-astra" = { window = 272000; compactAt = 240000; keep = 80000; };
+    "gpt-6.2-sol" = {
+      window = 272000;
+      compactAt = 240000;
+      keep = 60000;
+    };
+    "gpt-6.2-astra" = {
+      window = 272000;
+      compactAt = 240000;
+      keep = 80000;
+    };
 
-    "gpt-6.1-terra" = { window = 272000; compactAt = 240000; keep = 40000; };
+    "gpt-6.1-terra" = {
+      window = 272000;
+      compactAt = 240000;
+      keep = 40000;
+    };
     # https://developers.openai.com/api/docs/models/gpt-6.1-sol
     # > GPT-6.1 Sol uses a default context window of 500K tokens in Codex and ChatGPT Work.
-    "gpt-6.1-sol"   = { window = 500000; compactAt = 450000; keep = 150000; };
+    "gpt-6.1-sol" = {
+      window = 500000;
+      compactAt = 450000;
+      keep = 150000;
+    };
 
-    "gpt-6-luna"    = { window = 272000; compactAt = 240000; keep = 30000; };
-    "gpt-6-sol"     = { window = 272000; compactAt = 240000; keep = 60000; };
-    "gpt-6-astra"   = { window = 272000; compactAt = 240000; keep = 80000; };
+    "gpt-6-luna" = {
+      window = 272000;
+      compactAt = 240000;
+      keep = 30000;
+    };
+    "gpt-6-sol" = {
+      window = 272000;
+      compactAt = 240000;
+      keep = 60000;
+    };
+    "gpt-6-astra" = {
+      window = 272000;
+      compactAt = 240000;
+      keep = 80000;
+    };
   };
 in
 {
-  options.programs.pi-coding-agent.mcpServers = with lib; mkOption {
-    type = types.attrsOf types.attrs;
-  };
-
-  options.settings.pi.packages = with lib; mkOption {
-    readOnly = true;
-    type = types.attrsOf types.package;
-
-    default = {
-
-      cloudflare-security-audit-skill = pkgs.fetchFromGitHub {
-        owner = "cloudflare";
-        repo = "security-audit-skill";
-        rev = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8";
-        hash = "sha256-oVVACjotkHvllQGxEP8yWaEt4c3GxT0d909TUM5P3NM=";
-      };
-
-      lsp-extension = pkgs.pi-lsp-extension;
-
-      pi-subagents = pkgs.pi-subagents;
-
-      pi-mcp-adapter = pkgs.pi-mcp-adapter;
-      pi-codex-compact = pkgs.pi-codex-compact;
+  options.programs.pi-coding-agent.mcpServers =
+    with lib;
+    mkOption {
+      type = types.attrsOf types.attrs;
     };
-  };
+
+  options.settings.pi.packages =
+    with lib;
+    mkOption {
+      readOnly = true;
+      type = types.attrsOf types.package;
+
+      default = {
+
+        cloudflare-security-audit-skill = pkgs.fetchFromGitHub {
+          owner = "cloudflare";
+          repo = "security-audit-skill";
+          rev = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8";
+          hash = "sha256-oVVACjotkHvllQGxEP8yWaEt4c3GxT0d909TUM5P3NM=";
+        };
+
+        lsp-extension = pkgs.pi-lsp-extension;
+
+        pi-subagents = pkgs.pi-subagents;
+
+        pi-mcp-adapter = pkgs.pi-mcp-adapter;
+        pi-codex-compact = pkgs.pi-codex-compact;
+      };
+    };
 
   config = {
     programs.pi-coding-agent = {
@@ -76,7 +116,7 @@ in
         llvmPackages_latest.clang-tools # For clangd
         typescript-language-server
         llvmPackages_latest.lldb
-        rizin   # REA's rizin_* tools shell out to it
+        rizin # REA's rizin_* tools shell out to it
         kuna
         myPy
         poppler-utils # For pdftotext
@@ -87,10 +127,11 @@ in
 
       # Each appended file gets a leading newline of its own; without it the next
       # section's heading lands on the last line of prose in the file before.
-      context = builtins.readFile ./AGENTS.md
-        + "\n" + builtins.readFile ./AGENTS-pi.md
-        + lib.optionalString pkgs.stdenv.hostPlatform.isLinux
-          ("\n" + builtins.readFile ./AGENTS-linux.md);
+      context =
+        builtins.readFile ./AGENTS.md
+        + "\n"
+        + builtins.readFile ./AGENTS-pi.md
+        + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ("\n" + builtins.readFile ./AGENTS-linux.md);
 
       settings = {
         "$schema" = "https://pi.dev/schemas/settings.schema.json";
@@ -119,92 +160,111 @@ in
 
         compaction = {
           enabled = false;
-          reserveTokens =  100000;
+          reserveTokens = 100000;
           keepRecentTokens = 300000;
 
-          modelOverrides = let
-            openaiCompactionOverrides = lib.mapAttrs' (name: policy:
-              lib.nameValuePair "openai/${name}" {
-                reserveTokens = policy.window - policy.compactAt;
-                keepRecentTokens = policy.keep;
-              }
-            ) openaiContextPolicies;
-          in openaiCompactionOverrides // {
-            "deepseek/deepseek-flash" = {
-              keepRecentTokens = 300000;
-              reserveTokens = 100000;
+          modelOverrides =
+            let
+              openaiCompactionOverrides = lib.mapAttrs' (
+                name: policy:
+                lib.nameValuePair "openai/${name}" {
+                  reserveTokens = policy.window - policy.compactAt;
+                  keepRecentTokens = policy.keep;
+                }
+              ) openaiContextPolicies;
+            in
+            openaiCompactionOverrides
+            // {
+              "deepseek/deepseek-flash" = {
+                keepRecentTokens = 300000;
+                reserveTokens = 100000;
+              };
+            };
+        };
+      };
+
+      models =
+        let
+          mkDeepseekModel = id: {
+            inherit id;
+
+            contextWindow = 1000000;
+            maxTokens = 384000;
+            reasoning = true;
+            input = [
+              "text"
+              "image"
+            ];
+            api = "openai-completions";
+            reasoningEffortMap = {
+              minimal = "high";
+              low = "high";
+              medium = "high";
+              high = "high";
+              xhigh = "max";
+            };
+            compat = {
+              requiresReasoningContentOnAssistantMessages = true;
+              thinkingFormat = "deepseek";
             };
           };
-        };
-      };
+        in
+        {
+          "$schema" = "https://pi.dev/schemas/models.schema.json";
 
-      models = let
-        mkDeepseekModel = id: {
-          inherit id;
-
-          contextWindow = 1000000;
-          maxTokens = 384000;
-          reasoning = true;
-          input = ["text" "image"];
-          api = "openai-completions";
-          reasoningEffortMap = {
-            minimal = "high";
-            low = "high";
-            medium = "high";
-            high = "high";
-            xhigh = "max";
+          providers.deepseek = {
+            baseUrl = "https://api.deepseek.com";
+            api = "openai-completions";
+            # apiKey = ""; # Filled in private config.
+            models = [
+              (mkDeepseekModel "deepseek-flash")
+            ];
           };
-          compat = {
-            requiresReasoningContentOnAssistantMessages = true;
-            thinkingFormat = "deepseek";
+
+          providers.openai = {
+            modelOverrides = lib.mapAttrs (_: policy: {
+              contextWindow = policy.window;
+            }) openaiContextPolicies;
           };
         };
-      in {
-        "$schema" = "https://pi.dev/schemas/models.schema.json";
-
-        providers.deepseek = {
-          baseUrl = "https://api.deepseek.com";
-          api = "openai-completions";
-          # apiKey = ""; # Filled in private config.
-          models = [
-            (mkDeepseekModel "deepseek-flash")
-          ];
-        };
-
-        providers.openai = {
-          modelOverrides = lib.mapAttrs (_: policy: {
-            contextWindow = policy.window;
-          }) openaiContextPolicies;
-        };
-      };
 
       mcpServers = {
         lldb = {
           command = "nc";
-          args = [ "localhost" "59999" ]; # FIXME: until lldb-mcp isn't shit
+          args = [
+            "localhost"
+            "59999"
+          ]; # FIXME: until lldb-mcp isn't shit
           lifecycle = "lazy";
         };
 
         ddgs = {
           command = "${myPy}/bin/ddgs";
-          args = ["mcp"];
+          args = [ "mcp" ];
           lifecycle = "lazy";
-          directTools = [ "search_text" "extract_content" ];
+          directTools = [
+            "search_text"
+            "extract_content"
+          ];
         };
 
         firefox = {
           command = lib.getExe pkgs.firefox-devtools-mcp;
           args = [
-            "--firefox-path" "${pkgs.librewolf-unwrapped}/lib/librewolf/librewolf"
+            "--firefox-path"
+            "${pkgs.librewolf-unwrapped}/lib/librewolf/librewolf"
           ];
           lifecycle = "lazy-keep-alive";
         };
-      } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      }
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         rea = {
           command = lib.getExe' pkgs.util-linux "unshare";
           args = [
             # --user --map-root-user --net
-            "-r" "--net" "--"
+            "-r"
+            "--net"
+            "--"
             reaMcp
           ];
           env = {
@@ -253,17 +313,17 @@ in
 
     # REA's workflow instructions ship inside the package; they are versioned
     # against the same catalog the server advertises.
-    home.file.".pi/agent/skills/reverse-engineer-anything" =
-      lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        source = "${pkgs.rea-agents}/lib/node_modules/rea-agents/skills/reverse-engineer-anything";
-      };
+    home.file.".pi/agent/skills/reverse-engineer-anything" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+      source = "${pkgs.rea-agents}/lib/node_modules/rea-agents/skills/reverse-engineer-anything";
+    };
 
     home.file.".pi/agent/skills/pdf-to-text".source = ./pdf-to-text;
     home.file.".pi/agent/skills/forgejo-api".source = ./forgejo-api;
     home.file.".pi/agent/skills/house-conventions".source = ./house-conventions;
     home.file.".pi/agent/skills/git-conventions".source = ./git-conventions;
 
-    home.file.".pi/agent/skills/security-audit".source = "${config.settings.pi.packages.cloudflare-security-audit-skill}/skills/security-audit";
+    home.file.".pi/agent/skills/security-audit".source =
+      "${config.settings.pi.packages.cloudflare-security-audit-skill}/skills/security-audit";
 
     # Likewise Kuna's, which is embedded in its binary. `kuna install-skill`
     # would write a copy into $HOME; the package already carries the same bytes,

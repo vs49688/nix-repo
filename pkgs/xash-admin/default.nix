@@ -1,5 +1,5 @@
 { buildGoModule, fetchFromForgejo }:
-buildGoModule(finalAttrs: {
+buildGoModule (finalAttrs: {
   pname = "xash-admin";
   version = "1.0.1";
 
@@ -14,7 +14,8 @@ buildGoModule(finalAttrs: {
   vendorHash = null;
 
   ldflags = [
-    "-s" "-w"
+    "-s"
+    "-w"
     "-extldflags=-static"
 
     "-X git.vs49688.net/zane/xash-admin/config.AppVersion=v${finalAttrs.version}"

@@ -2,27 +2,33 @@
 # CADANCE Module that locks Unifi Controller
 # in a container and configures Caddy.
 ##
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   cfg = config.cadance.containers.unifi;
   mvName = "mv-${cfg.managementInterface}";
   vethName = "ve-${cfg.containerName}";
   netdevService = "${cfg.managementInterface}-netdev.service";
-in {
+in
+{
   options.cadance.containers.unifi = with lib; {
     enable = mkOption {
-      default     = false;
-      type        = types.bool;
+      default = false;
+      type = types.bool;
       description = "Enable UniFi container";
     };
 
     containerName = mkOption {
-      type    = types.str;
+      type = types.str;
       default = "unifi";
     };
 
     dataDir = mkOption {
-      type    = types.str;
+      type = types.str;
       default = "/var/lib/unifi/data";
     };
 
@@ -69,8 +75,8 @@ in {
     ];
 
     containers.${cfg.containerName} = {
-      autoStart      = true;
-      ephemeral      = true;
+      autoStart = true;
+      ephemeral = true;
       privateNetwork = true;
 
       macvlans = [ cfg.managementInterface ];
@@ -80,14 +86,14 @@ in {
       #  want a default route added.
       ##
       extraVeths.${vethName} = {
-        hostAddress     = cfg.hostAddress;
-        localAddress    = cfg.localAddress;
+        hostAddress = cfg.hostAddress;
+        localAddress = cfg.localAddress;
       };
 
       # Can't bind directly to /var/lib/unifi as the
       # service already does this.
       bindMounts."/var/lib/unifi" = {
-        hostPath   = cfg.dataDir;
+        hostPath = cfg.dataDir;
         isReadOnly = false;
       };
 
@@ -110,10 +116,10 @@ in {
         networking.firewall.interfaces.${mvName} = {
           # https://help.ubnt.com/hc/en-us/articles/218506997
           allowedTCPPorts = [
-            8080  # Port for UAP to inform controller.
+            8080 # Port for UAP to inform controller.
           ];
           allowedUDPPorts = [
-            3478  # UDP port used for STUN.
+            3478 # UDP port used for STUN.
             10001 # UDP port used for device discovery.
           ];
         };
@@ -131,7 +137,7 @@ in {
         services.mongodb.bind_ip = "127.0.0.1";
 
         services.unifi = {
-          enable       = true;
+          enable = true;
           openFirewall = true;
           unifiPackage = cfg.unifiPackage;
           mongodbPackage = pkgs.writeShellScriptBin "mongod" ''
@@ -151,15 +157,16 @@ in {
       after = [ netdevService ];
     };
 
-    services.caddy.virtualHosts.${cfg.virtualHost}.extraConfig = lib.mkIf config.services.caddy.enable ''
-      reverse_proxy https://${cfg.localAddress}:8443 {
-          header_up Host {hostport}
-          transport http {
-              tls_insecure_skip_verify
-          }
+    services.caddy.virtualHosts.${cfg.virtualHost}.extraConfig =
+      lib.mkIf config.services.caddy.enable ''
+        reverse_proxy https://${cfg.localAddress}:8443 {
+            header_up Host {hostport}
+            transport http {
+                tls_insecure_skip_verify
+            }
 
-          header_up Cookie "authelia_session=[^;]+" "authelia_session=_"
-      }
-    '';
+            header_up Cookie "authelia_session=[^;]+" "authelia_session=_"
+        }
+      '';
   };
 }

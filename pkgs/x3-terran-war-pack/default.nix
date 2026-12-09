@@ -1,36 +1,41 @@
-{ stdenv
-, lib
-, requireFile
-, gogLinuxInstaller
-, unzip
-, makeBinaryWrapper
-, autoPatchelfHook
-, makeDesktopItem
-, copyDesktopItems
-, zlib
-, bzip2
-, libjpeg8
-, libxml2
-, libvorbis
-, libogg
-, openal
-, SDL2
-, gtk2-x11
-, pango
-, bubblewrap
+{
+  stdenv,
+  lib,
+  requireFile,
+  gogLinuxInstaller,
+  unzip,
+  makeBinaryWrapper,
+  autoPatchelfHook,
+  makeDesktopItem,
+  copyDesktopItems,
+  zlib,
+  bzip2,
+  libjpeg8,
+  libxml2,
+  libvorbis,
+  libogg,
+  openal,
+  SDL2,
+  gtk2-x11,
+  pango,
+  bubblewrap,
 }:
-stdenv.mkDerivation(finalAttrs: {
-	pname = "x3-terran-war-pack";
+stdenv.mkDerivation (finalAttrs: {
+  pname = "x3-terran-war-pack";
   version = "3.8.51737";
 
   src = gogLinuxInstaller {
-    src = (requireFile {
-      message = ''
-        Please prefetch "x3_terran_war_pack_3_8_51737.sh" from GoG into the Nix store.
-      '';
-      name = "x3_terran_war_pack_3_8_51737.sh";
-      hash = "sha256-cTrqS+BB8cziE+lera0fyAlJOw+kv5Z7ulLCQLH/grw=";
-    }).overrideAttrs(old: { allowSubstitutes = true; });
+    src =
+      (requireFile {
+        message = ''
+          Please prefetch "x3_terran_war_pack_3_8_51737.sh" from GoG into the Nix store.
+        '';
+        name = "x3_terran_war_pack_3_8_51737.sh";
+        hash = "sha256-cTrqS+BB8cziE+lera0fyAlJOw+kv5Z7ulLCQLH/grw=";
+      }).overrideAttrs
+        (old: {
+          allowSubstitutes = true;
+        });
   };
 
   dontUnpack = true;
@@ -126,7 +131,10 @@ stdenv.mkDerivation(finalAttrs: {
   meta = with lib; {
     description = "X3: Terran War Pack";
     homepage = "https://www.gog.com/en/game/x3_terran_war_pack";
-    platforms = [ "x86_64-linux" "i686-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "i686-linux"
+    ];
     license = licenses.unfree;
     maintainers = with maintainers; [ zane ];
   };

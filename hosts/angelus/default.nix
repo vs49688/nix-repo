@@ -1,4 +1,10 @@
-{ config, pkgs, lib, utils, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  utils,
+  ...
+}:
 
 {
   imports = [
@@ -41,19 +47,27 @@
   home-manager.users.${config.settings.primaryUser.username}.services.easyeffects.enable = false;
 
   networking.hostName = "ANGELUS";
-  networking.hostId   = "a5cd7f5d";
+  networking.hostId = "a5cd7f5d";
 
   networking.extraHosts = ''
     127.0.1.1 angelus.vs49688.net
   '';
 
   fileSystems."/" = {
-    options = [ "defaults" "size=25%" "mode=755" ];
+    options = [
+      "defaults"
+      "size=25%"
+      "mode=755"
+    ];
   };
 
   fileSystems."/.root" = {
     neededForBoot = true;
-    options = [ "noatime" "nodiratime" "discard" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "discard"
+    ];
   };
 
   fileSystems."/nix" = {
@@ -72,7 +86,6 @@
     allowDiscards = true;
   };
 
-
   i18n.supportedLocales = [
     "C.UTF-8/UTF-8"
     "en_US.UTF-8/UTF-8"
@@ -87,7 +100,10 @@
     hashedPasswordFile = "/data/passwords/${config.settings.primaryUser.username}";
 
     packages = with pkgs; [
-      (croc-lotg.override { version = "1.5.7"; allowSubstitutes = true; })
+      (croc-lotg.override {
+        version = "1.5.7";
+        allowSubstitutes = true;
+      })
     ];
   };
 

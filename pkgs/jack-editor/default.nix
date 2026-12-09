@@ -1,32 +1,33 @@
-{ stdenv
-, lib
-, requireFile
-, fetchFromGitHub
-, makeBinaryWrapper
-, autoPatchelfHook
-, makeDesktopItem
-, copyDesktopItems
-, patchelf
-, nas
-, glib
-, icu
-, libxml2_13
-, libpng12
-, libX11
-, libXext
-, libXfixes
-, libXrender
-, libXcursor
-, libXft
-, libXt
-, libICE
-, libSM
-, libGL
+{
+  stdenv,
+  lib,
+  requireFile,
+  fetchFromGitHub,
+  makeBinaryWrapper,
+  autoPatchelfHook,
+  makeDesktopItem,
+  copyDesktopItems,
+  patchelf,
+  nas,
+  glib,
+  icu,
+  libxml2_13,
+  libpng12,
+  libX11,
+  libXext,
+  libXfixes,
+  libXrender,
+  libXcursor,
+  libXft,
+  libXt,
+  libICE,
+  libSM,
+  libGL,
 }:
 
 let
   # We need an _ancient_ version of icu.
-  icu48 = stdenv.mkDerivation(finalAttrs: {
+  icu48 = stdenv.mkDerivation (finalAttrs: {
     pname = "icu";
     version = "48.1.1";
 
@@ -46,17 +47,21 @@ let
 
   description = "A brand new level editor for games with a quake-style BSP architecture";
 in
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "jack-editor";
   version = "1.1.3773";
 
-  src = (requireFile {
-    message = ''
-      Please prefecth "jack_113773_linux_x64.run" from https://jack.hlfx.ru/en/download.html into the Nix store.
-    '';
-    name = "jack_113773_linux_x64.run";
-    sha256 = "sha256-GdaOjUb5T7ySXFUCCesNP192YDn3CKaqOvf0YNeayWs=";
-  }).overrideAttrs(old: { allowSubstitutes = true; });
+  src =
+    (requireFile {
+      message = ''
+        Please prefecth "jack_113773_linux_x64.run" from https://jack.hlfx.ru/en/download.html into the Nix store.
+      '';
+      name = "jack_113773_linux_x64.run";
+      sha256 = "sha256-GdaOjUb5T7ySXFUCCesNP192YDn3CKaqOvf0YNeayWs=";
+    }).overrideAttrs
+      (old: {
+        allowSubstitutes = true;
+      });
 
   dontUnpack = true;
   dontBuild = true;

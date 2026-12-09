@@ -2,7 +2,12 @@
 # CADANCE Module to run Frigate in a Docker container because
 # I don't want its deps crapping-up my system.
 ##
-{ lib, pkgs, config, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
   cfg = config.cadance.containers.frigate;
   format = pkgs.formats.yaml { };
@@ -39,49 +44,53 @@ in
 
     webrtcCandidates = mkOption {
       type = types.listOf types.str;
-      default = [];
+      default = [ ];
     };
 
     cameras = mkOption {
-      default = {};
+      default = { };
 
-      type = types.attrsOf(types.submodule {
-        options = {
-          enabled = mkEnableOption "Enable camera";
+      type = types.attrsOf (
+        types.submodule {
+          options = {
+            enabled = mkEnableOption "Enable camera";
 
-          mainUrl = mkOption {
-            type = types.str;
+            mainUrl = mkOption {
+              type = types.str;
+            };
+
+            subUrl = mkOption {
+              type = types.str;
+            };
+
+            onvif = mkOption {
+              default = null;
+
+              type = types.nullOr (
+                types.submodule {
+                  options = {
+                    host = mkOption {
+                      type = types.str;
+                    };
+
+                    user = mkOption {
+                      type = types.str;
+                    };
+
+                    password = mkOption {
+                      type = types.str;
+                    };
+
+                    port = mkOption {
+                      type = types.int;
+                    };
+                  };
+                }
+              );
+            };
           };
-
-          subUrl = mkOption {
-            type = types.str;
-          };
-
-          onvif = mkOption {
-            default = null;
-
-            type = types.nullOr (types.submodule {
-              options = {
-                host = mkOption {
-                  type = types.str;
-                };
-
-                user = mkOption {
-                  type = types.str;
-                };
-
-                password = mkOption {
-                  type = types.str;
-                };
-
-                port = mkOption {
-                  type = types.int;
-                };
-              };
-            });
-          };
-        };
-      });
+        }
+      );
     };
 
     config = lib.mkOption {
@@ -114,17 +123,19 @@ in
         ffmpeg.output_args.record = "preset-record-generic-audio-aac";
 
         # WebRTC needs Opus audio, transcode.
-        go2rtc.streams = lib.mergeAttrsList (lib.mapAttrsToList (name: value: {
-          "${name}_main" = [
-            value.mainUrl
-            "ffmpeg:${name}_main#audio=opus"
-          ];
+        go2rtc.streams = lib.mergeAttrsList (
+          lib.mapAttrsToList (name: value: {
+            "${name}_main" = [
+              value.mainUrl
+              "ffmpeg:${name}_main#audio=opus"
+            ];
 
-          "${name}_sub" = [
-            value.subUrl
-            "ffmpeg:${name}_sub#audio=opus"
-          ];
-        }) cfg.cameras);
+            "${name}_sub" = [
+              value.subUrl
+              "ffmpeg:${name}_sub#audio=opus"
+            ];
+          }) cfg.cameras
+        );
 
         go2rtc.webrtc.candidates = cfg.webrtcCandidates;
 
@@ -169,46 +180,49 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    virtualisation.oci-containers.containers.frigate = let
-      imageFile = pkgs.dockerTools.pullImage {
-        imageName = "git.vs49688.net/oci/frigate";
-        imageDigest = "sha256:e07203b1197852cddd18915cc968aa6bbf072200b88030c028f38bbe652e77c4";
-        hash = "sha256-ct66/bRy19PsbU4G37iMf/I8zQl6m91dRHePtkw3z7c=";
-        finalImageName = "localhost/frigate";
-        finalImageTag = "0.18.0";
+    virtualisation.oci-containers.containers.frigate =
+      let
+        imageFile = pkgs.dockerTools.pullImage {
+          imageName = "git.vs49688.net/oci/frigate";
+          imageDigest = "sha256:e07203b1197852cddd18915cc968aa6bbf072200b88030c028f38bbe652e77c4";
+          hash = "sha256-ct66/bRy19PsbU4G37iMf/I8zQl6m91dRHePtkw3z7c=";
+          finalImageName = "localhost/frigate";
+          finalImageTag = "0.18.0";
+        };
+      in
+      {
+        inherit imageFile;
+
+        image = "${imageFile.imageName}:${imageFile.imageTag}";
+
+        volumes = [
+          "${cfg.configPath}:/config:rw"
+          "${cfg.configFile}:/config/config.yml:ro"
+          "${cfg.mediaPath}:/media/frigate:rw"
+          "${pkgs.go2rtc}/bin/go2rtc:/config/go2rtc:ro"
+        ];
+
+        ports = [
+          "127.0.0.1:${toString cfg.port}:8971"
+          "8555:8555/tcp"
+          "8555:8555/udp"
+
+        ];
+
+        extraOptions = [
+          "--shm-size=${cfg.shmSize}"
+          "--mount"
+          "type=tmpfs,target=/tmp/cache,tmpfs-size=1000000000"
+        ];
+
+        devices = [
+          "/dev/dri/renderD128:/dev/dri/renderD128"
+        ];
+
+        environment = {
+          LIBVA_DRIVER_NAME = "radeonsi";
+        };
       };
-    in {
-      inherit imageFile;
-
-      image = "${imageFile.imageName}:${imageFile.imageTag}";
-
-      volumes = [
-        "${cfg.configPath}:/config:rw"
-        "${cfg.configFile}:/config/config.yml:ro"
-        "${cfg.mediaPath}:/media/frigate:rw"
-        "${pkgs.go2rtc}/bin/go2rtc:/config/go2rtc:ro"
-      ];
-
-      ports = [
-        "127.0.0.1:${toString cfg.port}:8971"
-        "8555:8555/tcp"
-        "8555:8555/udp"
-
-      ];
-
-      extraOptions = [
-        "--shm-size=${cfg.shmSize}"
-        "--mount" "type=tmpfs,target=/tmp/cache,tmpfs-size=1000000000"
-      ];
-
-      devices = [
-        "/dev/dri/renderD128:/dev/dri/renderD128"
-      ];
-
-      environment = {
-        LIBVA_DRIVER_NAME = "radeonsi";
-      };
-    };
 
     systemd.services."${config.virtualisation.oci-containers.backend}-frigate" = {
       unitConfig.RequiresMountsFor = [ cfg.mediaPath ];

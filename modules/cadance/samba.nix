@@ -1,6 +1,8 @@
-{ config, lib, ... }: let
+{ config, lib, ... }:
+let
   lanInterface = config.cadance.settings.lanInterface;
-in {
+in
+{
   config = lib.mkIf config.services.samba.enable {
     services.samba.openFirewall = false;
     services.samba.nmbd.enable = false;

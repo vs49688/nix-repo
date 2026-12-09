@@ -1,12 +1,13 @@
-{ stdenv
-, lib
-, fetchurl
-, autoPatchelfHook
-, curl
-, xz
-, openssl_1_1
-, src
-, version
+{
+  stdenv,
+  lib,
+  fetchurl,
+  autoPatchelfHook,
+  curl,
+  xz,
+  openssl_1_1,
+  src,
+  version,
 }:
 stdenv.mkDerivation {
   inherit version src;

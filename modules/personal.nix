@@ -1,7 +1,12 @@
 ##
 # For personal machines.
 ##
-{ config, pkgs, lib, ...}:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   imports = [
     ./settings
@@ -40,12 +45,18 @@
 
       Default = "DuckDuckGo";
 
-      Add = [];
+      Add = [ ];
     };
 
     AIControls = {
-      Default = { Value = "blocked"; Locked = false; };
-      Translations = { Value = "available"; Locked = false; };
+      Default = {
+        Value = "blocked";
+        Locked = false;
+      };
+      Translations = {
+        Value = "available";
+        Locked = false;
+      };
     };
   };
 
@@ -104,7 +115,7 @@
 
     # We're using custom privacy options.
     "privacy.history.custom" = true;
-    "places.history.enabled" = false;  # "Remember browsing and download history".
+    "places.history.enabled" = false; # "Remember browsing and download history".
     "browser.formfill.enable" = false; # "Remember search and form history"
     # TODO: configure "Clear history when Firefox closes"
     # privacy.sanitize.sanitizeOnShutdown
@@ -123,16 +134,19 @@
   };
 
   users.users.${config.settings.primaryUser.username} = {
-    packages = with pkgs; [
+    packages =
+      with pkgs;
+      [
 
-    ] ++ (with zane-scripts; [
-      fuckcue
-      pdfreduce
-      rarfix
-      ofxfix
-      flalac
-      alflac
-    ]);
+      ]
+      ++ (with zane-scripts; [
+        fuckcue
+        pdfreduce
+        rarfix
+        ofxfix
+        flalac
+        alflac
+      ]);
   };
 
   fonts.packages = with pkgs; [
@@ -143,51 +157,54 @@
     # apple-sf-pro-font
   ];
 
-  environment.systemPackages = with pkgs; [
-    # Internet
-    qbittorrent
-    transmission_4-qt
-    weechat
-    signal-desktop
-    telegram-desktop
+  environment.systemPackages =
+    with pkgs;
+    [
+      # Internet
+      qbittorrent
+      transmission_4-qt
+      weechat
+      signal-desktop
+      telegram-desktop
 
-    # Office
-    gnucash
-    # gramps
+      # Office
+      gnucash
+      # gramps
 
-    # Audio/Video
-    picard
-    obs-studio
+      # Audio/Video
+      picard
+      obs-studio
 
-    # CLI Tools
-    shntool
-    cuetools
-    bchunk
-    flac
-    unrar
+      # CLI Tools
+      shntool
+      cuetools
+      bchunk
+      flac
+      unrar
 
-    cdrdao
-    cdparanoia
-    # cdrkit
-    cdrtools
-    lgogdownloader
+      cdrdao
+      cdparanoia
+      # cdrkit
+      cdrtools
+      lgogdownloader
 
-    # Misc
-    # gargoyle
+      # Misc
+      # gargoyle
 
-    # https://github.com/NixOS/nixpkgs/issues/526914
-    # bitwarden-desktop
+      # https://github.com/NixOS/nixpkgs/issues/526914
+      # bitwarden-desktop
 
-    # metasploit
-  ] ++ (lib.optionals stdenv.hostPlatform.isx86_64 [
-    tor-browser
+      # metasploit
+    ]
+    ++ (lib.optionals stdenv.hostPlatform.isx86_64 [
+      tor-browser
 
-    ##
-    # Wine and friends
-    ##
-    wineWow64Packages.stagingFull
-    winetricks
+      ##
+      # Wine and friends
+      ##
+      wineWow64Packages.stagingFull
+      winetricks
 
-    signal-desktop
-  ]);
+      signal-desktop
+    ]);
 }

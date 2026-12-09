@@ -1,8 +1,9 @@
-{ stdenv
-, fetchFromGitHub
-, cmake
+{
+  stdenv,
+  fetchFromGitHub,
+  cmake,
 }:
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "metamod-fwgs";
   version = "unstable-2026-04-29-0";
 

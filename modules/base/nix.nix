@@ -1,28 +1,34 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   channelBase = "/etc/nixpkgs/channels";
   nixpkgsPath = "${channelBase}/nixpkgs";
-in {
+in
+{
 
   options.nix.useCadance = lib.mkOption {
-    type        = lib.types.bool;
+    type = lib.types.bool;
     description = "add CADANCE as a substituter";
-    default     = true;
+    default = true;
   };
 
   config = {
     ##
     # GC everything older than 7 days
     ##
-    nix.gc.automatic  = lib.mkDefault true;
-    nix.gc.options    = lib.mkDefault "--delete-older-than 7d";
+    nix.gc.automatic = lib.mkDefault true;
+    nix.gc.options = lib.mkDefault "--delete-older-than 7d";
     nix.gc.persistent = lib.mkDefault true;
     nix.settings.auto-optimise-store = lib.mkDefault true;
 
     ##
     # Use CADANCE as a substituter
     ##
-    nix.settings.extra-substituters = lib.mkIf config.nix.useCadance  [
+    nix.settings.extra-substituters = lib.mkIf config.nix.useCadance [
       "https://cache.vs49688.net"
     ];
 

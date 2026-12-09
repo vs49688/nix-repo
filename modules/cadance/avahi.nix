@@ -1,6 +1,8 @@
-{ config, lib, ... }: let
+{ config, lib, ... }:
+let
   lanInterface = config.cadance.settings.lanInterface;
-in {
+in
+{
   config = lib.mkIf config.services.avahi.enable {
     services.avahi.openFirewall = false;
     services.avahi.nssmdns4 = true;

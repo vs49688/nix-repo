@@ -1,4 +1,9 @@
-{ lib, config, pkgs, ... }:
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
 let
   cfg = config.cadance.nextcloud;
   nxCfg = config.services.nextcloud;
@@ -23,57 +28,59 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    services.nextcloud = let
-      nextcloud = cfg.package;
-      apps = nextcloud.packages.apps;
-    in {
-      enable = true;
-      https = true;
-      hostName = cfg.hostName;
-      package = nextcloud;
+    services.nextcloud =
+      let
+        nextcloud = cfg.package;
+        apps = nextcloud.packages.apps;
+      in
+      {
+        enable = true;
+        https = true;
+        hostName = cfg.hostName;
+        package = nextcloud;
 
-      extraAppsEnable = true;
-      extraApps = {
-        inherit (apps)
-          bookmarks
-          calendar
-          contacts
-          impersonate
-          notes
-          tasks
-          deck
-          user_oidc
-        ;
+        extraAppsEnable = true;
+        extraApps = {
+          inherit (apps)
+            bookmarks
+            calendar
+            contacts
+            impersonate
+            notes
+            tasks
+            deck
+            user_oidc
+            ;
+        };
+
+        enableImagemagick = true;
+
+        maxUploadSize = "16G";
+
+        config = {
+          dbtype = "pgsql";
+          dbname = "nextcloud";
+          dbuser = "nextcloud";
+          dbhost = "/var/run/postgresql";
+        };
+
+        settings.trusted_proxies = [ "127.0.0.1" ];
+        settings.default_phone_region = "AU";
+
+        settings."overwrite.cli.url" = "https://${nxCfg.hostName}";
+
+        settings."preview_ffmpeg_path" = "${pkgs.ffmpeg-headless}/bin/ffmpeg";
+
+        settings.allow_local_remote_servers = true;
+
+        settings.user_oidc = {
+          default_token_endpoint_auth_method = "client_secret_post";
+        };
+
+        phpOptions = {
+          "opcache.interned_strings_buffer" = "32";
+        };
       };
-
-      enableImagemagick = true;
-
-      maxUploadSize = "16G";
-
-      config = {
-        dbtype = "pgsql";
-        dbname = "nextcloud";
-        dbuser = "nextcloud";
-        dbhost = "/var/run/postgresql";
-      };
-
-      settings.trusted_proxies = [ "127.0.0.1" ];
-      settings.default_phone_region = "AU";
-
-      settings."overwrite.cli.url" = "https://${nxCfg.hostName}";
-
-      settings."preview_ffmpeg_path" = "${pkgs.ffmpeg-headless}/bin/ffmpeg";
-
-      settings.allow_local_remote_servers = true;
-
-      settings.user_oidc = {
-        default_token_endpoint_auth_method = "client_secret_post";
-      };
-
-      phpOptions = {
-        "opcache.interned_strings_buffer" = "32";
-      };
-    };
 
     systemd.services.nextcloud-setup = {
       unitConfig.RequiresMountsFor = [ "/var/lib/nextcloud" ];
@@ -84,7 +91,10 @@ in
       "listen.owner" = config.services.caddy.user;
       "listen.group" = config.services.caddy.group;
     };
-    users.groups.nextcloud.members = [ "nextcloud" config.services.caddy.user ];
+    users.groups.nextcloud.members = [
+      "nextcloud"
+      config.services.caddy.user
+    ];
 
     systemd.services.phpfpm-nextcloud = {
       # confinement.enable = true;
@@ -93,7 +103,11 @@ in
 
       serviceConfig = {
         RemoveIPC = true;
-        CapabilityBoundingSet = [ "CAP_SETGID" "CAP_SETUID" "CAP_CHOWN" ];
+        CapabilityBoundingSet = [
+          "CAP_SETGID"
+          "CAP_SETUID"
+          "CAP_CHOWN"
+        ];
         ProtectClock = true;
         ProtectKernelLogs = true;
         LockPersonality = true;
@@ -110,10 +124,18 @@ in
         RestrictNamespaces = true;
         RestrictRealtime = true;
         RestrictSUIDSGID = true;
-        SystemCallFilter = [ "@system-service" "~@privileged" "@chown" "@setuid" ];
+        SystemCallFilter = [
+          "@system-service"
+          "~@privileged"
+          "@chown"
+          "@setuid"
+        ];
         SystemCallArchitectures = "native";
 
-        TemporaryFileSystem = [ "/storage" "/data" ];
+        TemporaryFileSystem = [
+          "/storage"
+          "/data"
+        ];
 
         # # Incompatible with confinement.
         # ProtectSystem = lib.mkForce false;

@@ -1,15 +1,16 @@
-{ stdenv
-, lib
-, fetchurl
-, pkg-config
-, yasm
-, lame
-, libvorbis
-, libopus
-, fdk_aac
+{
+  stdenv,
+  lib,
+  fetchurl,
+  pkg-config,
+  yasm,
+  lame,
+  libvorbis,
+  libopus,
+  fdk_aac,
 }:
 
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "ffmpeg";
   version = "6.1";
 

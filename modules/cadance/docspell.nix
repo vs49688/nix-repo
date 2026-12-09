@@ -1,5 +1,10 @@
 { docspell, ... }:
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   cfg = config.cadance.docspell;
 
@@ -14,20 +19,20 @@ in
     enable = lib.mkEnableOption "Docspell";
 
     containerName = mkOption {
-      type    = types.str;
+      type = types.str;
       default = "docspell";
     };
 
     hostAddress = mkOption {
-      type    = types.str;
+      type = types.str;
     };
 
     localAddress = mkOption {
-      type    = types.str;
+      type = types.str;
     };
 
     uid = mkOption {
-      type    = types.int;
+      type = types.int;
       default = 970;
       description = ''
         System uid shared by the host and this container. The database is reached
@@ -38,7 +43,7 @@ in
     };
 
     virtualHost = mkOption {
-      type    = types.str;
+      type = types.str;
       example = "docs.example.com";
     };
 
@@ -96,9 +101,9 @@ in
       uid = cfg.uid;
       group = "docspell";
     };
-    users.groups.docspell = {};
+    users.groups.docspell = { };
 
-    networking.nat.internalInterfaces   = [ "ve-${cfg.containerName}" ];
+    networking.nat.internalInterfaces = [ "ve-${cfg.containerName}" ];
     networking.networkmanager.unmanaged = [ "interface-name:ve-${cfg.containerName}" ];
 
     services.caddy.virtualHosts.${cfg.virtualHost}.extraConfig = ''
@@ -106,11 +111,11 @@ in
     '';
 
     containers.${cfg.containerName} = {
-      autoStart       = true;
-      ephemeral       = true;
-      privateNetwork  = true;
-      hostAddress     = cfg.hostAddress;
-      localAddress    = cfg.localAddress;
+      autoStart = true;
+      ephemeral = true;
+      privateNetwork = true;
+      hostAddress = cfg.hostAddress;
+      localAddress = cfg.localAddress;
       timeoutStartSec = "10min";
 
       bindMounts."${cfg.adminTokenFile}" = {
@@ -181,15 +186,15 @@ in
           enable = true;
 
           app-name = cfg.restserverAppName;
-          app-id   = cfg.restserverAppId;
+          app-id = cfg.restserverAppId;
 
           bind.address = "0.0.0.0";
-          bind.port    = 7880;
+          bind.port = 7880;
 
           internal-url = "http://127.0.0.1:7880";
-          base-url     = "https://${cfg.virtualHost}/";
+          base-url = "https://${cfg.virtualHost}/";
 
-          jvmArgs  = [
+          jvmArgs = [
             "-J-Xmx4096M"
             "-Dorg.apache.pdfbox.rendering.UsePureJavaCMYKConversion=true"
             "-Dconfig.override_with_env_vars=true"
@@ -264,10 +269,10 @@ in
           app-id = cfg.joexAppId;
 
           bind.address = "127.0.0.1";
-          bind.port    = 7878;
+          bind.port = 7878;
 
           base-url = "http://127.0.0.1:7878";
-          jvmArgs  = [
+          jvmArgs = [
             "-J-Xmx4096M"
             "-Dorg.apache.pdfbox.rendering.UsePureJavaCMYKConversion=true"
             "-Dconfig.override_with_env_vars=true"
@@ -282,19 +287,23 @@ in
           scheduler.pool-size = 4;
           convert.ocrmypdf.command.timeout = "30 minutes";
           convert.ocrmypdf.command.args = [
-            "-l" "{{lang}}"
+            "-l"
+            "{{lang}}"
             "--skip-text"
             "--deskew"
-            "--color-conversion-strategy" "RGB"
-            "-j" "1"
+            "--color-conversion-strategy"
+            "RGB"
+            "-j"
+            "1"
             "{{infile}}"
             "{{outfile}}"
           ];
 
-          convert.weasyprint.command.args =  [
+          convert.weasyprint.command.args = [
             "--verbose"
             "--optimize-images" # lossless
-            "--encoding" "{{encoding}}"
+            "--encoding"
+            "{{encoding}}"
             "-"
             "{{outfile}}"
           ];

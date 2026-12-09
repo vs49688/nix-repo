@@ -1,24 +1,25 @@
-{ stdenv
-, lib
-, fetchFromGitHub
-, cmake
-, pkg-config
-, libmysqlclient
-, bzip2
-, zlib
-, openssl
-, readline
+{
+  stdenv,
+  lib,
+  fetchFromGitHub,
+  cmake,
+  pkg-config,
+  libmysqlclient,
+  bzip2,
+  zlib,
+  openssl,
+  readline,
 }:
-stdenv.mkDerivation(finalAttrs: {
-  pname   = "mangostwo";
+stdenv.mkDerivation (finalAttrs: {
+  pname = "mangostwo";
   version = "22.04.247";
 
   src = fetchFromGitHub {
-    owner           = finalAttrs.pname;
-    repo            = "server";
-    rev             = "v${finalAttrs.version}";
+    owner = finalAttrs.pname;
+    repo = "server";
+    rev = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash            = "sha256-WgG4xJWPxIuZK7804Cbf+cDGuJdH4ghm3u++J1mxdY8=";
+    hash = "sha256-WgG4xJWPxIuZK7804Cbf+cDGuJdH4ghm3u++J1mxdY8=";
   };
 
   nativeBuildInputs = [
@@ -47,9 +48,9 @@ stdenv.mkDerivation(finalAttrs: {
 
   meta = with lib; {
     description = "Mangos TWO is a server for World of Warcraft: Wrath of The Lich king";
-    homepage    = "https://www.getmangos.eu/bug-tracker/mangos-two/";
-    platforms   = platforms.all;
-    license     = licenses.gpl2Plus;
+    homepage = "https://www.getmangos.eu/bug-tracker/mangos-two/";
+    platforms = platforms.all;
+    license = licenses.gpl2Plus;
     maintainers = with maintainers; [ zane ];
   };
 })

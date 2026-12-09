@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
@@ -13,14 +18,18 @@
   settings.sops.enable = true;
 
   networking.hostName = "AVALON";
-  networking.hostId   = "6661afde";
+  networking.hostId = "6661afde";
 
   networking.extraHosts = ''
     127.0.1.1 avalon.vs49688.net
   '';
 
   fileSystems."/" = {
-    options       = [ "noatime" "nodiratime" "discard" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "discard"
+    ];
   };
 
   services.xserver.videoDrivers = [
@@ -58,4 +67,3 @@
 
   system.stateVersion = "22.05";
 }
-

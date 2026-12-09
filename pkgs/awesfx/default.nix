@@ -1,4 +1,10 @@
-{ stdenv, lib, fetchFromGitHub, autoreconfHook, alsa-lib }:
+{
+  stdenv,
+  lib,
+  fetchFromGitHub,
+  autoreconfHook,
+  alsa-lib,
+}:
 stdenv.mkDerivation rec {
   pname = "awesfx";
   version = "0.5.2";
@@ -14,10 +20,10 @@ stdenv.mkDerivation rec {
   buildInputs = [ alsa-lib ];
 
   meta = with lib; {
-    homepage    = "https://github.com/tiwai/awesfx";
+    homepage = "https://github.com/tiwai/awesfx";
     description = "An old and good AWE32-compatible SoundFont utility";
-    platforms   = platforms.linux;
-    license     = licenses.gpl2Plus;
+    platforms = platforms.linux;
+    license = licenses.gpl2Plus;
     maintainers = with maintainers; [ zane ];
   };
 }

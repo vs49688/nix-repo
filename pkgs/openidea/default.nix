@@ -75,7 +75,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   preBuild = "pnpm exec vite build && node scripts/check-webkit.ts";
-  cargoBuildFlags = [ "-p" "openidea" "--bin" "openidea" "--features" "tauri/custom-protocol" ];
+  cargoBuildFlags = [
+    "-p"
+    "openidea"
+    "--bin"
+    "openidea"
+    "--features"
+    "tauri/custom-protocol"
+  ];
 
   # The desktop integration tests need a graphical session.
   doCheck = false;
@@ -93,7 +100,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
       desktopName = "OpenIDEA";
       exec = "openidea %F";
       icon = "openidea";
-      categories = [ "Development" "IDE" ];
+      categories = [
+        "Development"
+        "IDE"
+      ];
     })
   ];
 
@@ -102,6 +112,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     homepage = "https://github.com/l0ng-ai/openidea";
     license = lib.licenses.asl20;
     mainProgram = "openidea";
-    platforms = [ "x86_64-linux" "aarch64-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
   };
 })

@@ -1,5 +1,9 @@
-{ buildGoModule, lib, fetchFromForgejo }:
-buildGoModule(finalAttrs: {
+{
+  buildGoModule,
+  lib,
+  fetchFromForgejo,
+}:
+buildGoModule (finalAttrs: {
   pname = "mailpump";
   version = "0-unstable-2026-07-26";
 

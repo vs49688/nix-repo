@@ -3,7 +3,10 @@
   options.cadance.settings = with lib; {
     localNetworks = mkOption {
       type = types.listOf types.str;
-      default = [ "192.0.0.0/24" "10.0.0.0/8" ];
+      default = [
+        "192.0.0.0/24"
+        "10.0.0.0/8"
+      ];
     };
 
     noreplyEmail = mkOption {

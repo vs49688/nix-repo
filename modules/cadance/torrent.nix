@@ -5,7 +5,12 @@
 # This is not using NixOS's networking.* or systemd's
 # PrivateNetwork= option as the impedance mismatch is too great.
 ##
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.cadance.containers.torrent;
   ifname = "mv-${cfg.parentInterface}";
@@ -57,9 +62,9 @@ in
     users.groups.transmission.gid = config.ids.gids.transmission;
     users.users.transmission = {
       isSystemUser = true;
-      group        = "transmission";
-      uid          = config.ids.uids.transmission;
-      home         = cfg.stateDir;
+      group = "transmission";
+      uid = config.ids.uids.transmission;
+      home = cfg.stateDir;
     };
 
     systemd.tmpfiles.rules = [
@@ -75,9 +80,9 @@ in
     networking.networkmanager.unmanaged = [ "interface-name:ve-torrent" ];
 
     containers.torrent = {
-      autoStart       = true;
-      ephemeral       = true;
-      privateNetwork  = true;
+      autoStart = true;
+      ephemeral = true;
+      privateNetwork = true;
 
       macvlans = [ cfg.parentInterface ];
 
@@ -86,17 +91,17 @@ in
       #  want a default route added.
       ##
       extraVeths.ve-torrent = {
-        hostAddress     = cfg.hostAddress;
-        localAddress    = cfg.localAddress;
+        hostAddress = cfg.hostAddress;
+        localAddress = cfg.localAddress;
       };
 
       bindMounts."/downloads" = {
-        hostPath   = cfg.downloadDir;
+        hostPath = cfg.downloadDir;
         isReadOnly = false;
       };
 
       bindMounts."/var/lib/transmission" = {
-        hostPath   = cfg.stateDir;
+        hostPath = cfg.stateDir;
         isReadOnly = false;
       };
 
@@ -107,7 +112,7 @@ in
         networking.useHostResolvConf = false;
 
         networking.interfaces.${ifname} = {
-          useDHCP    = true;
+          useDHCP = true;
         };
 
         networking.firewall.interfaces.${ifname} = {
@@ -119,26 +124,26 @@ in
 
         services.transmission = {
           enable = true;
-          home   = "/var/lib/transmission";
+          home = "/var/lib/transmission";
 
-          openRPCPort   = false;
+          openRPCPort = false;
           openPeerPorts = false;
 
           package = pkgs.transmission_4;
 
           settings = {
-            download-dir   = "/downloads/complete";
+            download-dir = "/downloads/complete";
             incomplete-dir = "/downloads/incomplete";
 
-            peer-port                 = cfg.port;
+            peer-port = cfg.port;
             peer-port-random-on-start = false;
-            port-forwarding-enabled   = false;
+            port-forwarding-enabled = false;
 
-            rpc-enabled                = true;
-            rpc-bind-address           = cfg.localAddress;
-            rpc-whitelist              = cfg.hostAddress;
+            rpc-enabled = true;
+            rpc-bind-address = cfg.localAddress;
+            rpc-whitelist = cfg.hostAddress;
             rpc-host-whitelist-enabled = true;
-            rpc-host-whitelist         = cfg.virtualHost;
+            rpc-host-whitelist = cfg.virtualHost;
 
             ratio-limit = 0;
             ratio-limit-enabled = true;

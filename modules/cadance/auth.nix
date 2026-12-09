@@ -1,17 +1,24 @@
-{ config, lib, pkgs, ... }: let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
   cfg = config.cadance.auth;
 
   totpIssuer = cfg.authelia.host;
   webauthnDisplayName = cfg.authelia.host;
 
   autheliaServiceName = "authelia-${cfg.authelia.domain}";
-in {
+in
+{
   options.cadance.auth = with lib; {
     enable = mkEnableOption "Enable CADANCE Auth";
 
     localNetworks = mkOption {
       type = types.listOf types.str;
-      default = [];
+      default = [ ];
     };
 
     lldap = mkOption {
@@ -135,8 +142,14 @@ in {
     ];
 
     services.postgresql.ensureUsers = [
-      { name = "lldap"; ensureDBOwnership = true; }
-      { name = "authelia"; ensureDBOwnership = true; }
+      {
+        name = "lldap";
+        ensureDBOwnership = true;
+      }
+      {
+        name = "authelia";
+        ensureDBOwnership = true;
+      }
     ];
 
     users.groups.authelia = {
@@ -195,7 +208,7 @@ in {
     services.authelia.instances."${cfg.authelia.domain}" = {
       enable = true;
 
-      user  = "authelia";
+      user = "authelia";
       group = "authelia";
 
       # https://www.authelia.com/configuration/methods/secrets/#environment-variables
@@ -225,7 +238,7 @@ in {
           address = "ldap://${config.services.lldap.settings.ldap_host}:${toString config.services.lldap.settings.ldap_port}"; # FIXME
           base_dn = cfg.lldap.baseDN;
           user = "uid=svc_authelia,ou=people,${cfg.lldap.baseDN}";
-          users_filter = ''(&(|({username_attribute}={input})({mail_attribute}={input}))(objectClass=person)(memberOf=cn=SSO Users,ou=groups,${cfg.lldap.baseDN}))'';
+          users_filter = "(&(|({username_attribute}={input})({mail_attribute}={input}))(objectClass=person)(memberOf=cn=SSO Users,ou=groups,${cfg.lldap.baseDN}))";
         };
 
         # NB: Make sure the user is in the lldap_password_manager group
@@ -235,7 +248,7 @@ in {
 
       settings.storage.postgres = {
         address = "unix:///var/run/postgresql";
-        servers = [];
+        servers = [ ];
         database = "authelia";
         username = "authelia";
         schema = "public";
@@ -283,7 +296,13 @@ in {
               "^/share/"
             ];
             query = [
-              [ { operator = "equal"; key = "c"; value = "NavidromeUI"; } ]
+              [
+                {
+                  operator = "equal";
+                  key = "c";
+                  value = "NavidromeUI";
+                }
+              ]
             ];
           }
           {

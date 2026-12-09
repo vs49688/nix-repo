@@ -1,4 +1,13 @@
-{ stdenv, lib, fetchurl, makeWrapper, unzip, jdk, makeDesktopItem, copyDesktopItems }:
+{
+  stdenv,
+  lib,
+  fetchurl,
+  makeWrapper,
+  unzip,
+  jdk,
+  makeDesktopItem,
+  copyDesktopItems,
+}:
 let
   description = "A viewer/extraction toolkit for League of Legends";
 in
@@ -7,14 +16,18 @@ stdenv.mkDerivation rec {
   version = "0.6.1";
 
   src = fetchurl {
-    url    = "https://github.com/vs49688/RAFTools/releases/download/v${version}/raftools-${version}.jar";
+    url = "https://github.com/vs49688/RAFTools/releases/download/v${version}/raftools-${version}.jar";
     sha256 = "15ndg544h8rd5s2jc31sjqfrg8x20vjn33m08dj5zj5lri105vy1";
   };
 
   dontUnpack = true;
   dontBuild = true;
 
-  nativeBuildInputs = [ unzip makeWrapper copyDesktopItems ];
+  nativeBuildInputs = [
+    unzip
+    makeWrapper
+    copyDesktopItems
+  ];
 
   desktopItems = [
     (makeDesktopItem {

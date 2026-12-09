@@ -1,26 +1,27 @@
-{ callPackage
-, nodejs
-, wrangler
-, gnused
-, tea
-, jq
-, niks3
-, nix-update
-, flakeVersion
+{
+  callPackage,
+  nodejs,
+  wrangler,
+  gnused,
+  tea,
+  jq,
+  niks3,
+  nix-update,
+  flakeVersion,
 }:
 callPackage ./docker.nix {
   name = "git.vs49688.net/oci/forgejo-ci-nix";
   bundleNixpkgs = false;
   extraPkgs = [
-    nodejs   # For Actions
+    nodejs # For Actions
     wrangler # For Cloudflare
-    gnused   # For forgejo-release
-    tea      # For forgejo-release
-    jq       # For forgejo-release
+    gnused # For forgejo-release
+    tea # For forgejo-release
+    jq # For forgejo-release
     niks3
     nix-update
   ];
-  Labels = {};
+  Labels = { };
 
   tag = flakeVersion;
 

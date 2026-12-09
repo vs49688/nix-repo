@@ -1,4 +1,11 @@
-{ stdenv, lib, fetchFromGitHub, makeWrapper, openssl, zip }:
+{
+  stdenv,
+  lib,
+  fetchFromGitHub,
+  makeWrapper,
+  openssl,
+  zip,
+}:
 stdenv.mkDerivation rec {
   pname = "unifi-backup-decrypt";
   version = "unstable-2022-01-21";
@@ -11,7 +18,10 @@ stdenv.mkDerivation rec {
   };
 
   nativeBuildInputs = [ makeWrapper ];
-  buildInputs = [ openssl zip ];
+  buildInputs = [
+    openssl
+    zip
+  ];
 
   installPhase = ''
     runHook preInstall
@@ -31,9 +41,9 @@ stdenv.mkDerivation rec {
   '';
 
   meta = with lib; {
-    homepage    = "https://github.com/zhangyoufu/unifi-backup-decrypt";
-    platforms   = platforms.all;
-    license     = licenses.unlicense;
+    homepage = "https://github.com/zhangyoufu/unifi-backup-decrypt";
+    platforms = platforms.all;
+    license = licenses.unlicense;
     maintainers = with maintainers; [ zane ];
   };
 }

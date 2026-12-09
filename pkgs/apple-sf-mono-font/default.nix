@@ -1,9 +1,11 @@
-{ stdenvNoCC
-, lib
-, fetchurl
-, p7zip
-, cpio
-}: stdenvNoCC.mkDerivation(finalAttrs: {
+{
+  stdenvNoCC,
+  lib,
+  fetchurl,
+  p7zip,
+  cpio,
+}:
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "apple-sf-mono-font";
   version = "0-unstable-2025-10-28";
 
@@ -40,8 +42,8 @@
 
   meta = with lib; {
     description = "This monospaced variant of San Francisco enables alignment between rows and columns of text, and is used in coding environments like Xcode";
-    homepage    = "https://developer.apple.com/fonts";
-    platforms   = platforms.all;
-    license     = licenses.unfree;
+    homepage = "https://developer.apple.com/fonts";
+    platforms = platforms.all;
+    license = licenses.unfree;
   };
 })

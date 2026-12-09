@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   imports = [
     ./nix.nix
@@ -11,7 +16,7 @@
         systemd.tmpfiles.rules = [
           "d /var/lib/bluetooth 700 root root - -"
         ];
-        systemd.targets."bluetooth".after = ["systemd-tmpfiles-setup.service"];
+        systemd.targets."bluetooth".after = [ "systemd-tmpfiles-setup.service" ];
       };
     })
   ];
@@ -31,7 +36,9 @@
   # https://github.com/NixOS/nixpkgs/issues/41426
   # https://github.com/NixOS/nixpkgs/issues/96255
   # https://github.com/NixOS/nixpkgs/issues/160599
-  environment.sessionVariables.NIX_PROFILES = "${lib.concatStringsSep " " (lib.reverseList config.environment.profiles)}";
+  environment.sessionVariables.NIX_PROFILES = "${lib.concatStringsSep " " (
+    lib.reverseList config.environment.profiles
+  )}";
 
   services.logind.settings.Login.KillUserProcesses = true;
 
@@ -78,11 +85,11 @@
       syntax on
     '';
 
-    withNodeJs  = false;
+    withNodeJs = false;
     withPython3 = false;
-    withRuby    = false;
-    viAlias     = true;
-    vimAlias    = true;
+    withRuby = false;
+    viAlias = true;
+    vimAlias = true;
   };
 
   environment.systemPackages = with pkgs; [

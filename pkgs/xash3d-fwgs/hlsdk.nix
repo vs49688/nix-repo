@@ -1,24 +1,37 @@
-{ stdenv, fetchFromGitHub, cmake, lib }:
+{
+  stdenv,
+  fetchFromGitHub,
+  cmake,
+  lib,
+}:
 let
-  makeSDK = { name, version, rev, sha256 ? lib.fakeHash }: stdenv.mkDerivation {
-    inherit version;
+  makeSDK =
+    {
+      name,
+      version,
+      rev,
+      sha256 ? lib.fakeHash,
+    }:
+    stdenv.mkDerivation {
+      inherit version;
 
-    pname = "hlsdk-${name}";
+      pname = "hlsdk-${name}";
 
-    src = fetchFromGitHub {
-      inherit rev sha256;
-      owner = "FWGS";
-      repo = "hlsdk-portable";
-      fetchSubmodules = true;
+      src = fetchFromGitHub {
+        inherit rev sha256;
+        owner = "FWGS";
+        repo = "hlsdk-portable";
+        fetchSubmodules = true;
+      };
+
+      nativeBuildInputs = [ cmake ];
+
+      cmakeFlags = [
+        "-D64BIT=ON"
+      ];
     };
-
-    nativeBuildInputs = [ cmake ];
-
-    cmakeFlags = [
-      "-D64BIT=ON"
-    ];
-  };
-in {
+in
+{
   inherit makeSDK;
 
   valve = makeSDK {

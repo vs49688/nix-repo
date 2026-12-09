@@ -1,11 +1,12 @@
-{ lib
-, stdenv
-, fetchFromGitHub
-, cmake
-, cmakerc
-, openssl
-, nlohmann_json
-, fmt
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  cmake,
+  cmakerc,
+  openssl,
+  nlohmann_json,
+  fmt,
 }:
 
 stdenv.mkDerivation rec {
@@ -20,7 +21,7 @@ stdenv.mkDerivation rec {
   };
 
   patches = [
-	./no-cpm.patch
+    ./no-cpm.patch
   ];
 
   cmakeFlags = [

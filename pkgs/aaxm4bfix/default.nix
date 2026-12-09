@@ -1,8 +1,16 @@
-{ writeShellApplication, lib, bento4, xxd }:
+{
+  writeShellApplication,
+  lib,
+  bento4,
+  xxd,
+}:
 (writeShellApplication {
   name = "aaxm4bfix";
 
-  runtimeInputs = [ bento4 xxd ];
+  runtimeInputs = [
+    bento4
+    xxd
+  ];
 
   text = ''
     [[ $# -ne 1 ]] && (echo "Usage: $0 <file.m4b>" && exit 2)
@@ -23,11 +31,12 @@
     mv -v "$f" "$old"
     mp4edit --replace        moov/trak/mdia/minf/stbl/stsd/mp4a/esds:"$t2"        "$old"        "$f"
   '';
-}).overrideAttrs(old: {
-  meta = with lib; {
-    homepage    = "https://rentry.co/n4ost";
-    platforms   = platforms.linux;
-    license     = licenses.free;
-    maintainers = with maintainers; [ zane ];
-  };
-})
+}).overrideAttrs
+  (old: {
+    meta = with lib; {
+      homepage = "https://rentry.co/n4ost";
+      platforms = platforms.linux;
+      license = licenses.free;
+      maintainers = with maintainers; [ zane ];
+    };
+  })

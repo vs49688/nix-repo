@@ -1,6 +1,8 @@
-{ config, lib, ... }: let
+{ config, lib, ... }:
+let
   cfg = config.settings;
-in {
+in
+{
   options.settings = with lib; {
     primaryUser = mkOption {
       type = types.str;
@@ -13,40 +15,42 @@ in {
     };
 
     users = mkOption {
-      default = {};
+      default = { };
 
-      type = types.attrsOf(types.submodule {
-        options = {
-          fullName = mkOption {
-            type = types.str;
-          };
+      type = types.attrsOf (
+        types.submodule {
+          options = {
+            fullName = mkOption {
+              type = types.str;
+            };
 
-          username = mkOption {
-            type = types.str;
-          };
+            username = mkOption {
+              type = types.str;
+            };
 
-          email = mkOption {
-            type = types.str;
-          };
+            email = mkOption {
+              type = types.str;
+            };
 
-          home = mkOption {
-            type = types.str;
-          };
+            home = mkOption {
+              type = types.str;
+            };
 
-          authorizedKeys = mkOption {
-            type = with types; listOf str;
-            default = [];
-          };
+            authorizedKeys = mkOption {
+              type = with types; listOf str;
+              default = [ ];
+            };
 
-          gpgKeyId = mkOption {
-            type = with types; str;
-          };
+            gpgKeyId = mkOption {
+              type = with types; str;
+            };
 
-          sshKeyPath = mkOption {
-            type = with types; str;
+            sshKeyPath = mkOption {
+              type = with types; str;
+            };
           };
-        };
-      });
+        }
+      );
     };
   };
 }

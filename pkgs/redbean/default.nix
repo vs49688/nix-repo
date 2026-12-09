@@ -1,10 +1,11 @@
-{ stdenvNoCC
-, lib
-, fetchurl
+{
+  stdenvNoCC,
+  lib,
+  fetchurl,
 }:
 
 # Mostly from https://github.com/NixOS/nixpkgs/pull/278907
-stdenvNoCC.mkDerivation(finalAttrs: {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "redbean";
   version = "2.2";
 
@@ -31,6 +32,12 @@ stdenvNoCC.mkDerivation(finalAttrs: {
     sourceProvenance = with sourceTypes; [ binaryNativeCode ];
     homepage = "https://redbean.dev";
     maintainers = with maintainers; [ zane ];
-    platforms = [ "i686-linux" "x86_64-linux" "x86_64-windows" "i686-windows" "x86_64-darwin" ];
+    platforms = [
+      "i686-linux"
+      "x86_64-linux"
+      "x86_64-windows"
+      "i686-windows"
+      "x86_64-darwin"
+    ];
   };
 })

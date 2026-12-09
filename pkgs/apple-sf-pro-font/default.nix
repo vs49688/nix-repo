@@ -1,9 +1,11 @@
-{ stdenvNoCC
-, lib
-, fetchurl
-, p7zip
-, cpio
-}: stdenvNoCC.mkDerivation(finalAttrs: {
+{
+  stdenvNoCC,
+  lib,
+  fetchurl,
+  p7zip,
+  cpio,
+}:
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "apple-sf-pro-font";
   version = "0-unstable-2025-10-28";
 
@@ -40,8 +42,8 @@
 
   meta = with lib; {
     description = "A companion to San Francisco, this serif typeface is based on essential aspects of historical type styles";
-    homepage    = "https://developer.apple.com/fonts";
-    platforms   = platforms.all;
-    license     = licenses.unfree;
+    homepage = "https://developer.apple.com/fonts";
+    platforms = platforms.all;
+    license = licenses.unfree;
   };
 })

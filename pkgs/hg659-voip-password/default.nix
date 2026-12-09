@@ -1,4 +1,10 @@
-{ stdenv, lib, fetchFromGitHub, makeWrapper, powershell }:
+{
+  stdenv,
+  lib,
+  fetchFromGitHub,
+  makeWrapper,
+  powershell,
+}:
 stdenv.mkDerivation {
   pname = "hg659-voip-password";
   version = "unstable-2017-06-21";

@@ -1,9 +1,10 @@
-{ stdenv
-, fetchFromForgejo
-, cmake
-, zlib
+{
+  stdenv,
+  fetchFromForgejo,
+  cmake,
+  zlib,
 }:
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "jk_botti-fwgs";
   version = "unstable-2026-04-23-0";
 

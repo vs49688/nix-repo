@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   options.common = with lib; {
     gitName = mkOption {
@@ -32,48 +37,63 @@
     manual.manpages.enable = true;
     news.display = "silent";
 
-    home.packages = with pkgs; [
-      bashInteractive
-      coreutils
-      findutils
-      most
-      htop
-      tmux
-      gnugrep
-      gnused
-      gnutar
-      gnumake
-      xz
-      gzip
-      jq
-      jless
-      imagemagick
-      gopass
-      bat
-      # git is handled below
+    home.packages =
+      with pkgs;
+      [
+        bashInteractive
+        coreutils
+        findutils
+        most
+        htop
+        tmux
+        gnugrep
+        gnused
+        gnutar
+        gnumake
+        xz
+        gzip
+        jq
+        jless
+        imagemagick
+        gopass
+        bat
+        # git is handled below
 
-      # openrussian-cli
+        # openrussian-cli
 
-    ] ++ (if pkgs.stdenv.hostPlatform.isDarwin then [
-      ffmpeg
-    ] else [
-      ffmpeg-full
-    ]);
+      ]
+      ++ (
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          [
+            ffmpeg
+          ]
+        else
+          [
+            ffmpeg-full
+          ]
+      );
 
-    home.sessionVariables.GPG_TTY   = "$(tty)";
+    home.sessionVariables.GPG_TTY = "$(tty)";
     home.sessionVariables.GOPRIVATE = (builtins.concatStringsSep "," config.common.goPrivate);
     home.sessionVariables.GOTOOLCHAIN = "local";
     # home.sessionVariables.GOPROXY   = "direct";
-    home.sessionVariables.EDITOR    = "${config.programs.neovim.package}/bin/nvim";
-    home.sessionVariables.MANPAGER  = "${pkgs.most}/bin/most";
+    home.sessionVariables.EDITOR = "${config.programs.neovim.package}/bin/nvim";
+    home.sessionVariables.MANPAGER = "${pkgs.most}/bin/most";
     home.sessionVariables.NIXOS_OZONE_WL = "1";
 
-    home.sessionPath      = [ "$HOME/.local/bin" ];
+    home.sessionPath = [ "$HOME/.local/bin" ];
 
     programs.bash = {
-      enable               = true;
-      historyControl       = [ "erasedups" "ignoredups" "ignorespace" ];
-      historyIgnore        = [ "youtube-dl" "yt-dlp" ];
+      enable = true;
+      historyControl = [
+        "erasedups"
+        "ignoredups"
+        "ignorespace"
+      ];
+      historyIgnore = [
+        "youtube-dl"
+        "yt-dlp"
+      ];
 
       shellAliases = {
         # https://winsmarts.com/decode-jwt-token-on-terminal-d005ba6c5aa1?gi=a023ba75863f
@@ -82,8 +102,8 @@
         # Decode JWT payload
         jwtdecp = "${pkgs.jq}/bin/jq -R 'split(\".\") | .[1] | @base64d | fromjson'";
 
-        grep    = "${pkgs.gnugrep}/bin/grep --color";
-        fixeng  = "export LANG=en_AU.UTF-8; export LANGUAGE=en_AU:en_GB:en";
+        grep = "${pkgs.gnugrep}/bin/grep --color";
+        fixeng = "export LANG=en_AU.UTF-8; export LANGUAGE=en_AU:en_GB:en";
 
         webp2png = "for i in *.webp; do ${pkgs.imagemagick}/bin/convert \"$i\" \"\${i::-5}.png\"; done";
 
@@ -140,41 +160,41 @@
             background = "#232627";
             foreground = "#fcfcfc";
 
-            dim_foreground    = "#eff0f1";
+            dim_foreground = "#eff0f1";
             bright_foreground = "#ffffff";
           };
 
           normal = {
-            black   = "#232627";
-            red     = "#ed1515";
-            green   = "#11d116";
-            yellow  = "#f67400";
-            blue    = "#1d99f3";
+            black = "#232627";
+            red = "#ed1515";
+            green = "#11d116";
+            yellow = "#f67400";
+            blue = "#1d99f3";
             magenta = "#9b59b6";
-            cyan    = "#1abc9c";
-            white   = "#fcfcfc";
+            cyan = "#1abc9c";
+            white = "#fcfcfc";
           };
 
           bright = {
-            black   = "#7f8c8d";
-            red     = "#c0392b";
-            green   = "#1cdc9a";
-            yellow  = "#fdbc4b";
-            blue    = "#3daee9";
+            black = "#7f8c8d";
+            red = "#c0392b";
+            green = "#1cdc9a";
+            yellow = "#fdbc4b";
+            blue = "#3daee9";
             magenta = "#8e44ad";
-            cyan    = "#16a085";
-            white   = "#ffffff";
+            cyan = "#16a085";
+            white = "#ffffff";
           };
 
           dim = {
-            black   = "#31363b";
-            red     = "#783228";
-            green   = "#17a262";
-            yellow  = "#b65619";
-            blue    = "#1b668f";
+            black = "#31363b";
+            red = "#783228";
+            green = "#17a262";
+            yellow = "#b65619";
+            blue = "#1b668f";
             magenta = "#614a73";
-            cyan    = "#186c60";
-            white   = "#63686d";
+            cyan = "#186c60";
+            white = "#63686d";
           };
         };
 
@@ -193,25 +213,27 @@
 
     programs.neovim = {
       enable = true;
-      
+
       extraConfig = ''
         set tabstop=4
         set shiftwidth=4
         set expandtab
         set mouse=
-        
+
         syntax on
       '';
-      
-      withNodeJs  = false;
+
+      withNodeJs = false;
       withPython3 = false;
-      withRuby    = false;
-      viAlias     = true;
-      vimAlias    = true;
+      withRuby = false;
+      viAlias = true;
+      vimAlias = true;
     };
 
     home.file.".ssh/allowed_signers".text = builtins.concatStringsSep "\n" (
-      builtins.map (key: ''${config.common.gitEmail} namespaces="git" ${key}'') config.common.authorizedKeys
+      builtins.map (
+        key: ''${config.common.gitEmail} namespaces="git" ${key}''
+      ) config.common.authorizedKeys
     );
 
     # I'm not an academic, get this nag shit out of my face.
@@ -227,8 +249,8 @@
     };
 
     programs.git = {
-      enable    = true;
-      package   = pkgs.git;
+      enable = true;
+      package = pkgs.git;
       signing.key = config.common.gitSigningKey;
       signing.signByDefault = true;
       signing.format = "ssh";
@@ -260,25 +282,29 @@
       ];
 
       settings = {
-        user.name  = config.common.gitName;
+        user.name = config.common.gitName;
         user.email = config.common.gitEmail;
 
         alias = {
-          adog   = "log --all --decorate --oneline --graph";
+          adog = "log --all --decorate --oneline --graph";
           statsu = "status";
           ffsend = "send-email --to=ffmpeg-devel@ffmpeg.org --confirm=always --suppress-cc=self";
-          cad    = "commit --amend --date=now";
-          wip    = "commit -m wip";
+          cad = "commit --amend --date=now";
+          wip = "commit -m wip";
         };
 
         gpg.ssh.allowedSignersFile = "~/.ssh/allowed_signers";
 
-        pull = { rebase = true; };
+        pull = {
+          rebase = true;
+        };
 
         rebase.autosquash = true;
 
         # It'll be "main" over my dead body
-        init = { defaultBranch = "master"; };
+        init = {
+          defaultBranch = "master";
+        };
 
         diff = {
           gpg.textconv = "gpg --no-tty --decrypt";
@@ -286,12 +312,20 @@
         };
 
         url = {
-          "ssh://git@github.com/" = { insteadOf = "https://github.com/"; };
-          "ssh://git@codeberg.org/" = { insteadOf = "https://codeberg.org/"; };
-          "ssh://git@git.vs49688.net/" = { insteadOf = "https://git.vs49688.net/"; };
+          "ssh://git@github.com/" = {
+            insteadOf = "https://github.com/";
+          };
+          "ssh://git@codeberg.org/" = {
+            insteadOf = "https://codeberg.org/";
+          };
+          "ssh://git@git.vs49688.net/" = {
+            insteadOf = "https://git.vs49688.net/";
+          };
         };
 
-        advice = { skippedCherryPicks = false; };
+        advice = {
+          skippedCherryPicks = false;
+        };
       };
     };
 
@@ -299,34 +333,43 @@
     # Variant of the git config without the "url" key and with token helpers.
     # Mostly intended for sandboxed agents that don't have access to my git config.
     ##
-    home.file.".config/git/config.agent" = lib.mkIf config.programs.git.enable (let
-      # Answers git's credential "get" only, so nothing is ever persisted.
-      forgejoHelper = pkgs.writeShellScript "git-credential-forgejo-pico" ''
-        case "$1" in
-            get)
-                token="$HOME/.config/sops-nix/secrets/agents/forgejo_token"
-                if [ -r "$token" ]; then
-                    printf 'username=pico\npassword=%s\n' "$(cat "$token")"
-                fi
-                ;;
-        esac
-      '';
+    home.file.".config/git/config.agent" = lib.mkIf config.programs.git.enable (
+      let
+        # Answers git's credential "get" only, so nothing is ever persisted.
+        forgejoHelper = pkgs.writeShellScript "git-credential-forgejo-pico" ''
+          case "$1" in
+              get)
+                  token="$HOME/.config/sops-nix/secrets/agents/forgejo_token"
+                  if [ -r "$token" ]; then
+                      printf 'username=pico\npassword=%s\n' "$(cat "$token")"
+                  fi
+                  ;;
+          esac
+        '';
 
-      settings = lib.recursiveUpdate (lib.removeAttrs config.programs.git.settings [ "url" ]) {
-        credential."https://git.vs49688.net" = {
-          username = "pico";
-          helper = "${forgejoHelper}";
+        settings = lib.recursiveUpdate (lib.removeAttrs config.programs.git.settings [ "url" ]) {
+          credential."https://git.vs49688.net" = {
+            username = "pico";
+            helper = "${forgejoHelper}";
+          };
         };
-      };
-    in {
-      text = lib.generators.toGitINI settings;
-    });
+      in
+      {
+        text = lib.generators.toGitINI settings;
+      }
+    );
 
     programs.ssh.enable = true;
     programs.ssh.enableDefaultConfig = false;
     programs.ssh.settings = {
-      "github.com" = { user = "git"; identityFile = config.common.sshDefaultKey; };
-      "codeberg.org" = { user = "git"; identityFile = config.common.sshDefaultKey; };
+      "github.com" = {
+        user = "git";
+        identityFile = config.common.sshDefaultKey;
+      };
+      "codeberg.org" = {
+        user = "git";
+        identityFile = config.common.sshDefaultKey;
+      };
       "*" = {
         forwardAgent = false;
         addKeysToAgent = "no";

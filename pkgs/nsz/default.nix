@@ -1,10 +1,11 @@
-{ buildPythonApplication
-, lib
-, fetchFromGitHub
-, enlighten
-, pycryptodome
-, zstandard
-, setuptools
+{
+  buildPythonApplication,
+  lib,
+  fetchFromGitHub,
+  enlighten,
+  pycryptodome,
+  zstandard,
+  setuptools,
 }:
 let
   finalAttrs = {
@@ -40,4 +41,5 @@ let
       mainProgram = "nsz";
     };
   };
-in buildPythonApplication finalAttrs
+in
+buildPythonApplication finalAttrs

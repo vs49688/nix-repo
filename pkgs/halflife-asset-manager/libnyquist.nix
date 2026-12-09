@@ -1,8 +1,9 @@
-{ stdenv
-, fetchFromGitHub
-, cmake
+{
+  stdenv,
+  fetchFromGitHub,
+  cmake,
 }:
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "libnyquist";
   version = "unstable-2026-03-28-0";
 

@@ -2,7 +2,13 @@
 # TWILYSPARKLE
 # Model: Dell XPS 15 9550
 ##
-{ config, lib, pkgs, utils, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  utils,
+  ...
+}:
 
 {
   imports = [
@@ -54,24 +60,38 @@
   services.hardware.bolt.enable = true;
 
   networking.hostName = "TWILYSPARKLE";
-  networking.hostId   = "aadd4376";
+  networking.hostId = "aadd4376";
 
   networking.extraHosts = ''
     127.0.1.1 twilysparkle.vs49688.net
   '';
 
   fileSystems."/" = {
-    options       = [ "defaults" "size=25%" "mode=755" ];
+    options = [
+      "defaults"
+      "size=25%"
+      "mode=755"
+    ];
   };
 
   fileSystems."/nix" = {
     neededForBoot = true;
-    options       = [ "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   fileSystems."/data" = {
     neededForBoot = true;
-    options       = [ "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   boot.zfs.requestEncryptionCredentials = [ "tank/private" ];

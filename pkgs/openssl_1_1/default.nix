@@ -36,10 +36,7 @@ stdenv.mkDerivation (finalAttrs: {
     ./nix-ssl-cert-file.patch
 
     (
-      if stdenv.hostPlatform.isDarwin then
-        ./use-etc-ssl-certs-darwin.patch
-      else
-        ./use-etc-ssl-certs.patch
+      if stdenv.hostPlatform.isDarwin then ./use-etc-ssl-certs-darwin.patch else ./use-etc-ssl-certs.patch
     )
   ];
 
@@ -63,11 +60,12 @@ stdenv.mkDerivation (finalAttrs: {
   ''
   # This test will fail if the error strings between the build libc and host
   # libc mismatch, e.g. when cross-compiling from glibc to musl
-  + lib.optionalString
-    (finalAttrs.finalPackage.doCheck && stdenv.hostPlatform.libc != stdenv.buildPlatform.libc)
-    ''
-      rm test/recipes/02-test_errstr.t
-    ''
+  +
+    lib.optionalString
+      (finalAttrs.finalPackage.doCheck && stdenv.hostPlatform.libc != stdenv.buildPlatform.libc)
+      ''
+        rm test/recipes/02-test_errstr.t
+      ''
   + lib.optionalString stdenv.hostPlatform.isCygwin ''
     rm test/recipes/01-test_symbol_presence.t
   ''
@@ -204,16 +202,17 @@ stdenv.mkDerivation (finalAttrs: {
     mv $out/bin $bin/bin
 
   ''
-  + lib.optionalString useBinaryWrapper
-    # makeWrapper is broken for windows cross (https://github.com/NixOS/nixpkgs/issues/120726)
-    ''
-      # c_rehash is a legacy perl script with the same functionality
-      # as `openssl rehash`
-      # this wrapper script is created to maintain backwards compatibility without
-      # depending on perl
-      makeWrapper $bin/bin/openssl $bin/bin/c_rehash \
-        --add-flags "rehash"
-    ''
+  +
+    lib.optionalString useBinaryWrapper
+      # makeWrapper is broken for windows cross (https://github.com/NixOS/nixpkgs/issues/120726)
+      ''
+        # c_rehash is a legacy perl script with the same functionality
+        # as `openssl rehash`
+        # this wrapper script is created to maintain backwards compatibility without
+        # depending on perl
+        makeWrapper $bin/bin/openssl $bin/bin/c_rehash \
+          --add-flags "rehash"
+      ''
   + ''
 
     mkdir $dev

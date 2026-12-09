@@ -1,9 +1,10 @@
-{ lib
-, stdenv
-, fetchFromGitHub
-, python
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  python,
 }:
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "gogextract";
   version = "unstable-2016-10-09";
 

@@ -1,4 +1,10 @@
-{ pkgs, utils, lib, ... }: {
+{
+  pkgs,
+  utils,
+  lib,
+  ...
+}:
+{
   ##
   # Build the Asahi components — the kernel above all — as a cross derivation from
   # x86_64, so the x86 builder can produce them and this machine substitutes rather than
@@ -34,14 +40,16 @@
 
     unitConfig.ConditionPathExists = "/sys/class/power_supply/macsmc-battery/charge_control_end_threshold";
 
-    serviceConfig.ExecStart = let
-      args = [
-        "-c"
-        "echo 80 > /sys/class/power_supply/macsmc-battery/charge_control_end_threshold"
-      ];
-    in ''
-      ${pkgs.bash}/bin/sh ${utils.escapeSystemdExecArgs args}
-    '';
+    serviceConfig.ExecStart =
+      let
+        args = [
+          "-c"
+          "echo 80 > /sys/class/power_supply/macsmc-battery/charge_control_end_threshold"
+        ];
+      in
+      ''
+        ${pkgs.bash}/bin/sh ${utils.escapeSystemdExecArgs args}
+      '';
 
     serviceConfig.Type = "oneshot";
     serviceConfig.User = "root";

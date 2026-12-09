@@ -1,22 +1,31 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   options = {
-    qt.kde.desktops = with lib; mkOption {
-      type = types.attrsOf(types.submodule {
-        options = {
-          name = mkOption {
-            type = types.nullOr types.str;
-          };
+    qt.kde.desktops =
+      with lib;
+      mkOption {
+        type = types.attrsOf (
+          types.submodule {
+            options = {
+              name = mkOption {
+                type = types.nullOr types.str;
+              };
 
-          sortOrder = mkOption {
-            type = types.int;
-            default = -1;
-          };
-        };
-      });
+              sortOrder = mkOption {
+                type = types.int;
+                default = -1;
+              };
+            };
+          }
+        );
 
-      default = {};
-    };
+        default = { };
+      };
   };
 
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
@@ -26,7 +35,8 @@
       cfmon = "${pkgs.procps}/bin/watch -n1 -- cpupower -c all frequency-info -fm";
       cfperf = "sudo cpupower frequency-set -g performance";
       cfsave = "sudo cpupower frequency-set -g powersave";
-    } // (lib.optionalAttrs (pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64) {
+    }
+    // (lib.optionalAttrs (pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64) {
       #wine-ge = "${pkgs.wine-ge}/bin/wine";
     });
 
@@ -52,9 +62,9 @@
     '';
 
     dconf.settings = {
-      "org/gnome/desktop/privacy".remember-recent-files     = false;
-      "org/gnome/desktop/privacy".remember-app-usage        = false;
-      "org/gnome/desktop/privacy".recent-files-max-age      = 0;
+      "org/gnome/desktop/privacy".remember-recent-files = false;
+      "org/gnome/desktop/privacy".remember-app-usage = false;
+      "org/gnome/desktop/privacy".recent-files-max-age = 0;
       "org/gnome/desktop/privacy".send-software-usage-stats = false;
       "org/gnome/desktop/privacy".report-technical-problems = false;
     };
@@ -68,119 +78,131 @@
     ##
     xdg.configFile."mimeapps.list".force = true; # Things always overwrite this...
     xdg.mimeApps.enable = true;
-    xdg.mimeApps.defaultApplications = let
-      mediaPlayers    = [ "mpv.desktop" "vlc.desktop" ];
-      webBrowsers     = [ "librewolf.desktop" "firefox.desktop" "chromium-browser.desktop" ];
-      imageViewers    = [ "org.kde.gwenview.desktop" ];
-      textEditors     = [ "org.kde.kwrite.desktop" "org.kde.kate.desktop" ];
-      mailClients     = [ "thunderbird.desktop" ];
-      pdfViewers      = [ "org.kde.okular.desktop" ];
-      officeWriter    = [ "writer.desktop" ];
-      officeCalc      = [ "calc.desktop" ];
-      torrentClients  = [ "org.qbittorrent.qBittorrent.desktop" ];
-      fileBrowsers    = [ "org.kde.dolphin.desktop" ];
-      telegram        = [ "telegramdesktop.desktop" ];
-      matrixClients   = [ "nheko.desktop" ];
-      ebookViewers    = [ "com.github.johnfactotum.Foliate.desktop" ];
-    in {
-      ##
-      # Text Formats
-      ##
-      "text/plain"                        = textEditors;
-      "text/x-log"                        = textEditors;
-      "text/x-c++src"                     = textEditors;
-      "text/x-c++hdr"                     = textEditors;
-      "application/x-desktop"             = textEditors;
-      "application/xml"                   = textEditors;
-      "application/x-wine-extension-ini"  = textEditors;
-      "audio/x-mpegurl"                   = textEditors; # m3u
-      "application/vnd.apple.mpegurl"     = textEditors; # m3u8
-      "application/x-cue"                 = textEditors;
+    xdg.mimeApps.defaultApplications =
+      let
+        mediaPlayers = [
+          "mpv.desktop"
+          "vlc.desktop"
+        ];
+        webBrowsers = [
+          "librewolf.desktop"
+          "firefox.desktop"
+          "chromium-browser.desktop"
+        ];
+        imageViewers = [ "org.kde.gwenview.desktop" ];
+        textEditors = [
+          "org.kde.kwrite.desktop"
+          "org.kde.kate.desktop"
+        ];
+        mailClients = [ "thunderbird.desktop" ];
+        pdfViewers = [ "org.kde.okular.desktop" ];
+        officeWriter = [ "writer.desktop" ];
+        officeCalc = [ "calc.desktop" ];
+        torrentClients = [ "org.qbittorrent.qBittorrent.desktop" ];
+        fileBrowsers = [ "org.kde.dolphin.desktop" ];
+        telegram = [ "telegramdesktop.desktop" ];
+        matrixClients = [ "nheko.desktop" ];
+        ebookViewers = [ "com.github.johnfactotum.Foliate.desktop" ];
+      in
+      {
+        ##
+        # Text Formats
+        ##
+        "text/plain" = textEditors;
+        "text/x-log" = textEditors;
+        "text/x-c++src" = textEditors;
+        "text/x-c++hdr" = textEditors;
+        "application/x-desktop" = textEditors;
+        "application/xml" = textEditors;
+        "application/x-wine-extension-ini" = textEditors;
+        "audio/x-mpegurl" = textEditors; # m3u
+        "application/vnd.apple.mpegurl" = textEditors; # m3u8
+        "application/x-cue" = textEditors;
 
-      ##
-      # Multimedia Formats
-      ##
-      "audio/flac"          = mediaPlayers;
-      "audio/mpeg"          = mediaPlayers;
-      "audio/mp4"           = mediaPlayers;
-      "audio/ogg"           = mediaPlayers;
-      "audio/x-wav"         = mediaPlayers;
-      "audio/x-vorbis+ogg"  = mediaPlayers;
-      "audio/x-tun"         = mediaPlayers;
-      "audio/x-cvg"         = mediaPlayers;
+        ##
+        # Multimedia Formats
+        ##
+        "audio/flac" = mediaPlayers;
+        "audio/mpeg" = mediaPlayers;
+        "audio/mp4" = mediaPlayers;
+        "audio/ogg" = mediaPlayers;
+        "audio/x-wav" = mediaPlayers;
+        "audio/x-vorbis+ogg" = mediaPlayers;
+        "audio/x-tun" = mediaPlayers;
+        "audio/x-cvg" = mediaPlayers;
 
-      "video/x-flv"       = mediaPlayers;
-      "video/mp4"         = mediaPlayers;
-      "video/mpeg"        = mediaPlayers;
-      "video/mp2t"        = mediaPlayers;
-      "video/msvideo"     = mediaPlayers;
-      "video/quicktime"   = mediaPlayers;
-      "video/webm"        = mediaPlayers;
-      "video/x-avi"       = mediaPlayers;
-      "video/x-brp"       = mediaPlayers;
-      "video/x-matroska"  = mediaPlayers;
-      "video/x-mpeg"      = mediaPlayers;
-      "video/x-ogm+ogg"   = mediaPlayers;
-      "video/x-ms-wmv"    = mediaPlayers;
+        "video/x-flv" = mediaPlayers;
+        "video/mp4" = mediaPlayers;
+        "video/mpeg" = mediaPlayers;
+        "video/mp2t" = mediaPlayers;
+        "video/msvideo" = mediaPlayers;
+        "video/quicktime" = mediaPlayers;
+        "video/webm" = mediaPlayers;
+        "video/x-avi" = mediaPlayers;
+        "video/x-brp" = mediaPlayers;
+        "video/x-matroska" = mediaPlayers;
+        "video/x-mpeg" = mediaPlayers;
+        "video/x-ogm+ogg" = mediaPlayers;
+        "video/x-ms-wmv" = mediaPlayers;
 
-      ##
-      # Image Formats
-      ##
-      "image/jpeg"                = imageViewers;
-      "image/png"                 = imageViewers;
-      "image/gif"                 = imageViewers;
-      "image/bmp"                 = imageViewers;
-      "image/tiff"                = imageViewers;
-      "image/vnd.microsoft.icon"  = imageViewers;
+        ##
+        # Image Formats
+        ##
+        "image/jpeg" = imageViewers;
+        "image/png" = imageViewers;
+        "image/gif" = imageViewers;
+        "image/bmp" = imageViewers;
+        "image/tiff" = imageViewers;
+        "image/vnd.microsoft.icon" = imageViewers;
 
-      ##
-      # HTML-related
-      ##
-      "text/html"                 = webBrowsers;
-      "x-scheme-handler/http"     = webBrowsers;
-      "x-scheme-handler/https"    = webBrowsers;
-      "x-scheme-handler/about"    = webBrowsers;
-      "x-scheme-handler/unknown"  = webBrowsers;
-      "application/xhtml+xml"     = webBrowsers;
-      "application/x-extension-html" = webBrowsers;
+        ##
+        # HTML-related
+        ##
+        "text/html" = webBrowsers;
+        "x-scheme-handler/http" = webBrowsers;
+        "x-scheme-handler/https" = webBrowsers;
+        "x-scheme-handler/about" = webBrowsers;
+        "x-scheme-handler/unknown" = webBrowsers;
+        "application/xhtml+xml" = webBrowsers;
+        "application/x-extension-html" = webBrowsers;
 
-      ##
-      # Misc
-      ##
-      "application/pdf"          = pdfViewers;
-      "x-scheme-handler/tg"      = telegram;
-      "x-scheme-handler/element" = matrixClients;
-      "x-scheme-handler/matrix"  = matrixClients;
-      "inode/directory"          = fileBrowsers;
+        ##
+        # Misc
+        ##
+        "application/pdf" = pdfViewers;
+        "x-scheme-handler/tg" = telegram;
+        "x-scheme-handler/element" = matrixClients;
+        "x-scheme-handler/matrix" = matrixClients;
+        "inode/directory" = fileBrowsers;
 
-      "application/epub+zip"     = ebookViewers;
+        "application/epub+zip" = ebookViewers;
 
-      ##
-      # Mail Types
-      ##
-      "x-scheme-handler/mailto"     = mailClients;
-      "message/rfc822"              = mailClients;
-      "application/x-extension-eml" = mailClients;
+        ##
+        # Mail Types
+        ##
+        "x-scheme-handler/mailto" = mailClients;
+        "message/rfc822" = mailClients;
+        "application/x-extension-eml" = mailClients;
 
-      ##
-      # Torrent Types
-      ##
-      "application/x-bittorrent"    = torrentClients;
-      "x-scheme-handler/magnet"     = torrentClients;
+        ##
+        # Torrent Types
+        ##
+        "application/x-bittorrent" = torrentClients;
+        "x-scheme-handler/magnet" = torrentClients;
 
-      ##
-      # Office Formats
-      ##
-      "application/msword"          = officeWriter;
-      "application/rtf"             = officeWriter;
-      "application/vnd.ms-excel"    = officeCalc;
+        ##
+        # Office Formats
+        ##
+        "application/msword" = officeWriter;
+        "application/rtf" = officeWriter;
+        "application/vnd.ms-excel" = officeCalc;
 
-      "application/vnd.oasis.opendocument.spreadsheet"  = officeCalc;
-      "application/vnd.oasis.opendocument.text"         = officeWriter;
+        "application/vnd.oasis.opendocument.spreadsheet" = officeCalc;
+        "application/vnd.oasis.opendocument.text" = officeWriter;
 
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"       = officeCalc;
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = officeWriter;
-    };
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" = officeCalc;
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = officeWriter;
+      };
 
     xdg.dataFile."mime/packages/audio-x-tun.xml" = {
       source = ./audio-x-tun.xml;
@@ -193,7 +215,6 @@
     xdg.dataFile."mime/packages/video-x-brp.xml" = {
       source = ./video-x-brp.xml;
     };
-
 
     ##
     # Configure EasyEffects.
@@ -261,21 +282,30 @@
 
         MouseBindings.CommandAll1 = "Activate, raise and move";
 
-        Desktops = let
-          numDesktops = builtins.length (builtins.attrNames config.qt.kde.desktops);
+        Desktops =
+          let
+            numDesktops = builtins.length (builtins.attrNames config.qt.kde.desktops);
 
-          desktops = lib.lists.sort (a: b: a.value.sortOrder < b.value.sortOrder) (lib.attrsToList config.qt.kde.desktops);
+            desktops = lib.lists.sort (a: b: a.value.sortOrder < b.value.sortOrder) (
+              lib.attrsToList config.qt.kde.desktops
+            );
 
-          desktopEntries = lib.lists.imap1 (i: v: {
-            "Id_${toString i}" = v.name;
-            "Name_${toString i}" = lib.trivial.defaultTo "Desktop ${toString i}" v.value.name;
-          }) desktops;
+            desktopEntries = lib.lists.imap1 (i: v: {
+              "Id_${toString i}" = v.name;
+              "Name_${toString i}" = lib.trivial.defaultTo "Desktop ${toString i}" v.value.name;
+            }) desktops;
 
-          desktopConfig = lib.attrsets.mergeAttrsList (desktopEntries ++ [{
-            Number = numDesktops;
-            Rows = 1;
-          }]);
-        in lib.mkIf (numDesktops > 0) desktopConfig;
+            desktopConfig = lib.attrsets.mergeAttrsList (
+              desktopEntries
+              ++ [
+                {
+                  Number = numDesktops;
+                  Rows = 1;
+                }
+              ]
+            );
+          in
+          lib.mkIf (numDesktops > 0) desktopConfig;
 
         Plugins = {
           fadedesktopEnabled = false;
@@ -450,7 +480,7 @@
 
         "clangd.enable" = true;
         "clangd.checkUpdates" = false;
-        "clangd.path" =  lib.getExe' pkgs.llvmPackages_latest.clang-tools "clangd";
+        "clangd.path" = lib.getExe' pkgs.llvmPackages_latest.clang-tools "clangd";
 
         "redhat.telemetry.enabled" = false;
         "ansible.lightspeed.enabled" = false;
@@ -469,9 +499,9 @@
         "go.survey.prompt" = false;
 
         "cmake.debugConfig" = {
-            "type" = "lldb";
-            "request" = "launch";
-            "stopOnEntry" = false;
+          "type" = "lldb";
+          "request" = "launch";
+          "stopOnEntry" = false;
         };
         "cmake.buildBeforeRun" = true;
       };

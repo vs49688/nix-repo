@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   cfg = config.cadance.forgejo;
 in
@@ -40,7 +45,7 @@ in
     };
 
     sshSigningKey = mkOption {
-      type = types.submodule({
+      type = types.submodule ({
         options = {
           publicKey = mkOption {
             type = types.str;
@@ -69,7 +74,7 @@ in
 
     localNetworks = mkOption {
       type = types.listOf types.str;
-      default = [];
+      default = [ ];
     };
   };
 
@@ -80,9 +85,9 @@ in
     users.groups.git.gid = 1001;
     users.users.git = {
       isNormalUser = true;
-      group        = "git";
-      uid          = 1001;
-      home         = "/var/lib/forgejo";
+      group = "git";
+      uid = 1001;
+      home = "/var/lib/forgejo";
     };
 
     systemd.services.forgejo.serviceConfig.LoadCredential = [
@@ -93,18 +98,18 @@ in
     ];
 
     services.forgejo = {
-      enable              = true;
+      enable = true;
 
-      user                = "git";
-      group               = "git";
+      user = "git";
+      group = "git";
 
-      database.type       = "postgres";
-      database.user       = "git";
-      database.name       = "forgejo";
-      database.socket     = "/run/postgresql";
+      database.type = "postgres";
+      database.user = "git";
+      database.name = "forgejo";
+      database.socket = "/run/postgresql";
       database.createDatabase = false;
 
-      lfs.enable          = true;
+      lfs.enable = true;
 
       package = pkgs.forgejo; # Not LTS
 
@@ -127,36 +132,36 @@ in
         };
 
         session = {
-          PROVIDER          = "db";
-          COOKIE_SECURE     = true;
+          PROVIDER = "db";
+          COOKIE_SECURE = true;
           SESSION_LIFE_TIME = 1209600; # 2 weeks
-          DOMAIN            = cfg.hostName;
-          SAME_SITE         = "lax"; # Breaks OAuth2 external login if strict
+          DOMAIN = cfg.hostName;
+          SAME_SITE = "lax"; # Breaks OAuth2 external login if strict
         };
 
         server = {
-          ROOT_URL    = "https://${cfg.hostName}/";
-          DOMAIN      = cfg.hostName;
-          PROTOCOL    = "http+unix";
+          ROOT_URL = "https://${cfg.hostName}/";
+          DOMAIN = cfg.hostName;
+          PROTOCOL = "http+unix";
           DISABLE_SSH = false;
-          SSH_PORT    = 22;
-          SSH_DOMAIN  = "%(DOMAIN)s";
+          SSH_PORT = 22;
+          SSH_DOMAIN = "%(DOMAIN)s";
 
-          OFFLINE_MODE       = true;
+          OFFLINE_MODE = true;
           DISABLE_ROUTER_LOG = true;
-          LANDING_PAGE       = "explore";
+          LANDING_PAGE = "explore";
         };
 
         security = {
-          IMPORT_LOCAL_PATHS  = false;
+          IMPORT_LOCAL_PATHS = false;
           LOGIN_REMEMBER_DAYS = 14;
           REVERSE_PROXY_TRUSTED_PROXIES = "127.0.0.0/8,::1/128";
         };
 
         cors = {
-          ENABLED         = true;
-          SCHEME          = "https";
-          ALLOW_DOMAIN    = cfg.hostName;
+          ENABLED = true;
+          SCHEME = "https";
+          ALLOW_DOMAIN = cfg.hostName;
           ALLOW_SUBDOMAIN = false;
         };
 
@@ -166,34 +171,34 @@ in
         ##
         mailer = {
           ENABLED = true;
-          PROTOCOL       = "smtps";
-          SMTP_ADDR      = cfg.smtpAddress;
-          SMTP_PORT      = 465;
-          HELO_HOSTNAME  = cfg.hostName;
-          USER           = cfg.smtpUsername;
+          PROTOCOL = "smtps";
+          SMTP_ADDR = cfg.smtpAddress;
+          SMTP_PORT = 465;
+          HELO_HOSTNAME = cfg.hostName;
+          USER = cfg.smtpUsername;
 
           SEND_AS_PLAIN_TEXT = true;
-          FROM               = "%(APP_NAME)s <${cfg.noreplyEmail}>";
-          SUBJECT_PREFIX     = "[%(APP_NAME)s]";
+          FROM = "%(APP_NAME)s <${cfg.noreplyEmail}>";
+          SUBJECT_PREFIX = "[%(APP_NAME)s]";
         };
 
         service = {
-          REGISTER_EMAIL_CONFIRM         = false;
-          ENABLE_NOTIFY_MAIL             = true;
-          ENABLE_CAPTCHA                 = false;
-          REQUIRE_SIGNIN_VIEW            = false;
-          DEFAULT_KEEP_EMAIL_PRIVATE     = true;
-          DISABLE_REGISTRATION           = true;
+          REGISTER_EMAIL_CONFIRM = false;
+          ENABLE_NOTIFY_MAIL = true;
+          ENABLE_CAPTCHA = false;
+          REQUIRE_SIGNIN_VIEW = false;
+          DEFAULT_KEEP_EMAIL_PRIVATE = true;
+          DISABLE_REGISTRATION = true;
         };
 
         picture = {
-          DISABLE_GRAVATAR               = true;
-          ENABLE_FEDERATED_AVATAR        = false;
+          DISABLE_GRAVATAR = true;
+          ENABLE_FEDERATED_AVATAR = false;
         };
 
         openid = {
-          ENABLE_OPENID_SIGNIN           = false;
-          ENABLE_OPENID_SIGNUP           = false;
+          ENABLE_OPENID_SIGNIN = false;
+          ENABLE_OPENID_SIGNUP = false;
         };
 
         oauth2_client = {
@@ -202,11 +207,11 @@ in
         };
 
         attachment = {
-          ENABLED                        = true;
-          PATH                           = "${config.services.forgejo.stateDir}/data/attachments";
-          ALLOWED_TYPES                  = "*/*";
-          MAX_SIZE                       = 500;
-          MAX_FILES                      = 5;
+          ENABLED = true;
+          PATH = "${config.services.forgejo.stateDir}/data/attachments";
+          ALLOWED_TYPES = "*/*";
+          MAX_SIZE = 500;
+          MAX_FILES = 5;
         };
 
         ui = {
@@ -214,20 +219,20 @@ in
         };
 
         "cron.repo_health_check" = {
-          SCHEDULE                       = "@every 24h";
-          TIMEOUT                        = "300s";
+          SCHEDULE = "@every 24h";
+          TIMEOUT = "300s";
         };
 
         other = {
-          SHOW_FOOTER_BRANDING           = false;
-          SHOW_FOOTER_VERSION            = false;
+          SHOW_FOOTER_BRANDING = false;
+          SHOW_FOOTER_VERSION = false;
           SHOW_FOOTER_TEMPLATE_LOAD_TIME = false;
         };
 
         repository = {
-          DEFAULT_BRANCH          = "master";
+          DEFAULT_BRANCH = "master";
           ENABLE_PUSH_CREATE_USER = true;
-          ENABLE_PUSH_CREATE_ORG  = true;
+          ENABLE_PUSH_CREATE_ORG = true;
         };
 
         "repository.signing" = {
@@ -253,7 +258,7 @@ in
         };
       };
     };
-    systemd.services.forgejo.requires = lib.mkForce [];
+    systemd.services.forgejo.requires = lib.mkForce [ ];
     users.groups.git.members = [ config.services.caddy.group ];
 
     services.forgejo-runner.instances.CADANCE = {
@@ -271,7 +276,7 @@ in
         };
 
         server.connections.default = {
-          url  = config.services.forgejo.settings.server.ROOT_URL;
+          url = config.services.forgejo.settings.server.ROOT_URL;
           uuid = cfg.runnerUuid;
         };
       };

@@ -1,4 +1,10 @@
-{ config, pkgs, lib, ... }: {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
   nix.settings.sandbox = false;
 
   nix.extraOptions = ''
@@ -18,38 +24,47 @@
   documentation.man.enable = true;
   programs.man.enable = true;
 
-  environment.systemPackages = with pkgs; [
-    wget
-    home-manager
-    getent
-    gnupg
-    pinentry_mac
-    git
-    texliveFull
-    man-pages-posix
-    rustup
-    wireguard-tools
-    wireguard-go
+  environment.systemPackages =
+    with pkgs;
+    [
+      wget
+      home-manager
+      getent
+      gnupg
+      pinentry_mac
+      git
+      texliveFull
+      man-pages-posix
+      rustup
+      wireguard-tools
+      wireguard-go
 
-    ffmpeg
-    flac
-    mpv
+      ffmpeg
+      flac
+      mpv
 
-    hammerspoon-bin
-    openmtp-bin
-    supersonic
-    telegram-desktop
+      hammerspoon-bin
+      openmtp-bin
+      supersonic
+      telegram-desktop
 
-  ] ++ (with pkgs; let
-    goPackage = go_1_26;
-    buildGoModule = buildGo126Module;
-  in [
-    goPackage
-    (mockgen.override  { inherit buildGoModule; })
-    (gosec.override    { inherit buildGoModule; })
-    (govulncheck.override { /* inherit buildGoModule; */ })
-    (delve.override { inherit buildGoModule; })
-  ]);
+    ]
+    ++ (
+      with pkgs;
+      let
+        goPackage = go_1_26;
+        buildGoModule = buildGo126Module;
+      in
+      [
+        goPackage
+        (mockgen.override { inherit buildGoModule; })
+        (gosec.override { inherit buildGoModule; })
+        (govulncheck.override {
+          # inherit buildGoModule;
+        })
+        (delve.override { inherit buildGoModule; })
+      ]
+    );
 
   programs.gnupg.agent.enable = true;
 

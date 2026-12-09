@@ -1,20 +1,26 @@
-{ stdenv
-, lib
-, requireFile
-, makeDesktopItem
-, copyDesktopItems
-, makeBinaryWrapper
-, icoutils
-, imagemagick_light
-, autoPatchelfHook
-, SDL2
-, sdl3
-, glfw3
-, openal-soft
-, version ? "1.3.0"
-, allowSubstitutes ? false
-}: let
-  requireFile2 = args: (requireFile args).overrideAttrs(old: { inherit allowSubstitutes; });
+{
+  stdenv,
+  lib,
+  requireFile,
+  makeDesktopItem,
+  copyDesktopItems,
+  makeBinaryWrapper,
+  icoutils,
+  imagemagick_light,
+  autoPatchelfHook,
+  SDL2,
+  sdl3,
+  glfw3,
+  openal-soft,
+  version ? "1.3.0",
+  allowSubstitutes ? false,
+}:
+let
+  requireFile2 =
+    args:
+    (requireFile args).overrideAttrs (old: {
+      inherit allowSubstitutes;
+    });
 
   versions = {
     "1.2.0" = {
@@ -26,7 +32,7 @@
         openal-soft
       ];
 
-      binaryPaths = {};
+      binaryPaths = { };
     };
 
     "1.3.0" = {
@@ -38,7 +44,7 @@
         openal-soft
       ];
 
-      binaryPaths = {};
+      binaryPaths = { };
     };
 
     "1.4.0" = {
@@ -49,7 +55,7 @@
         SDL2
       ];
 
-      binaryPaths = {};
+      binaryPaths = { };
     };
 
     "1.5.0" = {
@@ -60,7 +66,7 @@
         SDL2
       ];
 
-      binaryPaths = {};
+      binaryPaths = { };
     };
 
     "1.5.6" = {
@@ -71,7 +77,7 @@
         sdl3
       ];
 
-      binaryPaths = {};
+      binaryPaths = { };
     };
 
     "1.5.7" = {
@@ -100,14 +106,16 @@
     };
   };
 
-  versionInfo = assert versions ? ${version}; versions.${version};
+  versionInfo =
+    assert versions ? ${version};
+    versions.${version};
 in
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   inherit version;
 
   pname = "croc64";
 
-  passthru.versions    = versions;
+  passthru.versions = versions;
   passthru.versionInfo = versionInfo;
 
   src = requireFile2 {
@@ -154,12 +162,18 @@ stdenv.mkDerivation(finalAttrs: {
     wrestool -x -t 14 -n 101 Croc64.exe | convert ico:- $out/share/pixmaps/${finalAttrs.pname}.png
     mv * $out/croc64-${finalAttrs.version}
     rm -rf $out/croc64-${finalAttrs.version}/{config,Croc{,Demo}64.exe,{OpenAL64,SDL2,SDL3,libmcfgthread-2}.dll}
-  '' + (lib.optionalString (versionInfo.binaryPaths ? ${stdenv.hostPlatform.system}) ''
+  ''
+  + (lib.optionalString (versionInfo.binaryPaths ? ${stdenv.hostPlatform.system}) ''
     rm -f $out/croc64-${finalAttrs.version}/{config,Croc{,Demo}64}
 
-    install -m755 ${versionInfo.binaryPaths.${stdenv.hostPlatform.system}.main} $out/croc64-${finalAttrs.version}/Croc64
-    install -m755 ${versionInfo.binaryPaths.${stdenv.hostPlatform.system}.demo} $out/croc64-${finalAttrs.version}/CrocDemo64
-  '') + ''
+    install -m755 ${
+      versionInfo.binaryPaths.${stdenv.hostPlatform.system}.main
+    } $out/croc64-${finalAttrs.version}/Croc64
+    install -m755 ${
+      versionInfo.binaryPaths.${stdenv.hostPlatform.system}.demo
+    } $out/croc64-${finalAttrs.version}/CrocDemo64
+  '')
+  + ''
     makeWrapper $out/croc64-${finalAttrs.version}/Croc64 $out/bin/Croc64 \
       --chdir "$out/croc64-${finalAttrs.version}"
 
@@ -173,7 +187,8 @@ stdenv.mkDerivation(finalAttrs: {
     description = "Croc! Legend of the Gobbos Definitive Edition";
     platforms = [
       "x86_64-linux"
-    ] ++ (lib.optionals (lib.versionAtLeast finalAttrs.version "1.5.7") [
+    ]
+    ++ (lib.optionals (lib.versionAtLeast finalAttrs.version "1.5.7") [
       "aarch64-linux"
     ]);
     license = licenses.unfree;

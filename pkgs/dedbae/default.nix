@@ -1,6 +1,7 @@
-{ lib
-, stdenv
-, fetchFromGitLab
+{
+  lib,
+  stdenv,
+  fetchFromGitLab,
 }:
 
 stdenv.mkDerivation rec {
@@ -27,7 +28,11 @@ stdenv.mkDerivation rec {
     runHook postInstall
   '';
 
-  outputs = [ "out" "lib" "dev" ];
+  outputs = [
+    "out"
+    "lib"
+    "dev"
+  ];
 
   enableParallelBuilding = true;
 

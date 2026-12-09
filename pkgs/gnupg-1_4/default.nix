@@ -1,5 +1,9 @@
-{ lib, stdenv, fetchurl }:
-stdenv.mkDerivation(finalAttrs: {
+{
+  lib,
+  stdenv,
+  fetchurl,
+}:
+stdenv.mkDerivation (finalAttrs: {
   pname = "gnupg";
   version = "1.4.23";
 
@@ -14,7 +18,7 @@ stdenv.mkDerivation(finalAttrs: {
     description = "GnuPG";
     homepage = "https://www.gnupg.org";
     platforms = platforms.all;
-    license     = licenses.gpl3;
+    license = licenses.gpl3;
     maintainers = with maintainers; [ zane ];
   };
 })

@@ -2,7 +2,13 @@
 # MORNINGSTAR
 # Model: Lenovo P14s Gen 4 AMD
 ##
-{ config, lib, pkgs, utils, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  utils,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
@@ -78,9 +84,13 @@
   services.hardware.bolt.enable = true;
 
   networking.hostName = "MORNINGSTAR";
-  networking.hostId   = "ac94b74f";
+  networking.hostId = "ac94b74f";
 
-  networking.firewall.allowedTCPPorts = [ 80 443 8080 ];
+  networking.firewall.allowedTCPPorts = [
+    80
+    443
+    8080
+  ];
 
   networking.modemmanager.enable = true;
 
@@ -89,17 +99,31 @@
   '';
 
   fileSystems."/" = {
-    options       = [ "defaults" "size=25%" "mode=755" ];
+    options = [
+      "defaults"
+      "size=25%"
+      "mode=755"
+    ];
   };
 
   fileSystems."/nix" = {
     neededForBoot = true;
-    options       = [ "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   fileSystems."/data" = {
     neededForBoot = true;
-    options       = [ "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   boot.zfs.requestEncryptionCredentials = [ "morningstar/private" ];
@@ -115,7 +139,10 @@
       anki
       solar2
       supermeatboy
-      (croc-lotg.override { version = "1.5.7"; allowSubstitutes = true; })
+      (croc-lotg.override {
+        version = "1.5.7";
+        allowSubstitutes = true;
+      })
       helltaker
       # xash3d-fwgs-full
     ];
@@ -139,7 +166,7 @@
 
   programs.steam.enable = true;
 
-  services.syncthing.enable  = true;
+  services.syncthing.enable = true;
 
   services.pipewire.wireplumber.extraConfig."10-disable-camera" = {
     "wireplumber.profiles" = {
@@ -169,14 +196,16 @@
 
     unitConfig.ConditionPathExists = "/sys/class/power_supply/BAT0/charge_control_end_threshold";
 
-    serviceConfig.ExecStart = let
-      args = [
-        "-c"
-        "echo 80 > /sys/class/power_supply/BAT0/charge_control_end_threshold"
-      ];
-    in ''
-      ${pkgs.bash}/bin/sh ${utils.escapeSystemdExecArgs args}
-    '';
+    serviceConfig.ExecStart =
+      let
+        args = [
+          "-c"
+          "echo 80 > /sys/class/power_supply/BAT0/charge_control_end_threshold"
+        ];
+      in
+      ''
+        ${pkgs.bash}/bin/sh ${utils.escapeSystemdExecArgs args}
+      '';
 
     serviceConfig.Type = "oneshot";
     serviceConfig.User = "root";
@@ -192,12 +221,24 @@
   ];
 
   home-manager.users.${config.settings.primaryUser.username}.qt.kde.desktops = {
-    "642bab9c-2c9e-46ab-a7bb-a313d0b5bd8a" = { sortOrder = 1; };
-    "0718986c-d656-497c-b391-94fb01b582a3" = { sortOrder = 2; };
-    "48f7abfb-0cdc-4555-b9bf-bc315edcde4b" = { sortOrder = 3; };
-    "bf8eecb3-3423-4daa-840c-35a1e4f2f53a" = { sortOrder = 4; };
-    "a74fb132-e80a-43b2-b628-ac0ed86304cf" = { sortOrder = 5; };
-    "e8b7b8a7-8531-4aaa-b198-35418c07b960" = { sortOrder = 6; };
+    "642bab9c-2c9e-46ab-a7bb-a313d0b5bd8a" = {
+      sortOrder = 1;
+    };
+    "0718986c-d656-497c-b391-94fb01b582a3" = {
+      sortOrder = 2;
+    };
+    "48f7abfb-0cdc-4555-b9bf-bc315edcde4b" = {
+      sortOrder = 3;
+    };
+    "bf8eecb3-3423-4daa-840c-35a1e4f2f53a" = {
+      sortOrder = 4;
+    };
+    "a74fb132-e80a-43b2-b628-ac0ed86304cf" = {
+      sortOrder = 5;
+    };
+    "e8b7b8a7-8531-4aaa-b198-35418c07b960" = {
+      sortOrder = 6;
+    };
   };
 
   # virtualisation.waydroid.enable = true;
@@ -205,8 +246,14 @@
   environment.persistence."/data" = {
     enable = true;
     directories = [
-      { directory = "/var/lib/postgresql"; mode = "0750"; }
-      { directory = "/var/lib/waydroid";   mode = "0755"; }
+      {
+        directory = "/var/lib/postgresql";
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/waydroid";
+        mode = "0755";
+      }
     ];
   };
 }

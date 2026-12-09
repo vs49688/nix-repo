@@ -10,7 +10,7 @@
   glslang,
   shaderc,
 }:
-stdenv.mkDerivation(finalAttrs: {
+stdenv.mkDerivation (finalAttrs: {
   pname = "audio.cpp";
   version = "0.9.7";
 

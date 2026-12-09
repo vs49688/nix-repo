@@ -1,7 +1,13 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   homebrewPath = "/opt/homebrew";
-in {
+in
+{
   config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
 
     home.packages = with pkgs; [
@@ -54,7 +60,7 @@ in {
       };
 
       "Apple Global Domain" = {
-        KeyRepeat        = 3;
+        KeyRepeat = 3;
         InitialKeyRepeat = 15;
 
         AppleICUForce12HourTime = 0;
@@ -160,7 +166,7 @@ in {
     };
 
     programs.bash.shellAliases = {
-      l  = "${pkgs.coreutils}/bin/ls -alh";
+      l = "${pkgs.coreutils}/bin/ls -alh";
       ll = "${pkgs.coreutils}/bin/ls -l";
       ls = "${pkgs.coreutils}/bin/ls --color=tty";
     };
@@ -179,4 +185,3 @@ in {
     '';
   };
 }
-

@@ -1,20 +1,21 @@
-{ lib
-, stdenv
-, buildFHSEnv
-, makeWrapper
-, autoPatchelfHook
-, fetchurl
-, makeDesktopItem
-, copyDesktopItems
-, libxcb
-, zlib
-, freetype
-, fontconfig
-, libX11
-, libxkbcommon
-, dbus
-, cups
-, writeText
+{
+  lib,
+  stdenv,
+  buildFHSEnv,
+  makeWrapper,
+  autoPatchelfHook,
+  fetchurl,
+  makeDesktopItem,
+  copyDesktopItems,
+  libxcb,
+  zlib,
+  freetype,
+  fontconfig,
+  libX11,
+  libxkbcommon,
+  dbus,
+  cups,
+  writeText,
 }:
 let
   description = "Professional Text Editor + World's Best Hex Editor";
@@ -98,12 +99,17 @@ stdenv.mkDerivation rec {
       icon = "010editor";
       comment = description;
       desktopName = "010 Editor";
-      categories = [ "Utility" "TextEditor" "Development" "IDE" ];
+      categories = [
+        "Utility"
+        "TextEditor"
+        "Development"
+        "IDE"
+      ];
     })
   ];
 
   meta = with lib; {
-    homepage = https://www.sweetscape.com/010editor/;
+    homepage = "https://www.sweetscape.com/010editor/";
     description = description;
     license = licenses.unfree;
     platforms = [ "x86_64-linux" ];

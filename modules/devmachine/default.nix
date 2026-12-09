@@ -1,7 +1,12 @@
 ##
 # For dev machines.
 ##
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   imports = [
     ../settings
@@ -27,10 +32,10 @@
   networking.firewall.interfaces.podman1.allowedTCPPorts = [ 53 ];
   networking.firewall.interfaces.podman1.allowedUDPPorts = [ 53 ];
 
-  programs.wireshark.enable  = lib.mkDefault true;
+  programs.wireshark.enable = lib.mkDefault true;
   programs.wireshark.package = pkgs.wireshark;
 
-  programs.java.enable  = true;
+  programs.java.enable = true;
   programs.java.package = pkgs.jdk25;
 
   programs.cdemu.enable = lib.mkDefault false;
@@ -38,128 +43,145 @@
   virtualisation.libvirtd.enable = lib.mkDefault true;
   virtualisation.libvirtd.qemu.package = lib.mkDefault pkgs.qemu_kvm;
 
-  environment.systemPackages = let
-    myPy = (pkgs.python3.withPackages (pi: with pi; [
-      pip
-      virtualenv
+  environment.systemPackages =
+    let
+      myPy = (
+        pkgs.python3.withPackages (
+          pi: with pi; [
+            pip
+            virtualenv
 
-      dnspython
-      grpcio
-      grpcio-tools
-      grpcio-reflection
-      grpcio-health-checking
-      jinja2
-      beautifulsoup4
-      html5lib
-      scipy
-      skyfield
-      cartopy
-      matplotlib
+            dnspython
+            grpcio
+            grpcio-tools
+            grpcio-reflection
+            grpcio-health-checking
+            jinja2
+            beautifulsoup4
+            html5lib
+            scipy
+            skyfield
+            cartopy
+            matplotlib
 
-      setuptools
-    ]));
-  in (with pkgs; [
-    myPy
+            setuptools
+          ]
+        )
+      );
+    in
+    (with pkgs; [
+      myPy
 
-    ungoogled-chromium
+      ungoogled-chromium
 
-    # Sysadmin
-    ansible
-    opentofu
+      # Sysadmin
+      ansible
+      opentofu
 
-    sshfs
+      sshfs
 
-    # IDEs
-    vscodium
+      # IDEs
+      vscodium
 
-    # Compilers/Assemblers
-    mingw-w64-cc
-    mingw32-cc
-    # djgpp_i586
-    # djgpp_i686
-    # uasm
-    # dosbox-x
+      # Compilers/Assemblers
+      mingw-w64-cc
+      mingw32-cc
+      # djgpp_i586
+      # djgpp_i686
+      # uasm
+      # dosbox-x
 
-    # LSPs/Formatters/Debuggers
-    neocmakelsp
-    marksman
-    nixd
-    nixfmt-rs
-    llvmPackages_latest.lldb
-    gopls
+      # LSPs/Formatters/Debuggers
+      neocmakelsp
+      marksman
+      nixd
+      nixfmt-rs
+      llvmPackages_latest.lldb
+      gopls
 
-    openidea
+      openidea
 
-    # Kubernetes/Container Stuff
-    kubectl
-    kubernetes-helm
-    k9s
-    docker-compose
+      # Kubernetes/Container Stuff
+      kubectl
+      kubernetes-helm
+      k9s
+      docker-compose
 
-    # CLI Tools
-    ninja
-    nix-prefetch-git
-    maven
-    # rustup
-    pev
-    # rappel
-    bat
-    dos2unix
-    qpdf
-    # hugo
-    qrencode
-    graphviz
-    unifi-backup-decrypt
+      # CLI Tools
+      ninja
+      nix-prefetch-git
+      maven
+      # rustup
+      pev
+      # rappel
+      bat
+      dos2unix
+      qpdf
+      # hugo
+      qrencode
+      graphviz
+      unifi-backup-decrypt
 
-    sops
-    ssh-to-age
-    age
+      sops
+      ssh-to-age
+      age
 
-    unshield
-    cabextract
-    innoextract
-    libgig
+      unshield
+      cabextract
+      innoextract
+      libgig
 
-    protobuf
-    protoc-gen-go
-    protoc-gen-go-grpc
-    grpc
-    grpcurl
+      protobuf
+      protoc-gen-go
+      protoc-gen-go-grpc
+      grpc
+      grpcurl
 
-    # Misc
-    kdiff3
-    sqlitebrowser
-    vgmstream
-    drawio
+      # Misc
+      kdiff3
+      sqlitebrowser
+      vgmstream
+      drawio
 
-    android-tools
+      android-tools
 
-    texliveFull
+      texliveFull
 
-    jetbrains.clion
-    # jetbrains.idea-ultimate
-    # jetbrains.pycharm
-    jetbrains.goland
-    # jetbrains.ruby-mine
-    # jetbrains.webstorm
-  ]) ++ (lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (with pkgs; [
-    # jetbrains.rider
+      jetbrains.clion
+      # jetbrains.idea-ultimate
+      # jetbrains.pycharm
+      jetbrains.goland
+      # jetbrains.ruby-mine
+      # jetbrains.webstorm
+    ])
+    ++ (lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (
+      with pkgs;
+      [
+        # jetbrains.rider
 
-    wimlib
-    ghidra
+        wimlib
+        ghidra
 
-    renderdoc
-  ])) ++ (with pkgs; let
-    goPackage = go_latest;
-    buildGoModule = buildGoLatestModule;
-  in [
-    goPackage
-    (mockgen.override  { inherit buildGoModule; })
-    (gosec.override    { inherit buildGoModule; })
-    (govulncheck.override { }) # Uses buildGoLatestModule
-    (gops.override { inherit buildGoModule; })
-    (delve.override { /* inherit buildGoModule; */ })
-  ]);
+        renderdoc
+      ]
+    ))
+    ++ (
+      with pkgs;
+      let
+        goPackage = go_latest;
+        buildGoModule = buildGoLatestModule;
+      in
+      [
+        goPackage
+        (mockgen.override { inherit buildGoModule; })
+        (gosec.override { inherit buildGoModule; })
+        (govulncheck.override { }) # Uses buildGoLatestModule
+        (gops.override { inherit buildGoModule; })
+        (delve.override {
+          # inherit buildGoModule;
+        })
+      ]
+    );
 
   programs.git.enable = true;
   programs.git.lfs.enable = true;
@@ -188,9 +210,8 @@
 
   users.users.${config.settings.primaryUser.username} = {
     extraGroups =
-      lib.optionals config.programs.wireshark.enable [ "wireshark" ] ++
-      lib.optionals config.programs.cdemu.enable [ config.programs.cdemu.group ]
-    ;
+      lib.optionals config.programs.wireshark.enable [ "wireshark" ]
+      ++ lib.optionals config.programs.cdemu.enable [ config.programs.cdemu.group ];
 
     packages = with pkgs; [
       crocutils

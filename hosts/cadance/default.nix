@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   noreplyEmail = config.cadance.settings.noreplyEmail;
   noreplyEmailFull = config.cadance.settings.noreplyEmailFull;
@@ -8,16 +13,18 @@ let
 
   musicMountPath = config.cadance.settings.musicMountPath;
 
-  containerAddresses = let
-    mkAddress = dot: {
-      host  = "10.254.0.${toString dot}";
-      local = "10.254.1.${toString dot}";
+  containerAddresses =
+    let
+      mkAddress = dot: {
+        host = "10.254.0.${toString dot}";
+        local = "10.254.1.${toString dot}";
+      };
+    in
+    {
+      unifi = mkAddress 2;
+      docspell = mkAddress 6;
+      torrent = mkAddress 8;
     };
-  in {
-    unifi          = mkAddress 2;
-    docspell       = mkAddress 6;
-    torrent        = mkAddress 8;
-  };
 
   primaryUser = config.settings.primaryUser;
 
@@ -108,8 +115,8 @@ in
   boot.initrd.network = {
     enable = true;
     ssh = {
-      enable         = true;
-      port           = 2222;
+      enable = true;
+      port = 2222;
       authorizedKeys = config.settings.primaryUser.authorizedKeys;
 
       # NB: These are copied into the nix store
@@ -134,7 +141,11 @@ in
     serviceConfig.Type = "oneshot";
   };
 
-  boot.zfs.requestEncryptionCredentials = [ "cadance/private" "candystor/storage" "scratch/private" ];
+  boot.zfs.requestEncryptionCredentials = [
+    "cadance/private"
+    "candystor/storage"
+    "scratch/private"
+  ];
   boot.zfs.forceImportAll = true; # Only adds the -f flag to "zpool import", doesn't import ALL pools.
 
   settings.sops.enable = true;
@@ -187,7 +198,6 @@ in
     group = config.users.groups.nextcloud.name;
   };
 
-
   sops.secrets."exporters/snmp_env" = {
     restartUnits = [ "prometheus-snmp-exporter.service" ];
   };
@@ -200,7 +210,7 @@ in
   };
 
   sops.secrets."backup/restic_token" = { };
-  sops.secrets."backup/aws_shared_credentials_file" = {};
+  sops.secrets."backup/aws_shared_credentials_file" = { };
 
   sops.secrets."forgejo/mailpasswd" = {
     restartUnits = [ "forgejo.service" ];
@@ -284,48 +294,92 @@ in
     group = "caddy";
   };
 
-  sops.secrets."mail-backup/com-zanevaniperen-backup-cadance" = {};
+  sops.secrets."mail-backup/com-zanevaniperen-backup-cadance" = { };
 
   fileSystems."/" = {
-    options       = [ "defaults" "size=25%" "mode=755" ];
+    options = [
+      "defaults"
+      "size=25%"
+      "mode=755"
+    ];
   };
 
   fileSystems."/data".neededForBoot = true;
 
-  fileSystems."/storage".options        = [ "nofail" "noatime" "nodiratime" "xattr" "posixacl" ];
-  fileSystems."/downloads".options      = [ "nofail" "noatime" "nodiratime" "xattr" "posixacl" ];
-  fileSystems.${musicMountPath}.options = [ "nofail" "noatime" "nodiratime" "xattr" "posixacl" ];
+  fileSystems."/storage".options = [
+    "nofail"
+    "noatime"
+    "nodiratime"
+    "xattr"
+    "posixacl"
+  ];
+  fileSystems."/downloads".options = [
+    "nofail"
+    "noatime"
+    "nodiratime"
+    "xattr"
+    "posixacl"
+  ];
+  fileSystems.${musicMountPath}.options = [
+    "nofail"
+    "noatime"
+    "nodiratime"
+    "xattr"
+    "posixacl"
+  ];
 
   fileSystems."/media/Collection1" = {
     neededForBoot = false;
-    options       = [ "nofail" "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "nofail"
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   fileSystems."/media/infowars" = {
     neededForBoot = false;
-    options       = [ "nofail" "noatime" "nodiratime" "xattr" "posixacl" ];
+    options = [
+      "nofail"
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
   };
 
   fileSystems."/media/scratch" = {
     neededForBoot = false;
-    options       = [ "nofail" "noatime" "nodiratime" "xattr" "posixacl" ];
-    depends       = [ "/boot" ];
+    options = [
+      "nofail"
+      "noatime"
+      "nodiratime"
+      "xattr"
+      "posixacl"
+    ];
+    depends = [ "/boot" ];
   };
 
   fileSystems."/media/video" = {
     neededForBoot = false;
-    options       = [ "nofail" "noatime" "nodiratime" ];
+    options = [
+      "nofail"
+      "noatime"
+      "nodiratime"
+    ];
   };
 
   services.zfs.autoScrub = {
-    enable   = true;
+    enable = true;
     interval = "*-*-01 02:00:00";
   };
 
   services.zfs.autoSnapshot = {
     enable = true;
     frequent = 8;
-    monthly  = 2;
+    monthly = 2;
   };
 
   services.zfs.zed.settings = {
@@ -339,7 +393,7 @@ in
 
     devices = [
       # Slot: M2_2
-      { device = "/dev/disk/by-id/nvme-eui.002538453140a724"; }          # NVME
+      { device = "/dev/disk/by-id/nvme-eui.002538453140a724"; } # NVME
 
       { device = "/dev/disk/by-id/ata-WDC_WD43PURZ-74BWPY0_WD-WX12D24CXVAT"; } # Top 5 1/2" bay
       { device = "/dev/disk/by-id/ata-WDC_WD43PURZ-74BWPY0_WD-WX12D24CX7YL"; } # Bottom 5 1/2" bay
@@ -347,29 +401,29 @@ in
       { device = "/dev/disk/by-id/ata-SPCC_Solid_State_Disk_8B1807140FAB00035164"; } # Sitting somewhere
       { device = "/dev/disk/by-id/ata-SPCC_Solid_State_Disk_8B1807140FAB00035182"; } # Sitting somewhere
 
-      { device = "/dev/disk/by-id/ata-WDC_WD101EFBX-68B0AN0_VHG5Y9MM"; }        # Slot 0
-      { device = "/dev/disk/by-id/ata-WDC_WD101EFBX-68B0AN0_VHG5Y60M"; }        # Slot 1
-      { device = "/dev/disk/by-id/ata-ST22000NM001E-3HM103_ZX29DRVW"; }         # Slot 2
-      { device = "/dev/disk/by-id/ata-ST8000VN004-2M2101_WSD2EJM1"; }           # Slot 3
-      { device = "/dev/disk/by-id/ata-ST8000VN004-2M2101_WSD2EHS6"; }           # Slot 4
-      { device = "/dev/disk/by-id/ata-ST22000NT001-3LS101_ZX289H5Z"; }          # Slot 5
-      { device = "/dev/disk/by-id/ata-ST22000NT001-3LS101_ZX289HFP"; }          # Slot 6
-      { device = "/dev/disk/by-id/ata-ST22000NM001E-3HM103_ZX29DSG1"; }         # Slot 7
+      { device = "/dev/disk/by-id/ata-WDC_WD101EFBX-68B0AN0_VHG5Y9MM"; } # Slot 0
+      { device = "/dev/disk/by-id/ata-WDC_WD101EFBX-68B0AN0_VHG5Y60M"; } # Slot 1
+      { device = "/dev/disk/by-id/ata-ST22000NM001E-3HM103_ZX29DRVW"; } # Slot 2
+      { device = "/dev/disk/by-id/ata-ST8000VN004-2M2101_WSD2EJM1"; } # Slot 3
+      { device = "/dev/disk/by-id/ata-ST8000VN004-2M2101_WSD2EHS6"; } # Slot 4
+      { device = "/dev/disk/by-id/ata-ST22000NT001-3LS101_ZX289H5Z"; } # Slot 5
+      { device = "/dev/disk/by-id/ata-ST22000NT001-3LS101_ZX289HFP"; } # Slot 6
+      { device = "/dev/disk/by-id/ata-ST22000NM001E-3HM103_ZX29DSG1"; } # Slot 7
     ];
     notifications.mail = {
-      enable    = true;
-      mailer    = "${pkgs.system-sendmail}/bin/sendmail";
+      enable = true;
+      mailer = "${pkgs.system-sendmail}/bin/sendmail";
       recipient = builtins.elemAt notifyEmails 0; # FIXME: figure out how to send to multiple addresses.
-      sender    = noreplyEmail;
+      sender = noreplyEmail;
     };
   };
 
   services.nullmailer.enable = true;
   services.nullmailer.config = {
-    me            = "CADANCE";
-    adminaddr     = lib.strings.concatStringsSep "," (notifyEmails);
-    allmailfrom   = noreplyEmail;
-    helohost      = "cadance.vs49688.net";
+    me = "CADANCE";
+    adminaddr = lib.strings.concatStringsSep "," (notifyEmails);
+    allmailfrom = noreplyEmail;
+    helohost = "cadance.vs49688.net";
   };
   services.nullmailer.remotesFile = config.sops.secrets."nullmailer/remotes.conf".path;
   services.nullmailer.setSendmail = true;
@@ -388,10 +442,10 @@ in
   };
 
   networking.hostName = "CADANCE";
-  networking.hostId   = "fe783969";
+  networking.hostId = "fe783969";
   networking.wireless.enable = false;
 
-  networking.interfaces.enp42s0.useDHCP   = true;
+  networking.interfaces.enp42s0.useDHCP = true;
   networking.usePredictableInterfaceNames = true;
 
   # Enable NAT'ting for containers
@@ -434,7 +488,8 @@ in
   services.fail2ban.bantime-increment.rndtime = "15m";
   services.fail2ban.ignoreIP = [
     "127.0.0.1/8"
-  ] ++ config.cadance.settings.localNetworks;
+  ]
+  ++ config.cadance.settings.localNetworks;
 
   virtualisation.libvirtd.enable = false;
   virtualisation.oci-containers.backend = "docker";
@@ -442,8 +497,8 @@ in
   virtualisation.docker.package = pkgs.docker_29;
   virtualisation.docker.autoPrune = {
     enable = true;
-    flags  = [ "--all" ];
-    dates  = "daily";
+    flags = [ "--all" ];
+    dates = "daily";
   };
 
   environment.systemPackages = with pkgs; [
@@ -466,9 +521,9 @@ in
   ];
 
   programs.gnupg.agent = {
-    enable           = true;
+    enable = true;
     enableSSHSupport = false;
-    pinentryPackage  = pkgs.pinentry-curses;
+    pinentryPackage = pkgs.pinentry-curses;
   };
 
   services.openssh = {
@@ -479,7 +534,11 @@ in
   security.pam.oath.usersFile = "/etc/nixos/users.oath";
 
   # Open ports in the firewall.
-  networking.firewall.allowedTCPPorts = [ 80 443 22000 ];
+  networking.firewall.allowedTCPPorts = [
+    80
+    443
+    22000
+  ];
   networking.firewall.allowedUDPPorts = [ 22000 ];
 
   services.avahi.enable = true;
@@ -513,19 +572,19 @@ in
   };
 
   cadance.auth.authelia = {
-    host                      = "auth.vs49688.net";
-    domain                    = "vs49688.net";
-    ldapPasswordFile          = config.sops.secrets."authelia/ldap_password".path;
-    jwtSecretFile             = config.sops.secrets."authelia/jwt_secret".path;
-    storageEncryptionKeyFile  = config.sops.secrets."authelia/storage_encryption_key".path;
-    sessionSecretFile         = config.sops.secrets."authelia/session_secret".path;
-    oidcHmacSecretFile        = config.sops.secrets."authelia/oidc_hmac_secret".path;
-    jwksKey                   = config.sops.secrets."authelia/oidc_jwks_key".path;
-    smtpAddress               = lib.mkDefault "submissions://smtp.example.com:465";
-    smtpUsername              = lib.mkDefault "noreply@example.com";
-    smtpSender                = lib.mkDefault "Authelia <noreply@example.com>";
-    smtpPasswordFile          = config.sops.secrets."authelia/smtp_password".path;
-    clientsYml                = config.sops.secrets."authelia/clients.yml".path;
+    host = "auth.vs49688.net";
+    domain = "vs49688.net";
+    ldapPasswordFile = config.sops.secrets."authelia/ldap_password".path;
+    jwtSecretFile = config.sops.secrets."authelia/jwt_secret".path;
+    storageEncryptionKeyFile = config.sops.secrets."authelia/storage_encryption_key".path;
+    sessionSecretFile = config.sops.secrets."authelia/session_secret".path;
+    oidcHmacSecretFile = config.sops.secrets."authelia/oidc_hmac_secret".path;
+    jwksKey = config.sops.secrets."authelia/oidc_jwks_key".path;
+    smtpAddress = lib.mkDefault "submissions://smtp.example.com:465";
+    smtpUsername = lib.mkDefault "noreply@example.com";
+    smtpSender = lib.mkDefault "Authelia <noreply@example.com>";
+    smtpPasswordFile = config.sops.secrets."authelia/smtp_password".path;
+    clientsYml = config.sops.secrets."authelia/clients.yml".path;
   };
 
   services.samba.enable = true;
@@ -540,11 +599,11 @@ in
   users.users.root.hashedPasswordFile = "/data/passwords/root";
 
   systemd.services."notify-email@" = {
-    path        = [ pkgs.cadance-mail ];
+    path = [ pkgs.cadance-mail ];
     description = "%i failure email notification";
 
-    serviceConfig.User      = "root";
-    serviceConfig.Type      = "oneshot";
+    serviceConfig.User = "root";
+    serviceConfig.Type = "oneshot";
     serviceConfig.ExecStart = "${pkgs.cadance-mail}/bin/mail.sh %i";
   };
 
@@ -564,8 +623,8 @@ in
   cadance.forgejo.localNetworks = config.cadance.settings.localNetworks;
 
   cadance.backup = {
-    enable   = true;
-    startAt  = "*-*-* 02:00:00";
+    enable = true;
+    startAt = "*-*-* 02:00:00";
     resticTokenFile = config.sops.secrets."backup/restic_token".path;
     awsProfile = "default";
     awsSharedCredentialsFile = config.sops.secrets."backup/aws_shared_credentials_file".path;
@@ -579,18 +638,18 @@ in
   };
 
   services.syncthing = {
-    enable    = true;
+    enable = true;
 
-    user      = primaryUser.username;
-    group     = primaryUser.username;
+    user = primaryUser.username;
+    group = primaryUser.username;
 
     configDir = "${primaryUser.home}/.config/syncthing";
-    dataDir   = "/storage/SyncRoot";
+    dataDir = "/storage/SyncRoot";
 
     guiAddress = "127.0.0.1:8384";
 
     cert = config.sops.secrets."syncthing/cert.pem".path;
-    key  = config.sops.secrets."syncthing/key.pem".path;
+    key = config.sops.secrets."syncthing/key.pem".path;
 
     overrideDevices = false;
     overrideFolders = false;
@@ -867,8 +926,14 @@ in
     ];
 
     ensureUsers = [
-      { name = "docspell"; ensureDBOwnership = true; }
-      { name = "unifi"; ensureDBOwnership = true; }
+      {
+        name = "docspell";
+        ensureDBOwnership = true;
+      }
+      {
+        name = "unifi";
+        ensureDBOwnership = true;
+      }
     ];
 
     authentication = ''
@@ -881,23 +946,25 @@ in
   # NB: Needed because it's bind-mounted into containers.
   systemd.services.postgresql.serviceConfig.RuntimeDirectoryPreserve = true;
 
-  services.caddy.virtualHosts."http://10.0.102.5".extraConfig = let
-    hippie68 = pkgs.fetchFromGitHub {
-      owner = "hippie68";
-      repo = "hippie68.github.io";
-      rev = "a85a7286cf029851a9993014926c4ff495d09cf2";
-      hash = "sha256-64Hul5CDdIKjcQdHP2gwuzS+3agcxc55XFnCbmfKiHg=";
-    };
-  in ''
-    file_server {
-      root ${hippie68}
-    }
-  '';
+  services.caddy.virtualHosts."http://10.0.102.5".extraConfig =
+    let
+      hippie68 = pkgs.fetchFromGitHub {
+        owner = "hippie68";
+        repo = "hippie68.github.io";
+        rev = "a85a7286cf029851a9993014926c4ff495d09cf2";
+        hash = "sha256-64Hul5CDdIKjcQdHP2gwuzS+3agcxc55XFnCbmfKiHg=";
+      };
+    in
+    ''
+      file_server {
+        root ${hippie68}
+      }
+    '';
 
   cadance.navidrome = {
-    enable         = true;
+    enable = true;
     musicMountPath = musicMountPath;
-    virtualHost    = "music.vs49688.net";
+    virtualHost = "music.vs49688.net";
 
     environmentFile = config.sops.secrets."navidrome/env".path;
   };
@@ -925,27 +992,26 @@ in
     package = pkgs.nextcloud35;
   };
 
-
   cadance.docspell = {
     enable = true;
 
-    hostAddress  = containerAddresses.docspell.host;
+    hostAddress = containerAddresses.docspell.host;
     localAddress = containerAddresses.docspell.local;
 
-    virtualHost  = "docs.vs49688.net";
+    virtualHost = "docs.vs49688.net";
 
     restserverAppName = "Docspell";
-    restserverAppId   = "cadance-rest-01";
-    joexAppId         = "cadance-joex-01";
+    restserverAppId = "cadance-rest-01";
+    joexAppId = "cadance-joex-01";
 
-    oidcDisplayName    = "auth.vs49688.net";
-    oidcClientId       = lib.mkDefault "00000000-0000-0000-0000-000000000000";
+    oidcDisplayName = "auth.vs49688.net";
+    oidcClientId = lib.mkDefault "00000000-0000-0000-0000-000000000000";
     oidcAutheliaServer = "auth.vs49688.net";
 
     # 127.0.0.1 is the socat listener inside the container, which forwards to
     # the host's unix socket.
-    jdbcUrl      = "jdbc:postgresql://127.0.0.1:5432/docspell";
-    jdbcUser     = "docspell";
+    jdbcUrl = "jdbc:postgresql://127.0.0.1:5432/docspell";
+    jdbcUser = "docspell";
     jdbcPassword = "";
 
     adminTokenFile = config.sops.secrets."docspell/admin_token".path;
@@ -975,7 +1041,9 @@ in
     mongodbPackage = pkgs.mongodb-ce;
     mongodbDataDir = "/var/db/mongodb-unifi";
   };
-  networking.firewall.interfaces.ve-unifi.allowedTCPPorts = [ config.services.postgresql.settings.port ];
+  networking.firewall.interfaces.ve-unifi.allowedTCPPorts = [
+    config.services.postgresql.settings.port
+  ];
 
   services.caddy.virtualHosts."unifi.vs49688.net".extraConfig = ''
     forward_auth unix//run/authelia/authelia.sock {
@@ -984,16 +1052,16 @@ in
   '';
 
   cadance.containers.torrent = {
-    enable          = true;
-    port            = 20075;
+    enable = true;
+    port = 20075;
     parentInterface = "vlan101";
-    hostAddress     = containerAddresses.torrent.host;
-    localAddress    = containerAddresses.torrent.local;
-    downloadDir     = "/downloads";
-    stateDir        = "/var/lib/transmission";
+    hostAddress = containerAddresses.torrent.host;
+    localAddress = containerAddresses.torrent.local;
+    downloadDir = "/downloads";
+    stateDir = "/var/lib/transmission";
 
     virtualHost = "cadance.vs49688.net";
-    baseUrl     = "/transmission";
+    baseUrl = "/transmission";
 
     extraCaddyConfig = ''
       forward_auth unix//run/authelia/authelia.sock {

@@ -1,5 +1,13 @@
-{ stdenv, lib, fetchFromGitHub, wrapQtAppsHook, cmake
-, fluidsynth, minizip, qtbase }:
+{
+  stdenv,
+  lib,
+  fetchFromGitHub,
+  wrapQtAppsHook,
+  cmake,
+  fluidsynth,
+  minizip,
+  qtbase,
+}:
 stdenv.mkDerivation {
   pname = "vgmtrans";
   version = "2021-12-06";
@@ -11,8 +19,15 @@ stdenv.mkDerivation {
     sha256 = "0wp07dyf40sl715clv262srbcydmpw9a9rj00f4b4r24hxg2jhab";
   };
 
-  nativeBuildInputs = [ cmake wrapQtAppsHook ];
-  buildInputs = [ fluidsynth minizip qtbase ];
+  nativeBuildInputs = [
+    cmake
+    wrapQtAppsHook
+  ];
+  buildInputs = [
+    fluidsynth
+    minizip
+    qtbase
+  ];
 
   postInstall = ''
     mkdir -p $out/bin
