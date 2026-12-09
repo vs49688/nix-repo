@@ -239,6 +239,12 @@ in
           base_dn = cfg.lldap.baseDN;
           user = "uid=svc_authelia,ou=people,${cfg.lldap.baseDN}";
           users_filter = "(&(|({username_attribute}={input})({mail_attribute}={input}))(objectClass=person)(memberOf=cn=SSO Users,ou=groups,${cfg.lldap.baseDN}))";
+
+          attributes.extra.forgejoMcpAudience = {
+            name = "forgejo_aud";
+            multi_valued = false;
+            value_type = "string";
+          };
         };
 
         # NB: Make sure the user is in the lldap_password_manager group

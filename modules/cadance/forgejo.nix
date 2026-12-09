@@ -6,6 +6,12 @@
 }:
 let
   cfg = config.cadance.forgejo;
+  mcpEnabled = cfg.mcpSigningKeyFile != null;
+  mcpPort = 8098;
+  mcpIssuerPath = "/forgejo-mcp-issuer";
+  mcpScope = "forgejo_mcp";
+  authelia = config.cadance.auth.authelia;
+  forgejoURL = "https://${cfg.hostName}";
 in
 {
   options.cadance.forgejo = with lib; {
@@ -42,6 +48,12 @@ in
 
     runnerTokenFile = mkOption {
       type = types.str;
+    };
+
+    mcpSigningKeyFile = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "PEM signing key file for the Forgejo MCP OAuth resource server.";
     };
 
     sshSigningKey = mkOption {
@@ -201,6 +213,9 @@ in
           ENABLE_OPENID_SIGNUP = false;
         };
 
+        # CADANCE resolves the public Forgejo hostname to loopback.
+        authorized_integration.ALLOWED_DOMAINS = lib.mkIf mcpEnabled cfg.hostName;
+
         oauth2_client = {
           USERNAME = "userid";
           ACCOUNT_LINKING = "auto";
@@ -291,6 +306,51 @@ in
       pkgs.gitFull
     ];
 
+    services.authelia.instances."${authelia.domain}".settings.identity_providers.oidc =
+      lib.mkIf mcpEnabled {
+        # The corresponding attribute is defined alongside the encrypted OIDC client list.
+        claims_policies.${mcpScope} = {
+          access_token = [ "forgejo_aud" ];
+          custom_claims.forgejo_aud.attribute = "forgejo_aud";
+        };
+        scopes.${mcpScope}.claims = [ "forgejo_aud" ];
+      };
+
+    systemd.services.forgejo-mcp = lib.mkIf mcpEnabled {
+      description = "Forgejo MCP OAuth resource server";
+      wantedBy = [ "multi-user.target" ];
+      after = [
+        "network-online.target"
+        "forgejo.service"
+        "caddy.service"
+      ];
+      wants = [ "network-online.target" ];
+
+      environment = {
+        FORGEJO_MCP_AUTHORIZATION_SERVER = "https://${authelia.host}";
+        FORGEJO_MCP_RESOURCE = "${forgejoURL}/mcp";
+        FORGEJO_MCP_SCOPES_SUPPORTED = "openid ${mcpScope} offline_access";
+        FORGEJO_MCP_FORGEJO_JWT_ISSUER = "${forgejoURL}${mcpIssuerPath}";
+      };
+
+      serviceConfig = {
+        DynamicUser = true;
+        LoadCredential = "signing-key:${cfg.mcpSigningKeyFile}";
+        ExecStart = ''
+          ${lib.getExe pkgs.forgejo-mcp} \
+            --transport http \
+            --auth-mode resource-server \
+            --host 127.0.0.1 \
+            --http-port ${toString mcpPort} \
+            --allowed-hosts ${cfg.hostName} \
+            --url ${forgejoURL} \
+            --forgejo-jwt-signing-key-file %d/signing-key
+        '';
+        Restart = "on-failure";
+        RestartSec = "10s";
+      };
+    };
+
     services.caddy.virtualHosts."${cfg.hostName}".extraConfig = ''
       @local remote_ip 127.0.0.1 ::1 fe80::/10 ${lib.concatStringsSep " " cfg.localNetworks}
 
@@ -307,6 +367,13 @@ in
           header_up X-Real-Ip {remote_host}
         }
       }
+
+      ${lib.optionalString mcpEnabled ''
+        @forgejo_mcp path /mcp /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/mcp ${mcpIssuerPath}/.well-known/openid-configuration ${mcpIssuerPath}/jwks.json
+        handle @forgejo_mcp {
+          reverse_proxy 127.0.0.1:${toString mcpPort}
+        }
+      ''}
 
       handle @local {
         reverse_proxy unix//run/forgejo/forgejo.sock {
