@@ -1,17 +1,16 @@
-{ dockerTools
-, imagePrefix
-, lib
-, mangostwo-server
-, mangostwo-database
-, mariadb
-, busybox
-, runCommandLocal
+{
+  dockerTools,
+  imagePrefix,
+  mangostwo-server,
+  mangostwo-database,
+  mariadb,
+  busybox,
+  runCommandLocal,
 }:
 let
   uidstr = "1000";
   gidstr = "1000";
-  user   = "mangos";
-  group  = "mangos";
+  user = "mangos";
 
   entrypoint = runCommandLocal "entrypoint" { } ''
     mkdir -p $out/bin
@@ -19,9 +18,10 @@ let
     chmod +x $out/bin/docker-entrypoint.sh
   '';
 
-in dockerTools.buildLayeredImage {
+in
+dockerTools.buildLayeredImage {
   name = "${imagePrefix}/mangostwo-realmd";
-  tag  = mangostwo-server.version;
+  tag = mangostwo-server.version;
 
   contents = [
     mangostwo-server
@@ -43,8 +43,10 @@ in dockerTools.buildLayeredImage {
   '';
 
   config = {
-    Entrypoint  = [ "/bin/docker-entrypoint.sh" ];
-    ExposedPort = { "3724" = {}; };
-    User        = uidstr;
+    Entrypoint = [ "/bin/docker-entrypoint.sh" ];
+    ExposedPort = {
+      "3724" = { };
+    };
+    User = uidstr;
   };
 }
