@@ -88,6 +88,8 @@
     llvmPackages_latest.lldb
     gopls
 
+    openidea
+
     # Kubernetes/Container Stuff
     kubectl
     kubernetes-helm
