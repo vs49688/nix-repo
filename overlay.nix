@@ -116,6 +116,8 @@ in (({
 
   audio-cpp = super.callPackage ./pkgs/audio-cpp { };
 
+  openidea = super.callPackage ./pkgs/openidea { };
+
   ##
   # NX
   ##
