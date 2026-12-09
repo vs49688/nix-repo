@@ -261,6 +261,7 @@
         "/cmake-build-*/"
         "**/compile_commands.json"
         "/.idea/"
+        "/.openidea/"
         "/.vs/"
         "/.vscode/"
         "/result"
@@ -272,6 +273,7 @@
         "**/.*_token"
         "**/.agentbridge/"
         "**/.agent-work/"
+        "/.pi-subagents/"
         "**/__pycache__/"
       ];
 
