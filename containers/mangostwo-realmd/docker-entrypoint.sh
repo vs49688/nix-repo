@@ -46,28 +46,56 @@ fi
 ##
 # Initialise the database
 ##
-MARIADB="mariadb --host=$DB_HOST --user=$DB_USER --password=$DB_PASS --port=$DB_PORT -sN ${DB_NAME}"
+db_root=/share/mangos/database
+updateDB()
+(
+    export LC_ALL=C
+    kind=$1 database=$2 previous=$3
+    query='SELECT CONCAT_WS(CHAR(95),version,structure,content) FROM db_version ORDER BY version DESC, structure DESC, content DESC LIMIT 1'
+    current=$(runDB --database="$database" -N -e "$query") || exit 1
+    for file in "$db_root/$kind"/Updates/Rel??/Rel??_??_???_*.sql; do
+        [ -f "$file" ] || exit 1
+        name=${file##*/Rel}
+        target=$(printf '%s\n' "$name" | awk -F_ '{printf "%d_%d_%d", $1, $2, $3}')
+        if [ "$current" = "$previous" ]; then
+            printf 'Applying %s to %s\n' "$file" "$database"
+            runDB --database="$database" < "$file" || exit 1
+            current=$(runDB --database="$database" -N -e "$query") || exit 1
+            if [ "$current" != "$target" ]; then
+                printf '%s did not reach %s (found %s)\n' "$database" "$target" "$current" >&2
+                exit 1
+            fi
+        fi
+        previous=$target
+    done
+    if [ "$current" != "$previous" ]; then
+        printf 'Unsupported %s db_version: %s\n' "$kind" "$current" >&2
+        exit 1
+    fi
+)
 
-if [ -z "$($MARIADB -e "SHOW TABLES LIKE 'db_version'")" ]; then
+runDB()
+{
+    MYSQL_PWD="$DB_PASS" mariadb --host="$DB_HOST" --port="$DB_PORT" \
+        --user="$DB_USER" -sN "$@"
+}
+
+version_table=$(runDB --database="$DB_NAME" -e "SHOW TABLES LIKE 'db_version'")
+if [ -z "$version_table" ]; then
     echo "[*] Realm: No version table, initialising..."
-    $MARIADB < /share/mangos/database/Realm/Setup/realmdLoadDB.sql
+    runDB --database="$DB_NAME" < "$db_root"/Realm/Setup/realmdLoadDB.sql
 else
     echo "[*] Realm: Found version table, skipping initialisation..."
 fi
 
-REALM_VERSION=$($MARIADB -e "SELECT CONCAT(version,'.',structure,'.',content) FROM db_version ORDER BY "version" DESC LIMIT 0,1")
-
-echo "[*] Realm: Version ${REALM_VERSION}, running migrations..."
-for i in /share/mangos/database/Realm/Updates/Rel??/*.sql; do
-    echo "[*] $i"
-    $MARIADB < "$i" > /dev/null
-done
+updateDB Realm "$DB_NAME" 21_4_1
 
 ##
 # Add a dummy realm if none already
 ##
-if [ "$($MARIADB -e "SELECT COUNT(id) FROM realmlist")" -eq 0 ]; then
-    $MARIADB < /share/mangos/database/Tools/updateRealm.sql > /dev/null
+realm_count=$(runDB --database="$DB_NAME" -e "SELECT COUNT(id) FROM realmlist")
+if [ "$realm_count" -eq 0 ]; then
+    runDB --database="$DB_NAME" < /share/mangos/database/Tools/updateRealm.sql > /dev/null
 fi
 
 echo "[*] Exec'ing /bin/realmd"
