@@ -90,6 +90,7 @@
       nixfmt-rs
       llvmPackages_latest.lldb
       gopls
+      delve
 
       openidea
 
@@ -160,9 +161,6 @@
         (gosec.override { inherit buildGoModule; })
         (govulncheck.override { }) # Uses buildGoLatestModule
         (gops.override { inherit buildGoModule; })
-        (delve.override {
-          # inherit buildGoModule;
-        })
       ]
     );
 
