@@ -1,6 +1,13 @@
-{ lib, imagePrefix, flakeVersion, pkgs }: let
+{
+  lib,
+  imagePrefix,
+  flakeVersion,
+  pkgs,
+}:
+let
   callPackage = lib.callPackageWith (pkgs // { inherit imagePrefix flakeVersion; });
-in {
+in
+{
   inherit imagePrefix;
 
   mangostwo-realmd = callPackage ./mangostwo-realmd { };
