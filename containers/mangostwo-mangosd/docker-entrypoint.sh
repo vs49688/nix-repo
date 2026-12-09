@@ -1,4 +1,5 @@
 #!/bin/sh
+set -e
 
 [ -z "$MANGOSD_CONFIG_PATH" ]    && export MANGOSD_CONFIG_PATH="/config/mangosd.conf"
 [ -z "$MANGOSD_CONFIG_PORT" ]    && export MANGOSD_CONFIG_PORT=8085
@@ -59,7 +60,7 @@ if [ ! -f "$MANGOSD_CONFIG_PATH" ]; then
     cat <<EOF > "$MANGOSD_CONFIG_PATH"
 # See https://github.com/mangos/mangosd/blob/master/mangos2.conf.dist.in
 [MangosdConf]
-ConfVersion           = 2016070701
+ConfVersion           = 2026082400
 BindIP                = "${MANGOSD_CONFIG_BIND_IP}"
 WorldServerPort       = $MANGOSD_CONFIG_PORT
 LoginDatabaseInfo     = "$MANGOSD_LOGIN_DB_HOST;$MANGOSD_LOGIN_DB_PORT;$MANGOSD_LOGIN_DB_USER;$MANGOSD_LOGIN_DB_PASS;$MANGOSD_LOGIN_DB_NAME"
@@ -84,49 +85,73 @@ fi
 ##
 # Initialise the character database
 ##
-MARIADB="mariadb --host=$MANGOSD_CHAR_DB_HOST --user=$MANGOSD_CHAR_DB_USER --password=$MANGOSD_CHAR_DB_PASS --port=$MANGOSD_CHAR_DB_PORT -sN ${MANGOSD_CHAR_DB_NAME}"
+db_root=/share/mangos/database
+updateDB()
+(
+    export LC_ALL=C
+    kind=$1 database=$2 previous=$3
+    query='SELECT CONCAT_WS(CHAR(95),version,structure,content) FROM db_version ORDER BY version DESC, structure DESC, content DESC LIMIT 1'
+    current=$(runDB --database="$database" -N -e "$query") || exit 1
+    for file in "$db_root/$kind"/Updates/Rel??/Rel??_??_???_*.sql; do
+        [ -f "$file" ] || exit 1
+        name=${file##*/Rel}
+        target=$(printf '%s\n' "$name" | awk -F_ '{printf "%d_%d_%d", $1, $2, $3}')
+        if [ "$current" = "$previous" ]; then
+            printf 'Applying %s to %s\n' "$file" "$database"
+            runDB --database="$database" < "$file" || exit 1
+            current=$(runDB --database="$database" -N -e "$query") || exit 1
+            if [ "$current" != "$target" ]; then
+                printf '%s did not reach %s (found %s)\n' "$database" "$target" "$current" >&2
+                exit 1
+            fi
+        fi
+        previous=$target
+    done
+    if [ "$current" != "$previous" ]; then
+        printf 'Unsupported %s db_version: %s\n' "$kind" "$current" >&2
+        exit 1
+    fi
+)
 
-if [ -z "$($MARIADB -e "SHOW TABLES LIKE 'db_version'")" ]; then
+runDB()
+{
+    MYSQL_PWD="$MANGOSD_CHAR_DB_PASS" mariadb --host="$MANGOSD_CHAR_DB_HOST" --port="$MANGOSD_CHAR_DB_PORT" \
+        --user="$MANGOSD_CHAR_DB_USER" -sN "$@"
+}
+
+version_table=$(runDB --database="$MANGOSD_CHAR_DB_NAME" -e "SHOW TABLES LIKE 'db_version'")
+if [ -z "$version_table" ]; then
     echo "[*] Character: No version table, initialising..."
-    $MARIADB < /share/mangos/database/Character/Setup/characterLoadDB.sql
+    runDB --database="$MANGOSD_CHAR_DB_NAME" < "$db_root"/Character/Setup/characterLoadDB.sql
 else
     echo "[*] Character: Found version table, skipping initialisation..."
 fi
 
-# This is broken.
-# CHAR_VERSION=$($MARIADB -e "SELECT CONCAT(version,'.',structure,'.',content) FROM db_version ORDER BY "version" DESC LIMIT 0,1")
-# 
-# echo "[*] Character: Version ${CHAR_VERSION}, running migrations..."
-# for i in /share/mangos/database/Character/Updates/Rel??/*.sql; do
-#     echo "[*] $i"
-#     $MARIADB < "$i" > /dev/null
-# done
+updateDB Character "$MANGOSD_CHAR_DB_NAME" 22_5_1
 
 ##
 # Initialise the world database
 ##
-MARIADB="mariadb --host=$MANGOSD_WORLD_DB_HOST --user=$MANGOSD_WORLD_DB_USER --password=$MANGOSD_WORLD_DB_PASS --port=$MANGOSD_WORLD_DB_PORT -sN ${MANGOSD_WORLD_DB_NAME}"
+runDB()
+{
+    MYSQL_PWD="$MANGOSD_WORLD_DB_PASS" mariadb --host="$MANGOSD_WORLD_DB_HOST" --port="$MANGOSD_WORLD_DB_PORT" \
+        --user="$MANGOSD_WORLD_DB_USER" -sN "$@"
+}
 
-if [ -z "$($MARIADB -e "SHOW TABLES LIKE 'db_version'")" ]; then
+version_table=$(runDB --database="$MANGOSD_WORLD_DB_NAME" -e "SHOW TABLES LIKE 'db_version'")
+if [ -z "$version_table" ]; then
     echo "[*] World: No version table, initialising..."
-    $MARIADB < /share/mangos/database/World/Setup/mangosdLoadDB.sql
+    runDB --database="$MANGOSD_WORLD_DB_NAME" < "$db_root"/World/Setup/mangosdLoadDB.sql
 
-    for i in /share/mangos/database/World/Setup/FullDB/*.sql; do
+    for i in "$db_root"/World/Setup/FullDB/*.sql; do
         echo "[*] $i"
-        $MARIADB < "$i" > /dev/null
+        runDB --database="$MANGOSD_WORLD_DB_NAME" < "$i" > /dev/null
     done
 else
     echo "[*] World: Found version table, skipping initialisation..."
 fi
 
-# This is also broken.
-# WORLD_VERSION=$($MARIADB -e "SELECT CONCAT(version,'.',structure,'.',content) FROM db_version ORDER BY "version" DESC LIMIT 0,1")
-#
-# echo "[*] World: Version ${WORLD_VERSION}, running migrations..."
-# for i in /share/mangos/database/World/Updates/Rel??/*.sql; do
-#     echo "[*] $i"
-#     $MARIADB < "$i" > /dev/null
-# done
+updateDB World "$MANGOSD_WORLD_DB_NAME" 22_3_20
 
 echo "[*] Exec'ing /bin/mangosd"
 exec /bin/mangosd -c "$MANGOSD_CONFIG_PATH"

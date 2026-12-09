@@ -32,7 +32,7 @@ in dockerTools.buildLayeredImage {
   ];
 
   fakeRootCommands = ''
-    mkdir ./{config,etc}
+    mkdir -p ./{config,etc}
     chown ${uidstr}:${gidstr} ./config
 
     printf 'root:x:0:0::/root:/bin/nologin\n' > ./etc/passwd
