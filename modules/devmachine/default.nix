@@ -14,14 +14,6 @@
 
   boot.kernel.sysctl."net.ipv4.ip_forward" = lib.mkDefault 1;
 
-  networking.firewall.extraCommands = ''
-    # Block JetBrains from doing its local license check
-    iptables -A OUTPUT -p udp --match multiport --sports 6942:6992 -j REJECT
-
-    # Block JetBrains license check, outgoing multicast
-    iptables -A OUTPUT -p udp -d 224.0.0.0/4 --match multiport --dports 8976:8979 -j DROP
-  '';
-
   virtualisation.spiceUSBRedirection.enable = true;
 
   virtualisation.podman.enable = true;
@@ -146,19 +138,10 @@
       android-tools
 
       texliveFull
-
-      jetbrains.clion
-      # jetbrains.idea-ultimate
-      # jetbrains.pycharm
-      jetbrains.goland
-      # jetbrains.ruby-mine
-      # jetbrains.webstorm
     ])
     ++ (lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (
       with pkgs;
       [
-        # jetbrains.rider
-
         wimlib
         ghidra
 
