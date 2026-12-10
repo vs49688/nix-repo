@@ -6,6 +6,12 @@
 }:
 let
   cfg = config.cadance.immich;
+
+  oidcScopes = [
+    "openid"
+    "profile"
+    "email"
+  ];
 in
 {
   options.cadance.immich = with lib; {
@@ -95,7 +101,7 @@ in
       settings.oauth.clientId = cfg.oauthClientId;
       settings.oauth.enabled = true;
       settings.oauth.issuerUrl = cfg.oauthIssuerUrl;
-      settings.oauth.scope = "openid email profile";
+      settings.oauth.scope = builtins.concatStringsSep " " oidcScopes;
       settings.oauth.signingAlgorithm = "RS256";
       settings.oauth.profileSigningAlgorithm = "none";
       settings.oauth.storageLabelClaim = "preferred_username";
@@ -110,5 +116,24 @@ in
     services.caddy.virtualHosts."${cfg.hostName}".extraConfig = ''
       reverse_proxy http://${config.services.immich.host}:${toString config.services.immich.port}
     '';
+
+    cadance.auth.authelia.oidcProviders."${cfg.oauthClientId}" = {
+      client_name = "Immich";
+      public = false;
+      require_pkce = false;
+      authorization_policy = "one_factor";
+      consent_mode = "implicit";
+      redirect_uris = [
+        "https://${cfg.hostName}/auth/login"
+        "https://${cfg.hostName}/user-settings"
+        "app.immich:///oauth-callback"
+      ];
+      scopes = oidcScopes;
+      response_types = [ "code" ];
+      grant_types = [ "authorization_code" ];
+      id_token_signed_response_alg = "RS256";
+      userinfo_signed_response_alg = "RS256";
+      token_endpoint_auth_method = "client_secret_post";
+    };
   };
 }

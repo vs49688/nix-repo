@@ -11,6 +11,15 @@ let
   jsonFormat = pkgs.formats.json { };
   yamlFormat = pkgs.formats.yaml { };
 
+  oidcRedirectUri = "https://${cfg.hostName}/oauth/oidc/callback";
+  oidcScopes = [
+    "openid"
+    "profile"
+    "email"
+    "groups"
+  ];
+  oidcAuthCodeChallengeMethod = "S256";
+
   ##
   # `store` is OpenAI's server-side retention switch, and anthropic, xai and
   # fireworks have no equivalent for it: litellm refuses the whole request over
@@ -356,13 +365,13 @@ in
         OAUTH_ALLOWED_ROLES = "Open WebUI Users,Open WebUI Admins";
         OAUTH_ADMIN_ROLES = "Open WebUI Admins";
         OAUTH_ROLES_CLAIM = "groups";
-        OAUTH_CODE_CHALLENGE_METHOD = "S256";
+        OAUTH_CODE_CHALLENGE_METHOD = oidcAuthCodeChallengeMethod;
 
         OAUTH_CLIENT_ID = cfg.oauthClientId;
         OPENID_PROVIDER_URL = cfg.oauthProviderUrl;
         OAUTH_PROVIDER_NAME = cfg.oauthProviderName;
-        OAUTH_SCOPES = "openid email profile groups";
-        OPENID_REDIRECT_URI = "https://${cfg.hostName}/oauth/oidc/callback";
+        OAUTH_SCOPES = builtins.concatStringsSep " " oidcScopes;
+        OPENID_REDIRECT_URI = oidcRedirectUri;
       };
     };
 
@@ -583,5 +592,21 @@ in
       encode zstd gzip
       reverse_proxy http://${config.services.open-webui.host}:${toString config.services.open-webui.port}
     '';
+
+    cadance.auth.authelia.oidcProviders."${cfg.oauthClientId}" = {
+      client_name = "Open WebUI";
+      public = false;
+      authorization_policy = "two_factor";
+      require_pkce = true;
+      pkce_challenge_method = oidcAuthCodeChallengeMethod;
+      consent_mode = "implicit";
+      redirect_uris = [ oidcRedirectUri ];
+      scopes = oidcScopes;
+      response_types = [ "code" ];
+      grant_types = [ "authorization_code" ];
+      access_token_signed_response_alg = "none";
+      userinfo_signed_response_alg = "none";
+      token_endpoint_auth_method = "client_secret_basic";
+    };
   };
 }

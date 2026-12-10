@@ -11,6 +11,10 @@ let
   webauthnDisplayName = cfg.authelia.host;
 
   autheliaServiceName = "authelia-${cfg.authelia.domain}";
+
+  oidcSecretName = clientId: "oidc_client_${clientId}";
+
+  yamlFormat = pkgs.formats.yaml { };
 in
 {
   options.cadance.auth = with lib; {
@@ -124,8 +128,143 @@ in
             type = types.str;
           };
 
-          clientsYml = mkOption {
-            type = types.str;
+          oidcSecretFn = mkOption {
+            type = types.functionTo types.str;
+          };
+
+          oidcVerifierClientIds = mkOption {
+            type = types.listOf types.str;
+            internal = true;
+            readOnly = true;
+            default = lib.attrNames (
+              lib.filterAttrs (
+                _: client: !client.public && lib.hasPrefix "client_secret_" client.token_endpoint_auth_method
+              ) cfg.authelia.oidcProviders
+            );
+          };
+
+          # https://www.authelia.com/configuration/identity-providers/openid-connect/clients
+          oidcProviders = mkOption {
+            type = types.attrsOf (
+              types.submodule (
+                { config, ... }: {
+                  freeformType = yamlFormat.type;
+
+                  options = {
+                    client_name = mkOption {
+                      type = types.str;
+                    };
+
+                    public = mkOption {
+                      type = types.bool;
+                      default = false;
+                    };
+
+                    redirect_uris = mkOption {
+                      type = types.listOf types.str;
+                    };
+
+                    audience = mkOption {
+                      type = types.nullOr (types.listOf types.str);
+                      default = null;
+                    };
+
+                    scopes = mkOption {
+                      type = types.listOf types.str;
+                    };
+
+                    grant_types = mkOption {
+                      type = types.listOf types.str;
+                      default = [ "authorization_code" ];
+                    };
+
+                    response_types = mkOption {
+                      type = types.listOf types.str;
+                      default = [ "code" ];
+                    };
+
+                    authorization_policy = mkOption {
+                      type = types.enum [
+                        "one_factor"
+                        "two_factor"
+                      ]; # TODO: expand to include $.identity_providers.oidc.authorization_policies
+                      default = "two_factor";
+                    };
+
+                    lifespan = mkOption {
+                      type = types.nullOr types.str; # TODO: make enum of $.identity_providers.oidc.identity.lifespans.custom keys
+                      default = null;
+                    };
+
+                    claims_policy = mkOption {
+                      type = types.nullOr types.str; # TODO: make enum of $.identity_providers.oidc.claims_policies keys
+                      default = null;
+                    };
+
+                    requested_audience_mode = mkOption {
+                      type = types.enum [
+                        "explicit"
+                        "implicit"
+                      ];
+                      default = "explicit";
+                    };
+
+                    consent_mode = mkOption {
+                      type = types.enum [
+                        "auto"
+                        "explicit"
+                        "implicit"
+                        "pre-configured"
+                      ];
+
+                      default = "auto";
+                    };
+
+                    require_pkce = mkOption {
+                      type = types.nullOr types.bool;
+                      default = null;
+                    };
+
+                    pkce_challenge_method = mkOption {
+                      type = types.nullOr (
+                        types.enum [
+                          ""
+                          "plain"
+                          "S256"
+                        ]
+                      );
+                      default = null;
+                    };
+
+                    id_token_signed_response_alg = mkOption {
+                      type = types.str;
+                      default = "RS256";
+                    };
+
+                    access_token_signed_response_alg = mkOption {
+                      type = types.str;
+                      default = "none";
+                    };
+
+                    userinfo_signed_response_alg = mkOption {
+                      type = types.str;
+                      default = "none";
+                    };
+
+                    token_endpoint_auth_method = mkOption {
+                      type = types.enum [
+                        "client_secret_basic"
+                        "client_secret_post"
+                        "client_secret_jwt"
+                        "private_key_jwt"
+                        "none"
+                      ];
+                      default = if config.public then "none" else "client_secret_basic";
+                    };
+                  };
+                }
+              )
+            );
           };
         };
       };
@@ -548,6 +687,24 @@ in
         allowed_origins_from_client_redirect_uris = false;
       };
 
+      settings.identity_providers.oidc.clients =
+        let
+          clients = lib.mapAttrsToList (
+            clientId: client:
+            let
+              withoutNulls = lib.filterAttrs (_: value: value != null) client;
+            in
+            {
+              client_id = clientId;
+            }
+            // withoutNulls
+            // lib.optionalAttrs (builtins.elem clientId cfg.authelia.oidcVerifierClientIds) {
+              client_secret = "{{ secret `/run/credentials/${autheliaServiceName}.service/${oidcSecretName clientId}` }}";
+            }
+          ) cfg.authelia.oidcProviders;
+        in
+        lib.sortOn (v: v.client_id) clients;
+
       settingsFiles = [
         # Nix's YAML generator can't handle these
         (pkgs.writeTextFile {
@@ -561,7 +718,6 @@ in
                     key: {{ secret "/run/credentials/${autheliaServiceName}.service/oidc_jwks_key" | mindent 10 "|" | msquote }}
           '';
         })
-        "/run/credentials/${autheliaServiceName}.service/clients.yml"
       ];
     };
 
@@ -579,8 +735,10 @@ in
           "oidc_hmac_secret:${cfg.authelia.oidcHmacSecretFile}"
           "oidc_jwks_key:${cfg.authelia.jwksKey}"
           "smtp_password:${cfg.authelia.smtpPasswordFile}"
-          "clients.yml:${cfg.authelia.clientsYml}"
-        ];
+        ]
+        ++ map (
+          clientId: "${oidcSecretName clientId}:${cfg.authelia.oidcSecretFn clientId}"
+        ) cfg.authelia.oidcVerifierClientIds;
 
         RuntimeDirectory = "authelia";
 

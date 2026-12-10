@@ -13,6 +13,15 @@ let
     backend = "postgresql";
     postgresql.use-default-connection = true;
   };
+
+  oidcProviderId = "authelia";
+
+  oidcScopes = [
+    "openid"
+    "profile"
+    "groups"
+    "email"
+  ];
 in
 {
   options.cadance.docspell = with lib; {
@@ -240,9 +249,9 @@ in
             CONFIG_FORCE_docspell_server_openid_0_collective__key = "lookup:preferred_username"; # FIXME:
             CONFIG_FORCE_docspell_server_openid_0_user__key = "preferred_username";
 
-            CONFIG_FORCE_docspell_server_openid_0_provider_provider__id = "authelia";
+            CONFIG_FORCE_docspell_server_openid_0_provider_provider__id = oidcProviderId;
             CONFIG_FORCE_docspell_server_openid_0_provider_client__id = cfg.oidcClientId;
-            CONFIG_FORCE_docspell_server_openid_0_provider_scope = "openid profile groups email";
+            CONFIG_FORCE_docspell_server_openid_0_provider_scope = builtins.concatStringsSep " " oidcScopes;
             CONFIG_FORCE_docspell_server_openid_0_provider_authorize__url = "https://${cfg.oidcAutheliaServer}/api/oidc/authorization";
             CONFIG_FORCE_docspell_server_openid_0_provider_token__url = "https://${cfg.oidcAutheliaServer}/api/oidc/token";
             CONFIG_FORCE_docspell_server_openid_0_provider_user__url = "https://${cfg.oidcAutheliaServer}/api/oidc/userinfo";
@@ -320,6 +329,21 @@ in
 
         system.stateVersion = "21.11";
       };
+    };
+
+    cadance.auth.authelia.oidcProviders."${cfg.oidcClientId}" = {
+      client_name = "Docspell";
+      public = false;
+      authorization_policy = "two_factor";
+      consent_mode = "implicit";
+      redirect_uris = [
+        "https://${cfg.virtualHost}/api/v1/open/auth/openid/${oidcProviderId}/resume"
+      ];
+      scopes = oidcScopes;
+      userinfo_signed_response_alg = "none";
+      response_types = [ "code" ];
+      grant_types = [ "authorization_code" ];
+      token_endpoint_auth_method = "client_secret_post";
     };
   };
 }

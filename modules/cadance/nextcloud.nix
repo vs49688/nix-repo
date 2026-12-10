@@ -8,6 +8,8 @@ let
   cfg = config.cadance.nextcloud;
   nxCfg = config.services.nextcloud;
   ngCfg = config.services.nginx.virtualHosts."${nxCfg.hostName}";
+
+  oidcTokenEndpointAuthMethod = "client_secret_post";
 in
 {
   options.cadance.nextcloud = with lib; {
@@ -24,6 +26,11 @@ in
 
     package = mkOption {
       type = types.package;
+    };
+
+    oidcClientId = mkOption {
+      type = types.str;
+      example = "00000000-0000-0000-0000-000000000000";
     };
   };
 
@@ -74,7 +81,7 @@ in
         settings.allow_local_remote_servers = true;
 
         settings.user_oidc = {
-          default_token_endpoint_auth_method = "client_secret_post";
+          default_token_endpoint_auth_method = oidcTokenEndpointAuthMethod;
         };
 
         phpOptions = {
@@ -251,5 +258,26 @@ in
       }
       file_server
     '';
+
+    cadance.auth.authelia.oidcProviders."${cfg.oidcClientId}" = {
+      client_name = "Nextcloud";
+      public = false;
+      authorization_policy = "two_factor";
+      consent_mode = "implicit";
+      require_pkce = true;
+      pkce_challenge_method = "S256";
+      redirect_uris = [ "https://${cfg.hostName}/apps/user_oidc/code" ];
+      scopes = [
+        "openid"
+        "profile"
+        "groups"
+        "email"
+      ];
+      response_types = [ "code" ];
+      grant_types = [ "authorization_code" ];
+      access_token_signed_response_alg = "none";
+      userinfo_signed_response_alg = "none";
+      token_endpoint_auth_method = oidcTokenEndpointAuthMethod;
+    };
   };
 }

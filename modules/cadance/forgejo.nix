@@ -6,7 +6,6 @@
 }:
 let
   cfg = config.cadance.forgejo;
-  mcpEnabled = cfg.mcpSigningKeyFile != null;
   mcpPort = 8098;
   mcpIssuerPath = "/forgejo-mcp-issuer";
   mcpScope = "forgejo_mcp";
@@ -48,6 +47,21 @@ in
 
     runnerTokenFile = mkOption {
       type = types.str;
+    };
+
+    oidcClientId = mkOption {
+      type = types.str;
+      example = "00000000-0000-0000-0000-000000000000";
+    };
+
+    mcpEnabled = mkOption {
+      type = types.bool;
+      default = false;
+    };
+
+    mcpOidcClientId = mkOption {
+      type = types.str;
+      example = "00000000-0000-0000-0000-000000000000";
     };
 
     mcpSigningKeyFile = mkOption {
@@ -214,7 +228,7 @@ in
         };
 
         # CADANCE resolves the public Forgejo hostname to loopback.
-        authorized_integration.ALLOWED_DOMAINS = lib.mkIf mcpEnabled cfg.hostName;
+        authorized_integration.ALLOWED_DOMAINS = lib.mkIf cfg.mcpEnabled cfg.hostName;
 
         oauth2_client = {
           USERNAME = "userid";
@@ -307,16 +321,16 @@ in
     ];
 
     services.authelia.instances."${authelia.domain}".settings.identity_providers.oidc =
-      lib.mkIf mcpEnabled {
-        # The corresponding attribute is defined alongside the encrypted OIDC client list.
-        claims_policies.${mcpScope} = {
-          access_token = [ "forgejo_aud" ];
-          custom_claims.forgejo_aud.attribute = "forgejo_aud";
+      lib.mkIf cfg.mcpEnabled
+        {
+          claims_policies.${mcpScope} = {
+            access_token = [ "forgejo_aud" ];
+            custom_claims.forgejo_aud.attribute = "forgejo_aud";
+          };
+          scopes.${mcpScope}.claims = [ "forgejo_aud" ];
         };
-        scopes.${mcpScope}.claims = [ "forgejo_aud" ];
-      };
 
-    systemd.services.forgejo-mcp = lib.mkIf mcpEnabled {
+    systemd.services.forgejo-mcp = lib.mkIf cfg.mcpEnabled {
       description = "Forgejo MCP OAuth resource server";
       wantedBy = [ "multi-user.target" ];
       after = [
@@ -351,6 +365,58 @@ in
       };
     };
 
+    cadance.auth.authelia.oidcProviders = lib.mkMerge [
+      {
+        "${cfg.oidcClientId}" = {
+          client_name = "The Vault";
+          authorization_policy = "two_factor";
+          consent_mode = "implicit";
+          redirect_uris = [
+            "${forgejoURL}/user/oauth2/auth.vs49688.net/callback"
+          ];
+          scopes = [
+            "openid"
+            "profile"
+            "email"
+          ];
+        };
+      }
+      (lib.mkIf cfg.mcpEnabled {
+        "${cfg.mcpOidcClientId}" = {
+          client_name = "git.vs49688.net MCP";
+          public = true;
+          authorization_policy = "two_factor";
+          consent_mode = "explicit";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          redirect_uris = [
+            "https://chatgpt.com/connector_platform_oauth_redirect"
+            "http://127.0.0.1/callback"
+            "http://localhost/callback"
+            "http://127.0.0.1/mcp/oauth/callback"
+            "http://localhost:8787/callback"
+          ];
+          audience = [ "${forgejoURL}/mcp" ];
+          requested_audience_mode = "implicit";
+          claims_policy = "forgejo_mcp";
+          scopes = [
+            "openid"
+            "profile"
+            "email"
+            "forgejo_mcp"
+            "offline_access"
+          ];
+          grant_types = [
+            "authorization_code"
+            "refresh_token"
+          ];
+          response_types = [ "code" ];
+          access_token_signed_response_alg = "RS256";
+          token_endpoint_auth_method = "none";
+        };
+      })
+    ];
+
     services.caddy.virtualHosts."${cfg.hostName}".extraConfig = ''
       @local remote_ip 127.0.0.1 ::1 fe80::/10 ${lib.concatStringsSep " " cfg.localNetworks}
 
@@ -368,7 +434,7 @@ in
         }
       }
 
-      ${lib.optionalString mcpEnabled ''
+      ${lib.optionalString cfg.mcpEnabled ''
         @forgejo_mcp path /mcp /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/mcp ${mcpIssuerPath}/.well-known/openid-configuration ${mcpIssuerPath}/jwks.json
         handle @forgejo_mcp {
           reverse_proxy 127.0.0.1:${toString mcpPort}

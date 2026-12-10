@@ -44,6 +44,7 @@ in
     ../../modules/postgres-ensure-roles.nix
     ../../modules/cadance/settings.nix
     ../../modules/cadance/auth.nix
+    ./sops-authelia.nix
     ../../modules/cadance/avahi.nix
     ../../modules/cadance/ntp.nix
     ../../modules/cadance/samba.nix
@@ -268,10 +269,6 @@ in
   };
 
   sops.secrets."authelia/smtp_password" = {
-    restartUnits = [ "authelia-vs49688.net.service" ];
-  };
-
-  sops.secrets."authelia/clients.yml" = {
     restartUnits = [ "authelia-vs49688.net.service" ];
   };
 
@@ -583,12 +580,12 @@ in
     storageEncryptionKeyFile = config.sops.secrets."authelia/storage_encryption_key".path;
     sessionSecretFile = config.sops.secrets."authelia/session_secret".path;
     oidcHmacSecretFile = config.sops.secrets."authelia/oidc_hmac_secret".path;
+    oidcSecretFn = clientId: config.sops.secrets."authelia/oidc-clients/${clientId}".path;
     jwksKey = config.sops.secrets."authelia/oidc_jwks_key".path;
     smtpAddress = lib.mkDefault "submissions://smtp.example.com:465";
     smtpUsername = lib.mkDefault "noreply@example.com";
     smtpSender = lib.mkDefault "Authelia <noreply@example.com>";
     smtpPasswordFile = config.sops.secrets."authelia/smtp_password".path;
-    clientsYml = config.sops.secrets."authelia/clients.yml".path;
   };
 
   services.samba.enable = true;
@@ -620,6 +617,9 @@ in
   cadance.forgejo.smtpPasswordFile = config.sops.secrets."forgejo/mailpasswd".path;
   cadance.forgejo.runnerTokenFile = config.sops.secrets."forgejo/runner_token".path;
   cadance.forgejo.runnerUuid = "896f07a4-0301-4b93-89eb-1881d1e296f8";
+  cadance.forgejo.oidcClientId = "2abe5a2e-6355-4ff7-877d-d8c0dac3f64a";
+  cadance.forgejo.mcpOidcClientId = "forgejo-mcp";
+  cadance.forgejo.mcpEnabled = true;
   cadance.forgejo.mcpSigningKeyFile = config.sops.secrets."forgejo/mcp_signing_key".path;
   cadance.forgejo.sshSigningKey = {
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEQVqP8fEqwHuPBGfGYRCylHHo1gvQBZagbQ0De3PPzx";
@@ -986,7 +986,7 @@ in
     smtpUsername = lib.mkDefault "immich@example.com";
     smtpSecretFile = config.sops.secrets."immich/smtp_password".path;
 
-    oauthClientId = lib.mkDefault "00000000-0000-0000-0000-000000000000";
+    oauthClientId = "60c08a7b-26f1-4159-ac1d-67c21e6ebd11";
     oauthIssuerUrl = "https://auth.vs49688.net/.well-known/openid-configuration";
     oauthClientSecretPath = config.sops.secrets."immich/oauth_client_secret".path;
     oauthButtonText = "Login with auth.vs49688.net";
@@ -997,6 +997,7 @@ in
     hostName = "vs49688.net";
     adminpassFile = config.sops.secrets."nextcloud/adminpass".path;
     package = pkgs.nextcloud35;
+    oidcClientId = "320c6eb0-af84-40e0-9c4a-d5ff03a9e780";
   };
 
   cadance.docspell = {
@@ -1012,7 +1013,7 @@ in
     joexAppId = "cadance-joex-01";
 
     oidcDisplayName = "auth.vs49688.net";
-    oidcClientId = lib.mkDefault "00000000-0000-0000-0000-000000000000";
+    oidcClientId = "5cac1758-62ea-44b5-b576-2a333509d8fc";
     oidcAutheliaServer = "auth.vs49688.net";
 
     # 127.0.0.1 is the socat listener inside the container, which forwards to
@@ -1094,6 +1095,23 @@ in
     reverse_proxy http://${config.services.audiobookshelf.host}:${toString config.services.audiobookshelf.port}
   '';
 
+  cadance.auth.authelia.oidcProviders."170edae2-629f-4661-afba-f6d46de39648" = {
+    client_name = "Audiobookshelf";
+    authorization_policy = "one_factor";
+    consent_mode = "implicit";
+    public = false;
+    redirect_uris = [
+      "https://shelf.vs49688.net/audiobookshelf/auth/openid/callback"
+      "https://shelf.vs49688.net/audiobookshelf/auth/openid/mobile-redirect"
+      "audiobookshelf://oauth"
+    ];
+    scopes = [
+      "openid"
+      "profile"
+      "email"
+    ];
+  };
+
   cadance.ai.enable = true;
   cadance.ai.hostName = "chat.vs49688.net";
   cadance.ai.enableOpenAIModels = true;
@@ -1102,7 +1120,7 @@ in
   cadance.ai.enableDeepSeekModels = true;
   cadance.ai.openWebUIEnvironmentFile = config.sops.secrets."open-webui/env".path;
   cadance.ai.litellmEnvironmentFile = config.sops.secrets."litellm/env".path;
-  cadance.ai.oauthClientId = lib.mkDefault "00000000-0000-0000-0000-000000000000";
+  cadance.ai.oauthClientId = "8837b3dd-ab2c-46a7-8c23-2a7743c8e8c7";
   cadance.ai.oauthProviderUrl = "https://auth.vs49688.net/.well-known/openid-configuration";
   cadance.ai.oauthProviderName = "auth.vs49688.net";
 
