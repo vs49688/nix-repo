@@ -462,7 +462,7 @@ in
             subject = [
               "user:zane"
             ];
-            policy = "one_factor";
+            policy = "two_factor";
             resources = [
               "(?i)^/transmission$"
               "(?i)^/transmission/"
