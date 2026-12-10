@@ -138,7 +138,7 @@ in
 
         services.unifi = {
           enable = true;
-          openFirewall = true;
+          openFirewall = false;
           unifiPackage = cfg.unifiPackage;
           mongodbPackage = pkgs.writeShellScriptBin "mongod" ''
             exec ${pkgs.coreutils}/bin/true
