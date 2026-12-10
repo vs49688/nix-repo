@@ -691,6 +691,7 @@ in
   services.caddy.email = "webmaster@vs49688.net";
   services.caddy.acmeCA = "https://acme-v02.api.letsencrypt.org/directory";
 
+  services.caddy.virtualHosts."http://192.168.64.5".listenAddresses = [ "192.168.64.5" ];
   services.caddy.virtualHosts."http://192.168.64.5".extraConfig = ''
     file_server {
       root /var/www/cadance.vs49688.net/htdocs
@@ -951,6 +952,7 @@ in
   # NB: Needed because it's bind-mounted into containers.
   systemd.services.postgresql.serviceConfig.RuntimeDirectoryPreserve = true;
 
+  services.caddy.virtualHosts."http://10.0.102.5".listenAddresses = [ "10.0.102.5" ];
   services.caddy.virtualHosts."http://10.0.102.5".extraConfig =
     let
       hippie68 = pkgs.fetchFromGitHub {
