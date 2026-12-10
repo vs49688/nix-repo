@@ -328,6 +328,12 @@ in
             custom_claims.forgejo_aud.attribute = "forgejo_aud";
           };
           scopes.${mcpScope}.claims = [ "forgejo_aud" ];
+
+          lifespans.custom.forgejo_mcp = {
+            access_token = "1h";
+            refresh_token = "180d";
+            refresh_token_maximum = 0;
+          };
         };
 
     systemd.services.forgejo-mcp = lib.mkIf cfg.mcpEnabled {
@@ -384,6 +390,7 @@ in
       (lib.mkIf cfg.mcpEnabled {
         "${cfg.mcpOidcClientId}" = {
           client_name = "git.vs49688.net MCP";
+          lifespan = "forgejo_mcp";
           public = true;
           authorization_policy = "two_factor";
           consent_mode = "explicit";
