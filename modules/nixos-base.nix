@@ -21,11 +21,6 @@ in
     ##
     boot.kernel.sysctl."kernel.sysrq" = lib.mkDefault 1;
 
-    boot.supportedFilesystems = [
-      "ntfs"
-      "exfat"
-    ];
-
     boot.kernelParams =
       let
         # echo '0bc2:231a:u,0bc2:2312:u,0bc2:3312:u,0bc2:3320:u' > /sys/module/usb_storage/parameters/quirks
