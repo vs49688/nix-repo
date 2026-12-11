@@ -91,6 +91,12 @@
       llvmPackages_latest.lldb
       gopls
       delve
+      biome
+      typescript-language-server
+      vscode-js-debug
+      phpantom-lsp
+      prettier
+      buf
 
       openidea
 
