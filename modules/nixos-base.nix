@@ -26,10 +26,6 @@ in
       "exfat"
     ];
 
-    boot.extraModprobeConfig = ''
-      options zfs zfs_dmu_offset_next_sync=0
-    '';
-
     boot.kernelParams =
       let
         # echo '0bc2:231a:u,0bc2:2312:u,0bc2:3312:u,0bc2:3320:u' > /sys/module/usb_storage/parameters/quirks
