@@ -286,6 +286,12 @@ in
       mcpServers = cfg.mcpServers;
     };
 
+    home.file.".pi/agent/extensions/subagent/config.json".source = jsonFormat.generate "config.json" {
+      timeoutMs = 7200000;
+      checkpointBeforeDeadlineMs = 600000;
+      artifactConfig.cleanupDays = 0;
+    };
+
     home.file.".pi/agent/extensions/web-request".source = ./web-request;
     home.file.".pi/agent/extensions/context-gauge".source = ./context-gauge;
     home.file.".pi/agent/extensions/litellm-models".source = ./litellm-models;
