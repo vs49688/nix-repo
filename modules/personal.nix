@@ -12,6 +12,8 @@
     ./settings
   ];
 
+  settings.primaryUser = "zane";
+
   home-manager.users.${config.settings.primaryUser.username} = import ./home;
 
   programs.firefox.package = pkgs.librewolf;
