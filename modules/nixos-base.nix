@@ -142,13 +142,6 @@ in
 
     users.users.root.initialHashedPassword = defaultHashedPassword;
 
-    users.groups.ssl.gid = 996;
-    users.users.ssl = {
-      isSystemUser = true;
-      group = "ssl";
-      uid = 996;
-    };
-
     users.groups.${config.settings.primaryUser.username} = {
       gid = 1000;
     };
