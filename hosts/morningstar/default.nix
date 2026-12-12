@@ -40,6 +40,10 @@
   boot.zfs.package = pkgs.zfs_2_4;
   boot.kernelPackages = pkgs.linuxPackages_6_18;
 
+  boot.extraModprobeConfig = ''
+    options zfs zfs_arc_max=2147483648
+  '';
+
   settings.sops.enable = true;
 
   security.tpm2.enable = true;
