@@ -33,6 +33,12 @@ let
   piScripts = pkgs.callPackage ./scripts { };
 
   openaiContextPolicies = {
+    "gpt-6.3-astra" = {
+      window = 272000;
+      compactAt = 240000;
+      keep = 80000;
+    };
+
     "gpt-6.2-sol" = {
       window = 272000;
       compactAt = 240000;
