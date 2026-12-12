@@ -78,12 +78,6 @@ let
       compactAt = 240000;
       keep = 80000;
     };
-
-    "chat-latest" = {
-      window = 400000;
-      compactAt = 300000;
-      keep = 50000;
-    };
   };
 in
 {
