@@ -1136,7 +1136,113 @@ in
 
   cadance.crypto.enable = false;
 
-  environment.persistence."/data".enable = true;
+  environment.persistence."/data" = {
+    enable = true;
+    hideMounts = true;
+
+    directories = [
+      {
+        directory = "/root";
+        mode = "0700";
+      }
+      {
+        directory = "/etc/nixos";
+        mode = "0755";
+      }
+      {
+        directory = "/var/www";
+        mode = "0755";
+      }
+      {
+        directory = "/var/lib/caddy";
+        mode = "0755";
+      }
+      {
+        directory = "/var/lib/containers";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/forgejo";
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/navidrome";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/nextcloud";
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/postgresql";
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/samba";
+        mode = "0755";
+      }
+      {
+        directory = "/var/lib/transmission";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/frigate";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/docker";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/${config.services.audiobookshelf.dataDir}";
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/unifi";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/grafana";
+        user = "grafana";
+        group = "grafana";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/bitwarden_rs";
+        user = "vaultwarden";
+        group = "vaultwarden";
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/dhcpcd";
+        user = "dhcpcd";
+        group = "dhcpcd";
+        mode = "0755";
+      }
+      {
+        directory = "/var/lib/private/gitea-runner";
+        mode = "0700";
+      } # DynamicUser=true
+      {
+        directory = "/var/lib/private/open-webui";
+        mode = "0700";
+      } # DynamicUser=true
+      {
+        directory = "/var/lib/private/audiocpp";
+        mode = "0700";
+      } # DynamicUser=true
+      {
+        directory = "/var/db/mongodb-unifi";
+        mode = "0700";
+      }
+      {
+        directory = config.services.monero.dataDir;
+        user = "monero";
+        group = "monero";
+        mode = "0700";
+      }
+    ];
+  };
 
   system.stateVersion = "19.09";
 }
