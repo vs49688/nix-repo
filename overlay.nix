@@ -66,6 +66,8 @@
 
       ms-vscode-vs-keybindings = super.callPackage ./pkgs/vscode-extensions/ms-vscode.vs-keybindings { };
 
+      linux-mod-organizer = super.callPackage ./pkgs/linux-mod-organizer { };
+
       mailpump = super.callPackage ./pkgs/mailpump { };
 
       mangostwo-server = super.callPackage ./pkgs/mangostwo-server { };
