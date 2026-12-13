@@ -6,13 +6,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "kuna";
-  version = "1.1016";
+  version = "1.1019";
 
   src = fetchFromGitHub {
     owner = "Noelo-Lab";
     repo = "kuna";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-dVL/0hMBsmDdzmYKgtrbXWZp/d5klxiggUS4A6peeew=";
+    hash = "sha256-yDkRgL+WtOO7VVCjCGFUrPEUdcyLJIY84E5sTUAcfy4=";
   };
 
   ##
