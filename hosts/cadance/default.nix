@@ -669,9 +669,10 @@ in
     plugins = [
       "github.com/caddy-dns/cloudflare@v0.2.4"
       "github.com/WeidiDeng/caddy-cloudflare-ip@v0.0.0-20231130002422-f53b62aa13cb"
+      "github.com/sagikazarmark/caddy-fs-s3@v0.12.0"
     ];
 
-    hash = "sha256-JCNopKXEyEw4Fqn9sV5QHQvvAr67nFEw/8p95M5RLgQ=";
+    hash = "sha256-810m0aIAOVK81YNyhwFIunp/4Lrt+HO9QkMDvdANUgU=";
   };
 
   systemd.services.caddy.serviceConfig.RuntimeDirectoryPreserve = true;
