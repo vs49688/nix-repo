@@ -75,23 +75,6 @@
 | apple-sf-mono-font    |🐧🍎| Apple SF Mono font                                                | [Link](https://developer.apple.com/fonts)|
 | apple-sf-pro-font     |🐧🍎| Apple SF Pro font                                                 | [Link](https://developer.apple.com/fonts)|
 
-### MongoDB Versions
-
-Ever since the switch to SSPL, the nixpkgs source builds aren't cached anymore at `cache.nixos.org`.
-Here are MongoDB derivations based off the pre-built Ubuntu binaries. Note that most of these are insecure and
-shouldn't be used in production. These are intended to be used for migration purposes only.
-
-| Package             |    | Description | Link                                                               |
-|---------------------|----|-------------|--------------------------------------------------------------------|
-| mongodb_3_6-bin     |🐧  | MongoDB 3.6 | [Link](https://www.mongodb.com/download-center/community/releases) |
-| mongodb_4_0-bin     |🐧  | MongoDB 4.0 | [Link](https://www.mongodb.com/download-center/community/releases) |
-| mongodb_4_2-bin     |🐧  | MongoDB 4.2 | [Link](https://www.mongodb.com/download-center/community/releases) |
-| mongodb_4_4-bin     |🐧  | MongoDB 4.4 | [Link](https://www.mongodb.com/download-center/community/releases) |
-| mongodb_5_0-bin     |🐧  | MongoDB 5.0 | [Link](https://www.mongodb.com/download-center/community/releases) |
-| mongodb_6_0-bin     |🐧  | MongoDB 6.0 | [Link](https://www.mongodb.com/download-center/community/releases) |
-| mongodb-ce_7_0-bin  |🐧  | MongoDB CE 7.0 | [Link](https://www.mongodb.com/download-center/community/releases) |
-
-
 [^1]: Most likely useless to you. Requires private sources.
 
 ## Usage
@@ -135,7 +118,6 @@ nix-build -A <packagename>
         {
           nixpkgs.overlays = [
             nix-repo.overlays.default
-            nix-repo.overlays.mongodb
           ];
         }
         # NixOS modules

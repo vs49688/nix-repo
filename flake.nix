@@ -68,7 +68,6 @@
           inherit system;
           overlays = [
             self.overlays.default
-            self.overlays.mongodb
           ];
           config = {
             allowUnfree = true;
@@ -82,7 +81,6 @@
     {
       overlays = {
         default = final: prev: ((import ./overlay.nix { }) final prev);
-        mongodb = import ./mongodb/overlay.nix;
       };
 
       nixosModules = {
@@ -112,8 +110,7 @@
         let
           mkFlakePackages =
             { pkgs }:
-            (overlayPackages (import ./overlay.nix { asFlake = true; }) pkgs)
-            // (overlayPackages self.overlays.mongodb pkgs);
+            (overlayPackages (import ./overlay.nix { asFlake = true; }) pkgs);
 
           mkPackages =
             { system }:
