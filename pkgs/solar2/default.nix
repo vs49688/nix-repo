@@ -11,7 +11,6 @@
   lttng-ust,
   icu78,
   SDL2,
-  openssl_1_1,
   alsa-lib,
   libpulseaudio,
   bubblewrap,
@@ -56,6 +55,7 @@ stdenv.mkDerivation rec {
     mv * $out/share/solar2
 
     rm -f $out/share/solar2/libSDL2-2.0.so.0
+    rm -f $out/share/solar2/libSystem.Security.Cryptography.Native.OpenSsl.so
 
     makeWrapper ${bubblewrap}/bin/bwrap "$out/bin/Solar2" \
       --add-flags "--bind / /" \
@@ -65,7 +65,6 @@ stdenv.mkDerivation rec {
         lib.makeLibraryPath [
           icu78
           SDL2
-          openssl_1_1
           alsa-lib
           libpulseaudio
         ]
