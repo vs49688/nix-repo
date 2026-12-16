@@ -38,12 +38,6 @@
     {
       aaxm4bfix = super.callPackage ./pkgs/aaxm4bfix { };
 
-      ##
-      # Removed from upstream nixpkgs; kept barebones for legacy binaries
-      # (old games, MongoDB 3.6, etc.) that need the OpenSSL 1.1 ABI.
-      ##
-      openssl_1_1 = super.callPackage ./pkgs/openssl_1_1 { };
-
       awesfx = super.callPackage ./pkgs/awesfx { };
 
       crocutils = super.callPackage ./pkgs/crocutils { };
