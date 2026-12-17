@@ -26,32 +26,17 @@ function usage(tokens: number, contextWindow: number): Usage {
   return { tokens, contextWindow, percent: (tokens / contextWindow) * 100 };
 }
 
-function harness(initial?: Usage, opts: { flag?: string } = {}) {
+function harness(initial?: Usage) {
   let current = initial;
   const events = new Map<string, (event: any, ctx: any) => unknown>();
   const sent: Sent[] = [];
-  const flagDefaults = new Map<string, unknown>();
-  const cliOverrides = new Map<string, unknown>();
-  if (opts.flag !== undefined) cliOverrides.set("context-gauge-bands", opts.flag);
-
-  // Model Pi's loader: during the factory, getFlag sees the registered default
-  // (pending); CLI values are applied only after loading finishes.
-  let loading = true;
   const pi: any = {
     on: (type: string, handler: (event: any, ctx: any) => unknown) => events.set(type, handler),
     registerTool: (tool: any) => { pi.tool = tool; },
     registerCommand: (name: string, options: any) => { pi.command = { name, ...options }; },
-    registerFlag: (name: string, options: any) => { flagDefaults.set(name, options.default); },
-    getFlag: (name: string) =>
-      loading
-        ? flagDefaults.get(name)
-        : cliOverrides.has(name)
-          ? cliOverrides.get(name)
-          : flagDefaults.get(name),
     sendMessage: (message: any, options: any) => sent.push({ message, options }),
   };
   contextGauge(pi);
-  loading = false;
 
   const notified: Array<{ message: string; type?: string }> = [];
   const ctx: any = {
@@ -61,7 +46,7 @@ function harness(initial?: Usage, opts: { flag?: string } = {}) {
   };
 
   return {
-    pi, events, sent, notified, ctx, flagDefaults,
+    pi, events, sent, notified, ctx,
     setUsage: (next?: Usage) => { current = next; },
     start: () => events.get("session_start")!({ type: "session_start", reason: "startup" }, ctx),
     turn: () => events.get("turn_end")!({ type: "turn_end" }, ctx),
@@ -117,143 +102,6 @@ describe("context_usage tool", () => {
 });
 
 // ══════════════════════════════════════════════════════════════════════════
-describe("band messages", () => {
-  test("seeds from session_start and does not re-announce the current band", async () => {
-    const h = harness(usage(550, 1000));
-    await h.start();
-    h.setUsage(usage(570, 1000));
-    await h.turn();
-    expect(h.sent).toHaveLength(0);
-  });
-
-  test("fires once when crossing upward into a band", async () => {
-    const h = harness(usage(550, 1000));
-    await h.start();
-    h.setUsage(usage(720, 1000));
-    await h.turn();
-
-    expect(h.sent).toHaveLength(1);
-    expect(h.sent[0].options).toEqual({ triggerTurn: false });
-    expect(h.sent[0].message.customType).toBe("context-gauge");
-    expect(h.sent[0].message.display).toBe(true);
-    expect(h.sent[0].message.content).toBe(
-      "[context-gauge] Context waypoint: 72.0% used — 720 / 1,000 tokens (28% left) (Δ +170 tokens).",
-    );
-    expect(h.sent[0].message.details).toEqual({ band: 70, tokens: 720, window: 1000, pct: 72 });
-  });
-
-  test("appends a wrap-up hint at the high bands", async () => {
-    const h = harness(usage(850, 1000));
-    await h.turn();
-    expect(h.sent[0].message.content).toBe(
-      "[context-gauge] Context waypoint: 85.0% used — 850 / 1,000 tokens (15% left). " +
-        "Consider compacting or handing off to a new session.",
-    );
-  });
-
-  test("fires only once while inside the same band", async () => {
-    const h = harness(usage(550, 1000));
-    await h.start();
-    h.setUsage(usage(720, 1000));
-    await h.turn();
-    h.setUsage(usage(740, 1000));
-    await h.turn();
-    expect(h.sent).toHaveLength(1);
-  });
-
-  test("reports the highest band on a multi-band jump", async () => {
-    const h = harness(usage(550, 1000));
-    await h.start();
-    h.setUsage(usage(910, 1000));
-    await h.turn();
-    expect(h.sent).toHaveLength(1);
-    expect(h.sent[0].message.details.band).toBe(90);
-  });
-
-  test("stays silent on the way down, then re-fires on the next climb", async () => {
-    const h = harness(usage(550, 1000));
-    await h.start();
-
-    h.setUsage(usage(910, 1000));
-    await h.turn(); // 90
-    h.setUsage(usage(650, 1000));
-    await h.turn(); // silent
-    h.setUsage(usage(820, 1000));
-    await h.turn(); // 80
-
-    expect(h.sent.map((s) => s.message.details.band)).toEqual([90, 80]);
-  });
-
-  test("re-arms after dropping below the lowest band", async () => {
-    const h = harness(usage(950, 1000));
-    await h.start();
-    await h.turn(); // seeded at 90, silent
-
-    h.setUsage(usage(50, 1000));
-    await h.turn(); // below every band, silent
-    h.setUsage(usage(510, 1000));
-    await h.turn();
-
-    expect(h.sent).toHaveLength(1);
-    expect(h.sent[0].message.details.band).toBe(50);
-  });
-
-  test("stays quiet when no reading was ever available", async () => {
-    const h = harness(undefined);
-    await h.start();
-    await h.turn();
-    expect(h.sent).toHaveLength(0);
-  });
-
-  test("reports a lost reading once, then stays quiet", async () => {
-    const h = harness(usage(550, 1000));
-    await h.start();
-    h.setUsage(undefined);
-    await h.turn();
-
-    expect(h.sent).toHaveLength(1);
-    expect(h.sent[0].message.content).toContain("treat usage as unknown");
-    expect(h.sent[0].options).toEqual({ triggerTurn: false });
-
-    await h.turn();
-    expect(h.sent).toHaveLength(1);
-  });
-
-  test("fires on the first turn when session_start never seeded", async () => {
-    const h = harness(usage(850, 1000));
-    await h.turn();
-    expect(h.sent).toHaveLength(1);
-    expect(h.sent[0].message.details.band).toBe(80);
-  });
-
-  test("registers the band list as a flag default", () => {
-    const h = harness();
-    expect(h.flagDefaults.get("context-gauge-bands")).toBe("50,60,70,80,90");
-  });
-
-  test("reads the band list from --context-gauge-bands", async () => {
-    const h = harness(usage(200, 1000), { flag: "20,75" });
-    await h.start(); // seeded at band 20
-    h.setUsage(usage(500, 1000)); // 50 → still band 20, silent
-    await h.turn();
-    expect(h.sent).toHaveLength(0);
-
-    h.setUsage(usage(800, 1000)); // 80 → band 75, upward → fires
-    await h.turn();
-    expect(h.sent).toHaveLength(1);
-    expect(h.sent[0].message.details.band).toBe(75);
-  });
-
-  test("falls back to the default bands when the flag is unusable", async () => {
-    const h = harness(usage(500, 1000), { flag: "not,numbers" });
-    await h.start(); // seeded with defaults
-    h.setUsage(usage(880, 1000));
-    await h.turn();
-    expect(h.sent[0].message.details.band).toBe(80);
-  });
-});
-
-// ══════════════════════════════════════════════════════════════════════════
 describe("/context command", () => {
   test("dumps the formatted reading plus the raw object", async () => {
     const h = harness({ tokens: 12345, contextWindow: 100000, percent: 12.345 });
@@ -273,7 +121,7 @@ describe("per-turn readings", () => {
   test("are off unless the command turns them on", async () => {
     const h = harness(usage(100, 1000));
     await h.start();
-    h.setUsage(usage(300, 1000));
+    h.setUsage(usage(950, 1000));
     await h.turn();
     expect(h.sent).toHaveLength(0);
   });
@@ -298,7 +146,7 @@ describe("per-turn readings", () => {
     expect(h.sent[0].options).toEqual({ triggerTurn: false });
   });
 
-  test("a low band crossing reports as a reading, not a waypoint", async () => {
+  test("reports usage across former thresholds", async () => {
     const h = harness(usage(100, 1000));
     await h.start();
     await h.pi.command.handler("on", h.ctx);
@@ -310,7 +158,7 @@ describe("per-turn readings", () => {
     expect(h.sent[0].message.content).not.toContain("Context waypoint");
   });
 
-  test("a wrap-up band still gets its waypoint while per-turn is on", async () => {
+  test("high usage reports a normal reading without a wrap-up hint", async () => {
     const h = harness(usage(100, 1000));
     await h.start();
     await h.pi.command.handler("on", h.ctx);
@@ -318,8 +166,9 @@ describe("per-turn readings", () => {
     await h.turn();
 
     expect(h.sent).toHaveLength(1);
-    expect(h.sent[0].message.content).toContain("Context waypoint");
-    expect(h.sent[0].message.content).toContain("Consider compacting");
+    expect(h.sent[0].message.content).toContain("85.0% used");
+    expect(h.sent[0].message.content).not.toContain("Context waypoint");
+    expect(h.sent[0].message.content).not.toContain("Consider compacting");
   });
 
   test("say so when the baseline was reset by a window change", async () => {
@@ -337,8 +186,40 @@ describe("per-turn readings", () => {
     await h.start();
     await h.pi.command.handler("on", h.ctx);
     await h.pi.command.handler("off", h.ctx);
-    h.setUsage(usage(400, 1000));
+    h.setUsage(usage(950, 1000));
     await h.turn();
     expect(h.sent).toHaveLength(0);
+  });
+});
+
+describe("reading availability", () => {
+  test("off silences lost readings and leaves manual access available", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    await h.pi.command.handler("on", h.ctx);
+    await h.pi.command.handler("off", h.ctx);
+    h.setUsage(undefined);
+    await h.turn();
+    expect(h.sent).toHaveLength(0);
+    expect((await h.run()).content[0].text).toContain("no model is active");
+    h.setUsage(usage(950, 1000));
+    await h.pi.command.handler("", h.ctx);
+    expect(h.notified.at(-1)!.message).toContain("95.0% used");
+  });
+
+  test("on reports loss once and resumes when the reading returns", async () => {
+    const h = harness(usage(100, 1000));
+    await h.start();
+    await h.pi.command.handler("on", h.ctx);
+    h.setUsage(undefined);
+    await h.turn();
+    await h.turn();
+    expect(h.sent).toHaveLength(1);
+    expect(h.sent[0].message.content).toContain("treat usage as unknown");
+    expect(h.sent[0].options).toEqual({ triggerTurn: false });
+    h.setUsage(usage(100, 1000));
+    await h.turn();
+    expect(h.sent).toHaveLength(2);
+    expect(h.sent[1].message.content).toContain("10.0% used");
   });
 });
