@@ -586,6 +586,62 @@ in
     smtpUsername = lib.mkDefault "noreply@example.com";
     smtpSender = lib.mkDefault "Authelia <noreply@example.com>";
     smtpPasswordFile = config.sops.secrets."authelia/smtp_password".path;
+
+    accessRules."cadance.vs49688.net" = [
+      ##
+      # Allow "zane" access to transmission.
+      #
+      # The resource regexes here and for Syncthing below are
+      # case-insensitive on purpose. Caddy matches paths case-insensitively
+      # but forward_auth proxies the URI as the client sent it, so /Sync/
+      # reaches the backend while a case-sensitive regex matches no rule at
+      # all and falls through to the bypass at the end of this list.
+      ##
+      {
+        subject = [
+          ["user:zane"]
+        ];
+        policy = "two_factor";
+        resources = [
+          "(?i)^/transmission$"
+          "(?i)^/transmission/"
+        ];
+      }
+
+      ##
+      # Allow "zane" access to Syncthing, require two factor.
+      ##
+      {
+        subject = [
+          ["user:zane"]
+        ];
+        policy = "two_factor";
+        resources = [
+          "(?i)^/sync$"
+          "(?i)^/sync/"
+        ];
+      }
+
+      ##
+      # Deny everyone else.
+      ##
+      {
+        policy = "deny";
+        resources = [
+          "(?i)^/transmission$"
+          "(?i)^/transmission/"
+          "(?i)^/sync$"
+          "(?i)^/sync/"
+        ];
+      }
+
+      ##
+      # Everything else is fair-game.
+      ##
+      {
+        policy = "bypass";
+      }
+    ];
   };
 
   services.samba.enable = true;
@@ -789,6 +845,15 @@ in
     }
   '';
 
+  cadance.auth.authelia.accessRules."gw01.vs49688.net" = [
+    {
+      policy = "two_factor";
+      subject = [
+        ["group:Network Admins"]
+      ];
+    }
+  ];
+
   services.caddy.virtualHosts."pr01-mfcl2703dw.vs49688.net".extraConfig = ''
     route {
       forward_auth unix//run/authelia/authelia.sock {
@@ -801,6 +866,15 @@ in
     }
   '';
 
+  cadance.auth.authelia.accessRules."pr01-mfcl2703dw.vs49688.net" = [
+    {
+      policy = "two_factor";
+      subject = [
+        ["group:Network Admins"]
+      ];
+    }
+  ];
+
   services.caddy.virtualHosts."pr02-mfcl2713dw.vs49688.net".extraConfig = ''
     route {
       forward_auth unix//run/authelia/authelia.sock {
@@ -812,6 +886,15 @@ in
       }
     }
   '';
+
+  cadance.auth.authelia.accessRules."pr02-mfcl2713dw.vs49688.net" = [
+    {
+      policy = "two_factor";
+      subject = [
+        ["group:Network Admins"]
+      ];
+    }
+  ];
 
   sops.secrets."rustfs/env" = {
     restartUnits = [ "rustfs" ];

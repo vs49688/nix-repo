@@ -98,5 +98,45 @@ in
 
       reverse_proxy unix//run/navidrome/navidrome.sock
     '';
+
+    cadance.auth.authelia.accessRules."${cfg.virtualHost}" = [
+      ##
+      # Navidrome
+      # - Because the Subsonic API is shit, we need to bypass auth on the /rest/* endpoints and Navidrome handle it
+      #   with the user's internal password. Except for the WebUI's /rest/* requests, which needs the same auth as the
+      #   rest of it.
+      ##
+      {
+        # Force the WebUI's Subsonic's requests through one factor
+        policy = "one_factor";
+        resources = [
+          "^/rest$"
+          "^/rest/"
+          "^/share$"
+          "^/share/"
+        ];
+        query = [
+          [
+            {
+              operator = "equal";
+              key = "c";
+              value = "NavidromeUI";
+            }
+          ]
+        ];
+      }
+      {
+        policy = "bypass";
+        resources = [
+          "^/rest$"
+          "^/rest/"
+          "^/share$"
+          "^/share/"
+        ];
+      }
+      {
+        policy = "one_factor";
+      }
+    ];
   };
 }

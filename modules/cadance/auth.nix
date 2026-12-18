@@ -266,6 +266,45 @@ in
               )
             );
           };
+
+          # https://www.authelia.com/configuration/security/access-control/
+          accessRules = mkOption {
+            type = types.attrsOf (
+              types.listOf (
+                types.submodule {
+                  options = {
+                    policy = mkOption {
+                      type = types.enum [
+                        "deny"
+                        "bypass"
+                        "one_factor"
+                        "two_factor"
+                      ];
+
+                      default = "deny";
+                    };
+
+                    subject = mkOption {
+                      type = types.nullOr (types.listOf (types.listOf types.str));
+                      default = null;
+                    };
+
+                    resources = mkOption {
+                      type = types.nullOr (types.listOf types.str);
+                      default = null;
+                    };
+
+                    query = mkOption {
+                      type = types.nullOr (types.listOf (types.listOf types.attrs));
+                      default = null;
+                    };
+                  };
+                }
+              )
+            );
+
+            default = { };
+          };
         };
       };
     };
@@ -424,228 +463,17 @@ in
         default_policy = "deny";
 
         rules = [
-          ##
-          # Navidrome
-          # - Because the Subsonic API is shit, we need to bypass auth on the /rest/* endpoints and Navidrome handle it
-          #   with the user's internal password. Except for the WebUI's /rest/* requests, which needs the same auth as the
-          #   rest of it.
-          ##
-          {
-            # Force the WebUI's Subsonic's requests through one factor
-            domain = "music.vs49688.net";
-            policy = "one_factor";
-            resources = [
-              "^/rest$"
-              "^/rest/"
-              "^/share$"
-              "^/share/"
-            ];
-            query = [
-              [
-                {
-                  operator = "equal";
-                  key = "c";
-                  value = "NavidromeUI";
-                }
-              ]
-            ];
-          }
-          {
-            domain = "music.vs49688.net";
-            policy = "bypass";
-            resources = [
-              "^/rest$"
-              "^/rest/"
-              "^/share$"
-              "^/share/"
-            ];
-          }
-          {
-            domain = "music.vs49688.net";
-            policy = "one_factor";
-          }
-
-          ##
-          # Allow SSO Users to access DocSpell.
-          # This should only be used from the public internet.
-          ##
-          {
-            domain = "docs.vs49688.net";
-            policy = "two_factor";
-            subject = [
-              "group:SSO Users"
-            ];
-          }
-          {
-            domain = "docs.vs49688.net";
-            policy = "deny";
-          }
-
-          ##
-          # Allow SSO Users to access Open WebUI.
-          ##
-          {
-            domain = "chat.vs49688.net";
-            policy = "two_factor";
-            subject = [
-              "group:SSO Users"
-            ];
-          }
-          {
-            domain = "chat.vs49688.net";
-            policy = "deny";
-          }
-
-          ##
-          # The pisces host's Element UI. Only the UI is behind Authelia; the
-          # homeserver's Client-Server API (/_matrix) is public, because matrix
-          # clients do not send the Authelia cookie.
-          ##
-          {
-            domain = "pisces.vs49688.net";
-            policy = "two_factor";
-            subject = [
-              "group:SSO Users"
-            ];
-          }
-          {
-            domain = "pisces.vs49688.net";
-            policy = "deny";
-          }
-
-          ##
-          # NVR
-          ##
-          {
-            domain = "nvr.vs49688.net";
-            policy = "one_factor";
-            subject = [
-              "group:NVR Admins"
-              "group:NVR Viewers"
-            ];
-          }
-          {
-            domain = "nvr.vs49688.net";
-            policy = "deny";
-          }
-
-          ##
-          # Allow 2FA'd users access LLDAP Web UI.
-          ##
           {
             domain = cfg.lldap.host;
             policy = "two_factor";
           }
-
-          ##
-          # Allow Network Admins users access the Unifi Controller.
-          ##
-          {
-            domain = "unifi.vs49688.net";
-            policy = "two_factor";
-            subject = [
-              "group:Network Admins"
-            ];
-          }
-
-          {
-            domain = "pr01-mfcl2703dw.vs49688.net";
-            policy = "two_factor";
-            subject = [
-              "group:Network Admins"
-            ];
-          }
-
-          {
-            domain = "pr02-mfcl2713dw.vs49688.net";
-            policy = "two_factor";
-            subject = [
-              "group:Network Admins"
-            ];
-          }
-
-          {
-            domain = "gw01.vs49688.net";
-            policy = "two_factor";
-            subject = [
-              "group:Network Admins"
-            ];
-          }
-
-          ##
-          # Allow "zane" access to HLDS.
-          ##
-          {
-            domain = "hl.vs49688.net";
-            subject = [
-              "user:zane"
-            ];
-            policy = "one_factor";
-            resources = [
-              "^/cli$"
-              "^/cli/"
-            ];
-          }
-
-          ##
-          # Allow "zane" access to transmission.
-          #
-          # The resource regexes here and for Syncthing below are
-          # case-insensitive on purpose. Caddy matches paths case-insensitively
-          # but forward_auth proxies the URI as the client sent it, so /Sync/
-          # reaches the backend while a case-sensitive regex matches no rule at
-          # all and falls through to the bypass at the end of this list.
-          ##
-          {
-            domain = "cadance.vs49688.net";
-            subject = [
-              "user:zane"
-            ];
-            policy = "two_factor";
-            resources = [
-              "(?i)^/transmission$"
-              "(?i)^/transmission/"
-            ];
-          }
-
-          ##
-          # Allow "zane" access to Syncthing, require two factor.
-          ##
-          {
-            domain = "cadance.vs49688.net";
-            subject = [
-              "user:zane"
-            ];
-            policy = "two_factor";
-            resources = [
-              "(?i)^/sync$"
-              "(?i)^/sync/"
-            ];
-          }
-
-          ##
-          # Deny everyone else.
-          ##
-          {
-            domain = "cadance.vs49688.net";
-            policy = "deny";
-            resources = [
-              "(?i)^/transmission$"
-              "(?i)^/transmission/"
-              "(?i)^/sync$"
-              "(?i)^/sync/"
-            ];
-          }
-
-          ##
-          # Everything else is fair-game.
-          ##
-          {
-            domain = "cadance.vs49688.net";
-            policy = "bypass";
-          }
-
-        ];
+        ]
+        ++ lib.concatLists (
+          lib.mapAttrsToList (
+            domain: rules:
+            map (rule: { inherit domain; } // lib.filterAttrs (_: value: value != null) rule) rules
+          ) cfg.authelia.accessRules
+        );
       };
 
       settings.session = {

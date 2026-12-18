@@ -248,5 +248,18 @@ in
 
     networking.firewall.allowedTCPPorts = [ 8555 ];
     networking.firewall.allowedUDPPorts = [ 8555 ];
+
+    cadance.auth.authelia.accessRules."${cfg.hostName}" = [
+      {
+        policy = "one_factor";
+        subject = [
+          ["group:NVR Admins"]
+          ["group:NVR Viewers"]
+        ];
+      }
+      {
+        policy = "deny";
+      }
+    ];
   };
 }

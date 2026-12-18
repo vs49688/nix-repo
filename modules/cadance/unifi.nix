@@ -168,5 +168,14 @@ in
             header_up Cookie "authelia_session=[^;]+" "authelia_session=_"
         }
       '';
+
+    cadance.auth.authelia.accessRules."${cfg.virtualHost}" = [
+      {
+        policy = "two_factor";
+        subject = [
+          ["group:Network Admins"]
+        ];
+      }
+    ];
   };
 }

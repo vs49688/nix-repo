@@ -345,5 +345,17 @@ in
       grant_types = [ "authorization_code" ];
       token_endpoint_auth_method = "client_secret_post";
     };
+
+    cadance.auth.authelia.accessRules."${cfg.virtualHost}" = [
+      {
+        policy = "two_factor";
+        subject = [
+          ["group:SSO Users"]
+        ];
+      }
+      {
+        policy = "deny";
+      }
+    ];
   };
 }

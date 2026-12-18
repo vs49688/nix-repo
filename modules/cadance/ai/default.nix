@@ -608,5 +608,17 @@ in
       userinfo_signed_response_alg = "none";
       token_endpoint_auth_method = "client_secret_basic";
     };
+
+    cadance.auth.authelia.accessRules."${cfg.hostName}" = [
+      {
+        policy = "two_factor";
+        subject = [
+          ["group:SSO Users"]
+        ];
+      }
+      {
+        policy = "deny";
+      }
+    ];
   };
 }
