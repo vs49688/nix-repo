@@ -13,6 +13,8 @@ let
   mvName = "mv-${cfg.managementInterface}";
   vethName = "ve-${cfg.containerName}";
   netdevService = "${cfg.managementInterface}-netdev.service";
+
+  authCfg = config.cadance.auth.authelia;
 in
 {
   options.cadance.containers.unifi = with lib; {
@@ -159,6 +161,8 @@ in
 
     services.caddy.virtualHosts.${cfg.virtualHost}.extraConfig =
       lib.mkIf config.services.caddy.enable ''
+        ${authCfg.caddyForwardAuthSnippet { }}
+
         reverse_proxy https://${cfg.localAddress}:8443 {
             header_up Host {hostport}
             transport http {

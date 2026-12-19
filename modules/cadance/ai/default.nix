@@ -8,6 +8,8 @@
 let
   cfg = config.cadance.ai;
 
+  authCfg = config.cadance.auth.authelia;
+
   jsonFormat = pkgs.formats.json { };
   yamlFormat = pkgs.formats.yaml { };
 
@@ -589,6 +591,8 @@ in
     };
 
     services.caddy.virtualHosts."${cfg.hostName}".extraConfig = ''
+      ${authCfg.caddyForwardAuthSnippet { }}
+
       encode zstd gzip
       reverse_proxy http://${config.services.open-webui.host}:${toString config.services.open-webui.port}
     '';

@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.cadance.navidrome;
+  authCfg = config.cadance.auth.authelia;
 in
 {
   options.cadance.navidrome = with lib; {
@@ -89,12 +90,7 @@ in
         respond 403
       }
 
-      forward_auth unix//run/authelia/authelia.sock {
-        uri /api/authz/forward-auth
-
-        # Navidrome only uses this.
-        copy_headers Remote-User
-      }
+      ${authCfg.caddyForwardAuthSnippet { copy_headers = [ "Remote-User" ]; }}
 
       reverse_proxy unix//run/navidrome/navidrome.sock
     '';

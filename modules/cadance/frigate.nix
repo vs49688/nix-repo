@@ -11,6 +11,8 @@
 let
   cfg = config.cadance.containers.frigate;
   format = pkgs.formats.yaml { };
+
+  authCfg = config.cadance.auth.authelia;
 in
 {
   options.cadance.containers.frigate = with lib; {
@@ -231,11 +233,14 @@ in
 
     services.caddy.virtualHosts.${cfg.hostName}.extraConfig = ''
       route {
-        forward_auth unix//run/authelia/authelia.sock {
-          uri /api/authz/forward-auth
-
-          copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
-        }
+        ${authCfg.caddyForwardAuthSnippet {
+          copy_headers = [
+            "Remote-User"
+            "Remote-Groups"
+            "Remote-Email"
+            "Remote-Name"
+          ];
+        }}
 
         reverse_proxy http://127.0.0.1:${toString cfg.port} {
           # Stop the Authelia session cookie being passed to Frigate.

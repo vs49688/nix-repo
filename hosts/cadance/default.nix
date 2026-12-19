@@ -35,6 +35,8 @@ let
       remote_ip ${lib.concatStringsSep " " config.cadance.settings.localNetworks}
     }
   '';
+
+  authCfg = config.cadance.auth.authelia;
 in
 {
   imports = [
@@ -816,9 +818,7 @@ in
     # then a nested "handle_path" to strip it for Syncthing.
     handle @sync {
       route {
-        forward_auth unix//run/authelia/authelia.sock {
-          uri /api/authz/forward-auth
-        }
+        ${authCfg.caddyForwardAuthSnippet { }}
 
         handle_path /sync/* {
           reverse_proxy ${config.services.syncthing.guiAddress} {
@@ -831,9 +831,7 @@ in
 
   services.caddy.virtualHosts."gw01.vs49688.net".extraConfig = ''
     route {
-      forward_auth unix//run/authelia/authelia.sock {
-        uri /api/authz/forward-auth
-      }
+      ${authCfg.caddyForwardAuthSnippet { }}
 
       reverse_proxy https://192.168.64.1:443 {
         transport http {
@@ -856,9 +854,7 @@ in
 
   services.caddy.virtualHosts."pr01-mfcl2703dw.vs49688.net".extraConfig = ''
     route {
-      forward_auth unix//run/authelia/authelia.sock {
-        uri /api/authz/forward-auth
-      }
+      ${authCfg.caddyForwardAuthSnippet { }}
 
       reverse_proxy http://10.0.102.10:80 {
         header_up Cookie "authelia_session=[^;]+" "authelia_session=_"
@@ -877,9 +873,7 @@ in
 
   services.caddy.virtualHosts."pr02-mfcl2713dw.vs49688.net".extraConfig = ''
     route {
-      forward_auth unix//run/authelia/authelia.sock {
-        uri /api/authz/forward-auth
-      }
+      ${authCfg.caddyForwardAuthSnippet { }}
 
       reverse_proxy http://10.0.102.11:80 {
         header_up Cookie "authelia_session=[^;]+" "authelia_session=_"
@@ -1108,18 +1102,6 @@ in
     oidcClientSecretFile = config.sops.secrets."docspell/oidc_client_secret".path;
   };
 
-  systemd.services."container@docspell".after = [ "postgresql.target" ];
-
-  services.caddy.virtualHosts."docs.vs49688.net".extraConfig = ''
-    @notapi not {
-      path /api/v1/*
-    }
-
-    forward_auth @notapi unix//run/authelia/authelia.sock {
-      uri /api/authz/forward-auth
-    }
-  '';
-
   cadance.containers.unifi = {
     enable = true;
     hostAddress = containerAddresses.unifi.host;
@@ -1135,12 +1117,6 @@ in
     config.services.postgresql.settings.port
   ];
 
-  services.caddy.virtualHosts."unifi.vs49688.net".extraConfig = ''
-    forward_auth unix//run/authelia/authelia.sock {
-      uri /api/authz/forward-auth
-    }
-  '';
-
   cadance.containers.torrent = {
     enable = true;
     port = 20075;
@@ -1154,9 +1130,7 @@ in
     baseUrl = "/transmission";
 
     extraCaddyConfig = ''
-      forward_auth unix//run/authelia/authelia.sock {
-        uri /api/authz/forward-auth
-      }
+      ${authCfg.caddyForwardAuthSnippet { }}
     '';
   };
 
@@ -1205,12 +1179,6 @@ in
   cadance.ai.oauthClientId = "8837b3dd-ab2c-46a7-8c23-2a7743c8e8c7";
   cadance.ai.oauthProviderUrl = "https://auth.vs49688.net/.well-known/openid-configuration";
   cadance.ai.oauthProviderName = "auth.vs49688.net";
-
-  services.caddy.virtualHosts."chat.vs49688.net".extraConfig = ''
-    forward_auth unix//run/authelia/authelia.sock {
-      uri /api/authz/forward-auth
-    }
-  '';
 
   # Using impermanence to persist /var/lib/private/* causes /var/lib/private
   # to have 0755, which systemd _really_ doesn't like.

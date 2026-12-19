@@ -14,6 +14,8 @@ let
 
   oidcSecretName = clientId: "oidc_client_${clientId}";
 
+  forwardAuthEndpointName = "forward-auth";
+
   yamlFormat = pkgs.formats.yaml { };
 in
 {
@@ -305,6 +307,24 @@ in
 
             default = { };
           };
+
+          caddyForwardAuthSnippet = mkOption {
+            readOnly = true;
+            type = types.functionTo types.str;
+            default =
+              {
+                matcher ? "",
+                copy_headers ? [ ],
+              }:
+              ''
+                forward_auth ${matcher} unix//run/authelia/authelia.sock {
+                  uri /api/authz/${forwardAuthEndpointName}
+                  ${lib.optionalString (
+                    copy_headers != [ ]
+                  ) "copy_headers ${lib.concatStringsSep " " copy_headers}"}
+                }
+              '';
+          };
         };
       };
     };
@@ -404,7 +424,7 @@ in
       settings.theme = "dark";
       settings.telemetry.metrics.enabled = true;
       settings.server.address = "unix:///run/authelia/authelia.sock?umask=0117";
-      settings.server.endpoints.authz.forward-auth.implementation = "ForwardAuth";
+      settings.server.endpoints.authz.${forwardAuthEndpointName}.implementation = "ForwardAuth";
 
       settings.default_2fa_method = "totp";
 
@@ -585,9 +605,7 @@ in
     '';
 
     services.caddy.virtualHosts."${cfg.lldap.host}".extraConfig = ''
-      forward_auth unix//run/authelia/authelia.sock {
-        uri /api/authz/forward-auth
-      }
+      ${cfg.authelia.caddyForwardAuthSnippet { }}
 
       reverse_proxy http://${config.services.lldap.settings.http_host}:${toString config.services.lldap.settings.http_port}
     '';

@@ -8,6 +8,8 @@
 let
   cfg = config.cadance.docspell;
 
+  authCfg = config.cadance.auth.authelia;
+
   ftsConfig = {
     enabled = true;
     backend = "postgresql";
@@ -116,8 +118,16 @@ in
     networking.networkmanager.unmanaged = [ "interface-name:ve-${cfg.containerName}" ];
 
     services.caddy.virtualHosts.${cfg.virtualHost}.extraConfig = ''
+      @notapi not {
+        path /api/v1/*
+      }
+
+      ${authCfg.caddyForwardAuthSnippet { matcher = "@notapi"; }}
+
       reverse_proxy http://${cfg.localAddress}:7880
     '';
+
+    systemd.services."container@${cfg.containerName}".after = [ "postgresql.target" ];
 
     containers.${cfg.containerName} = {
       autoStart = true;
