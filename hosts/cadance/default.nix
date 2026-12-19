@@ -45,6 +45,7 @@ in
     ../../modules/ssh-totp.nix
     ../../modules/postgres-ensure-roles.nix
     ../../modules/cadance/settings.nix
+    ../../modules/cadance/rustfs-sites
     ../../modules/cadance/auth.nix
     ./sops-authelia.nix
     ../../modules/cadance/avahi.nix
@@ -893,6 +894,35 @@ in
   sops.secrets."rustfs/env" = {
     restartUnits = [ "rustfs" ];
   };
+
+  # Enable after adding both site credentials to the host's secrets file.
+  sops.secrets."rustfs/sites/caddy" = lib.mkIf config.cadance.rustfsSites.enable {
+    restartUnits = [ "rustfs-sites.service" ];
+  };
+
+  sops.secrets."rustfs/sites/forgejo/pages" = lib.mkIf config.cadance.rustfsSites.enable {
+    restartUnits = [ "rustfs-sites.service" ];
+  };
+
+  cadance.rustfsSites = {
+    enable = true;
+    caddySecretFile = config.sops.secrets."rustfs/sites/caddy".path;
+    buckets.pages = {
+      deploySecretFile = config.sops.secrets."rustfs/sites/forgejo/pages".path;
+      virtualHost = "pages.vs49688.net";
+    };
+  };
+
+  sops.templates."caddy-rustfs-sites.env" = lib.mkIf config.cadance.rustfsSites.enable {
+    content = ''
+      AWS_ACCESS_KEY_ID=caddy-sites
+      AWS_SECRET_ACCESS_KEY=${config.sops.placeholder."rustfs/sites/caddy"}
+    '';
+    reloadUnits = [ "caddy.service" ];
+  };
+
+  services.caddy.environmentFile = lib.mkIf config.cadance.rustfsSites.enable
+    config.sops.templates."caddy-rustfs-sites.env".path;
 
   services.rustfs.enable = true;
   services.rustfs.settings = {
