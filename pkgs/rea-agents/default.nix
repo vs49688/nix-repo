@@ -37,7 +37,11 @@ buildNpmPackage (finalAttrs: {
   npmFlags = [ "--ignore-scripts" ];
 
   passthru.updateScript = nix-update-script {
-    extraArgs = [ "--version-regex" "rea-agents-(.*)" "--flake" ];
+    extraArgs = [
+      "--version-regex"
+      "rea-agents-(.*)"
+      "--flake"
+    ];
   };
 
   meta = with lib; {
