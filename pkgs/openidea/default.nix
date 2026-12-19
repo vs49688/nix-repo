@@ -26,21 +26,21 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "openidea";
-  version = "0.1.60";
+  version = "0.1.61";
 
   src = fetchFromGitHub {
     owner = "l0ng-ai";
     repo = "openidea";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-dDHGG2Wl03/u/FZ5yOcAJspEYjg7NVqGKtVcMDIZcZg=";
+    hash = "sha256-niwyAH1VJkyucsLmUufeRmviHWRjipjtcMHkzz09wJI=";
   };
 
-  cargoHash = "sha256-HBf8E+1I7QPvrDKDnKlSymgggNmCNZuZ4gA4TkANC+A=";
+  cargoHash = "sha256-G9qQzTw/EZd1j8DaycmxaYv7EqqBoK0orcLl86wcnSQ=";
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_11;
     fetcherVersion = 5;
-    hash = "sha256-LLlMR9R2PNv858tLFamXaMVOdOmzGNo0hnNIV5ASgTc=";
+    hash = "sha256-j9pHhCP/404NhFK0ciqKCftw43zEG5+ClcIrouSsu/E=";
   };
 
   nativeBuildInputs = [
