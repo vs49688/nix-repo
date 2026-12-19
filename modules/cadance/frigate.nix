@@ -253,8 +253,8 @@ in
       {
         policy = "one_factor";
         subject = [
-          ["group:NVR Admins"]
-          ["group:NVR Viewers"]
+          [ "group:NVR Admins" ]
+          [ "group:NVR Viewers" ]
         ];
       }
       {

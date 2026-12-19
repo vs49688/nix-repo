@@ -613,7 +613,7 @@ in
       {
         policy = "two_factor";
         subject = [
-          ["group:SSO Users"]
+          [ "group:SSO Users" ]
         ];
       }
       {

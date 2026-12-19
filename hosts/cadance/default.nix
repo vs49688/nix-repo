@@ -599,7 +599,7 @@ in
       ##
       {
         subject = [
-          ["user:zane"]
+          [ "user:zane" ]
         ];
         policy = "two_factor";
         resources = [
@@ -613,7 +613,7 @@ in
       ##
       {
         subject = [
-          ["user:zane"]
+          [ "user:zane" ]
         ];
         policy = "two_factor";
         resources = [
@@ -849,7 +849,7 @@ in
     {
       policy = "two_factor";
       subject = [
-        ["group:Network Admins"]
+        [ "group:Network Admins" ]
       ];
     }
   ];
@@ -870,7 +870,7 @@ in
     {
       policy = "two_factor";
       subject = [
-        ["group:Network Admins"]
+        [ "group:Network Admins" ]
       ];
     }
   ];
@@ -891,7 +891,7 @@ in
     {
       policy = "two_factor";
       subject = [
-        ["group:Network Admins"]
+        [ "group:Network Admins" ]
       ];
     }
   ];

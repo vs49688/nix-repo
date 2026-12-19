@@ -173,7 +173,7 @@ in
       {
         policy = "two_factor";
         subject = [
-          ["group:Network Admins"]
+          [ "group:Network Admins" ]
         ];
       }
     ];
