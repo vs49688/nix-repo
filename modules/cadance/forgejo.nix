@@ -398,6 +398,7 @@ in
           pkce_challenge_method = "S256";
           redirect_uris = [
             "https://chatgpt.com/connector_platform_oauth_redirect"
+            "https://chat.vs49688.net/oauth/clients/mcp:cadance-git/callback"
             "http://127.0.0.1/callback"
             "http://localhost/callback"
             "http://127.0.0.1/mcp/oauth/callback"
