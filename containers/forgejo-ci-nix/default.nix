@@ -7,6 +7,7 @@
   jq,
   niks3,
   nix-update,
+  rclone,
   flakeVersion,
 }:
 callPackage ./docker.nix {
@@ -20,6 +21,7 @@ callPackage ./docker.nix {
     jq # For forgejo-release
     niks3
     nix-update
+    rclone
   ];
   Labels = { };
 
