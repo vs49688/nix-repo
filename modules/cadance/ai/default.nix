@@ -328,13 +328,7 @@ in
       host = "127.0.0.1";
       port = 8090;
 
-      package = pkgs.open-webui.overrideAttrs (old: {
-        propagatedBuildInputs =
-          old.propagatedBuildInputs
-          ++ (with pkgs.python3Packages; [
-            psycopg2
-          ]);
-      });
+      package = import ./open-webui-package.nix { inherit pkgs; };
 
       environmentFile = cfg.openWebUIEnvironmentFile;
 

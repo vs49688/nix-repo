@@ -1,0 +1,166 @@
+--- a/backend/open_webui/main.py
++++ b/backend/open_webui/main.py
+@@ -276,7 +276,6 @@
+     OAuthClientManager,
+     OAuthManager,
+     apply_connection_oauth_options,
+-    decrypt_data,
+     encrypt_data,
+     get_oauth_client_info_with_dynamic_client_registration,
+     get_oauth_client_info_with_static_credentials,
+@@ -2861,21 +2860,20 @@
+         if auth_type == 'oauth_2.1_static':
+             # Static credentials: rebuild from admin-provided credentials + fresh metadata
+             info = connection.get('info') or {}
+-            oauth_client_id = info.get('oauth_client_id') or ''
+-            oauth_client_secret = info.get('oauth_client_secret') or ''
+-            if not oauth_client_id or not oauth_client_secret:
+-                # Fall back to blob for backward compatibility
+-                existing_client_info = info.get('oauth_client_info', '')
+-                if not existing_client_info:
+-                    log.error(f'No stored OAuth client info for static client {client_id}')
+-                    return False
+-                existing_data = decrypt_data(existing_client_info)
+-                oauth_client_id = oauth_client_id or existing_data.get('client_id', '')
+-                oauth_client_secret = oauth_client_secret or existing_data.get('client_secret', '')
++            if info.get('oauth_client_info'):
++                existing_data = resolve_oauth_client_info(connection)
++                oauth_client_id = existing_data.get('client_id')
++                oauth_client_secret = existing_data.get('client_secret')
++            else:
++                oauth_client_id = info.get('oauth_client_id')
++                oauth_client_secret = info.get('oauth_client_secret')
++            if not oauth_client_id:
++                log.error(f'No OAuth Client ID for static client {client_id}')
++                return False
+             oauth_client_info = await get_oauth_client_info_with_static_credentials(
+                 request,
+                 client_id,
+-                server_url,
++                info.get('oauth_server_url') or server_url,
+                 oauth_client_id=oauth_client_id,
+                 oauth_client_secret=oauth_client_secret,
+                 oauth_scope=oauth_scope,
+--- a/backend/open_webui/routers/configs.py
++++ b/backend/open_webui/routers/configs.py
+@@ -176,6 +176,7 @@
+     client_id: str
+     client_name: str | None = None
+     client_secret: str | None = None
++    oauth_client_id: str | None = None
+     oauth_server_url: str | None = None
+     oauth_scope: str | None = None
+ 
+@@ -197,13 +198,18 @@
+ 
+         oauth_server_url = form_data.oauth_server_url if form_data.oauth_server_url else form_data.url
+ 
+-        if form_data.client_secret:
++        if form_data.oauth_client_id is not None or form_data.client_secret:
++            static_client_id = (
++                form_data.oauth_client_id.strip() if form_data.oauth_client_id is not None else form_data.client_id
++            )
++            if not static_client_id:
++                raise ValueError('OAuth Client ID is required for static registration')
+             # Static credentials: skip dynamic registration, build from provided credentials
+             oauth_client_info = await get_oauth_client_info_with_static_credentials(
+                 request,
+                 oauth_client_id,
+                 oauth_server_url,
+-                oauth_client_id=form_data.client_id,
++                oauth_client_id=static_client_id,
+                 oauth_client_secret=form_data.client_secret,
+                 oauth_scope=form_data.oauth_scope,
+             )
+--- a/backend/open_webui/utils/oauth.py
++++ b/backend/open_webui/utils/oauth.py
+@@ -680,12 +680,30 @@
+         raise e
+ 
+ 
++def _static_token_endpoint_auth_method(
++    client_secret: str | None,
++    metadata: OAuthMetadata | None,
++) -> str:
++    if not client_secret:
++        pkce_methods = metadata.code_challenge_methods_supported if metadata else None
++        if pkce_methods and 'S256' not in pkce_methods:
++            raise ValueError('Static public OAuth clients require PKCE S256')
++        return 'none'
++
++    methods = metadata.token_endpoint_auth_methods_supported if metadata else None
++    if not methods or 'client_secret_post' in methods:
++        return 'client_secret_post'
++    if 'client_secret_basic' in methods:
++        return 'client_secret_basic'
++    return methods[0]
++
++
+ async def get_oauth_client_info_with_static_credentials(
+     request,
+     client_id: str,
+     oauth_server_url: str,
+     oauth_client_id: str,
+-    oauth_client_secret: str,
++    oauth_client_secret: str | None,
+     oauth_scope: str | None = None,
+ ) -> OAuthClientInformationFull:
+     """
+@@ -713,26 +731,14 @@
+             ' '.join(resource_metadata.scopes_supported) if resource_metadata.scopes_supported else None
+         )
+ 
+-        # Determine token_endpoint_auth_method
+-        token_endpoint_auth_method = 'client_secret_post'
+-        if (
+-            oauth_server_metadata.token_endpoint_auth_methods_supported
+-            and token_endpoint_auth_method not in oauth_server_metadata.token_endpoint_auth_methods_supported
+-        ):
+-            # List order is no preference; prefer a method that sends the secret
+-            if 'client_secret_basic' in oauth_server_metadata.token_endpoint_auth_methods_supported:
+-                token_endpoint_auth_method = 'client_secret_basic'
+-            else:
+-                token_endpoint_auth_method = oauth_server_metadata.token_endpoint_auth_methods_supported[0]
+-
+         oauth_client_info = OAuthClientInformationFull(
+             client_id=oauth_client_id,
+-            client_secret=oauth_client_secret,
++            client_secret=oauth_client_secret or None,
+             redirect_uris=[redirect_uri],
+             grant_types=['authorization_code', 'refresh_token'],
+             response_types=['code'],
+             scope=scope,
+-            token_endpoint_auth_method=token_endpoint_auth_method,
++            token_endpoint_auth_method=_static_token_endpoint_auth_method(oauth_client_secret, oauth_server_metadata),
+             issuer=oauth_server_metadata_url,
+             server_metadata=oauth_server_metadata,
+             resource=resource,
+@@ -751,16 +757,22 @@
+     """
+     Decrypt OAuth client info from a tool server connection config.
+ 
+-    For oauth_2.1_static, overlays admin-provided credentials from
+-    info.oauth_client_id and info.oauth_client_secret onto the blob.
++    For oauth_2.1_static, the explicit ID and secret take precedence.
++    A blank secret selects a public client. A missing key can use the legacy blob.
+     """
+     info = connection.get('info') or {}
+     data = decrypt_data(info.get('oauth_client_info', ''))
+ 
+-    if connection.get('auth_type') == 'oauth_2.1_static':
+-        if info.get('oauth_client_id') and info.get('oauth_client_secret'):
+-            data['client_id'] = info['oauth_client_id']
+-            data['client_secret'] = info['oauth_client_secret']
++    if connection.get('auth_type') == 'oauth_2.1_static' and info.get('oauth_client_id'):
++        previous_secret = data.get('client_secret')
++        client_secret = info.get('oauth_client_secret', previous_secret) or None
++        data['client_id'] = info['oauth_client_id']
++        data['client_secret'] = client_secret
++        if not client_secret or (not previous_secret and data.get('token_endpoint_auth_method') == 'none'):
++            metadata = data.get('server_metadata')
++            data['token_endpoint_auth_method'] = _static_token_endpoint_auth_method(
++                client_secret, OAuthMetadata.model_validate(metadata) if metadata else None
++            )
+ 
+     return data
+ 

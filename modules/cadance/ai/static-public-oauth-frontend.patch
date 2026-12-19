@@ -1,0 +1,70 @@
+--- a/src/lib/apis/configs/index.ts
++++ b/src/lib/apis/configs/index.ts
+@@ -315,6 +315,7 @@
+ 	client_id: string;
+ 	client_name?: string;
+ 	client_secret?: string;
++	oauth_client_id?: string;
+ 	oauth_server_url?: string;
+ 	oauth_scope?: string;
+ };
+--- a/src/lib/components/AddToolServerModal.svelte
++++ b/src/lib/components/AddToolServerModal.svelte
+@@ -116,8 +116,8 @@
+ 			return;
+ 		}
+ 
+-		if (auth_type === 'oauth_2.1_static' && (!oauthClientId || !oauthClientSecret)) {
+-			toast.error($i18n.t('Please enter Client ID and Client Secret'));
++		if (auth_type === 'oauth_2.1_static' && !oauthClientId.trim()) {
++			toast.error($i18n.t('Please enter Client ID'));
+ 			return;
+ 		}
+ 
+@@ -127,13 +127,12 @@
+ 			return;
+ 		}
+ 
+-		// client_id is the tool server ID (used as the internal lookup key for both flows).
+-		// For static, client_secret signals the backend to use the static credential path.
+-		// The actual OAuth client_id/secret come from the connection info at save time.
++		// client_id names the connection and callback. oauth_client_id identifies a static provider client.
+ 		const formData: {
+ 			url: string;
+ 			client_id: string;
+ 			client_secret?: string;
++			oauth_client_id?: string;
+ 			oauth_server_url?: string;
+ 			oauth_scope?: string;
+ 		} = {
+@@ -141,7 +140,11 @@
+ 			client_id: id,
+ 			...(oauthScope ? { oauth_scope: oauthScope } : {}),
+ 			...(auth_type === 'oauth_2.1_static'
+-				? { client_secret: oauthClientSecret, oauth_server_url: oauthServerUrl }
++				? {
++						oauth_client_id: oauthClientId.trim(),
++						client_secret: oauthClientSecret,
++						oauth_server_url: oauthServerUrl
++					}
+ 				: {})
+ 		};
+ 
+@@ -405,7 +408,7 @@
+ 				...(oauthClientInfo ? { oauth_client_info: oauthClientInfo } : {}),
+ 				...(auth_type === 'oauth_2.1_static'
+ 					? {
+-							oauth_client_id: oauthClientId,
++							oauth_client_id: oauthClientId.trim(),
+ 							oauth_client_secret: oauthClientSecret,
+ 							oauth_server_url: oauthServerUrl
+ 						}
+@@ -818,7 +821,7 @@
+ 												/>
+ 												<SensitiveInput
+ 													bind:value={oauthClientSecret}
+-													placeholder={$i18n.t('Client Secret')}
++													placeholder={$i18n.t('Client Secret (optional for public clients)')}
+ 													required={false}
+ 												/>
+ 												<div class="flex flex-1 items-center">
