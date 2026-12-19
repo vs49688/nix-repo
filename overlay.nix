@@ -151,6 +151,8 @@
 
       apple-sf-pro-font = super.callPackage ./pkgs/apple-sf-pro-font { };
 
+      aptos-font = super.callPackage ./pkgs/aptos-font { };
+
       ##
       # Darwin
       ##
