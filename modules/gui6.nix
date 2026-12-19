@@ -184,6 +184,8 @@ in
     fira-code
     fira-code-symbols
     cm_unicode
+
+    aptos-font
   ];
 
   services.xserver.enable = true;
