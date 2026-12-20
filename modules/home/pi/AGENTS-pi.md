@@ -33,6 +33,11 @@ context materially affects a decision, including delegation, decommissioning
 and substantial document writing. The gauge is authoritative in both directions:
 neither conserve nor expend context based on an unmeasured impression.
 
+When measured usage warrants compaction and work remains, call
+`compact_context` alone at a task boundary. Pass optional `instructions` to
+highlight what to preserve. Resume unfinished work after compaction and
+respect any intervening user instructions.
+
 ## Subagent runtime
 
 Scope delegation to the configured execution deadline. Have children preserve

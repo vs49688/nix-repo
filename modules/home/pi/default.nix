@@ -300,6 +300,7 @@ in
 
     home.file.".pi/agent/extensions/web-request".source = ./web-request;
     home.file.".pi/agent/extensions/context-gauge".source = ./context-gauge;
+    home.file.".pi/agent/extensions/self-compact".source = ./self-compact;
     home.file.".pi/agent/extensions/litellm-models".source = ./litellm-models;
 
     home.file.".pi/agent/prompts/afk.md".source = ./prompts/afk.md;
