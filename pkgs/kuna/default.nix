@@ -6,13 +6,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "kuna";
-  version = "1.1019";
+  version = "1.1023";
 
   src = fetchFromGitHub {
     owner = "Noelo-Lab";
     repo = "kuna";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-yDkRgL+WtOO7VVCjCGFUrPEUdcyLJIY84E5sTUAcfy4=";
+    hash = "sha256-FNHJuf9D6dgfjK9vHksZI8a3p/CXhrrJNMQu/8ZozCI=";
   };
 
   ##
@@ -20,7 +20,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # cargoSetupHook at decompiler/Cargo.lock and its vendored dependencies.
   ##
   cargoRoot = "decompiler";
-  cargoHash = "sha256-EgCUP8J3NopinFx2NzvtGbH1eJ0vbVYRQIs72s7MIko=";
+  cargoHash = "sha256-G+porboFPkMJ4Q9D5FCQ6f275Ctn/kICXnF/L7SJu8s=";
 
   ##
   # A `kuna` binary is only self-contained with the compiled SLEIGH tree
