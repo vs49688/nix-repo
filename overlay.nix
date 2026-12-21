@@ -40,6 +40,8 @@
 
       awesfx = super.callPackage ./pkgs/awesfx { };
 
+      big4f = super.callPackage ./pkgs/big4f { };
+
       crocutils = super.callPackage ./pkgs/crocutils { };
 
       croc-lotg = super.callPackage ./pkgs/croc-lotg { };
