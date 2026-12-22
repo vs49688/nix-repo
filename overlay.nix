@@ -56,6 +56,10 @@
 
       pi-subagents = super.callPackage ./pkgs/pi-subagents { };
 
+      pi-coding-agent = super.callPackage ./pkgs/pi-coding-agent {
+        pi-coding-agent = super.pi-coding-agent;
+      };
+
       pi-codex-compact = super.callPackage ./pkgs/pi-codex-compact { };
 
       pi-mcp-adapter = super.callPackage ./pkgs/pi-mcp-adapter { };

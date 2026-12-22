@@ -1,0 +1,680 @@
+diff --git a/packages/coding-agent/src/core/agent-session.ts b/packages/coding-agent/src/core/agent-session.ts
+index 2db93c9..2cbc00b 100644
+--- a/packages/coding-agent/src/core/agent-session.ts
++++ b/packages/coding-agent/src/core/agent-session.ts
+@@ -116,7 +116,12 @@ import {
+ } from "./extensions/index.ts";
+ import { type BeforeAgentStartTrigger, emitSessionShutdownEvent } from "./extensions/runner.ts";
+ import { createToolNameMatcher, isMcpToolName } from "./mcp-servers.ts";
+-import { type BashExecutionMessage, type CustomMessage, convertToLlm } from "./messages.ts";
++import {
++	type BashExecutionMessage,
++	type CustomMessage,
++	type CustomMessageDeliveryOptions,
++	convertToLlm,
++} from "./messages.ts";
+ import { ModelRegistry } from "./model-registry.ts";
+ import type { ModelRuntime } from "./model-runtime.ts";
+ import { NestedToolCallRunner } from "./nested-tool-calls.ts";
+@@ -455,6 +460,9 @@ export class AgentSession {
+ 	private _pendingNextTurnMessages: CustomMessage[] = [];
+ 	/** Context-only custom messages queued during a run, flushed once the current turn's tool results are in. */
+ 	private _pendingCustomMessages: CustomMessage[] = [];
++	private readonly _stagedCompactionMessages = new Set<string>();
++	private _suppressCompactionMessageWake = false;
++	private _disposed = false;
+ 
+ 	// Compaction state
+ 	private _compactionAbortController: AbortController | undefined = undefined;
+@@ -583,6 +591,8 @@ export class AgentSession {
+ 			includeAllExtensionTools: true,
+ 		});
+ 		if (this._usesDefaultTools) this._restoreToolsFromTranscript(this._defaultToolModifiers);
++		// Restore accepted notifications without restarting work on opening a session.
++		this._flushCompactionCustomMessages(false);
+ 	}
+ 
+ 	get modelRuntime(): ModelRuntime {
+@@ -1154,6 +1164,21 @@ export class AgentSession {
+ 	}
+ 
+ 	private _resolveIdleWaitIfIdle(): void {
++		if (this.isIdle && this._stagedCompactionMessages.size > 0 && !this._disposed) {
++			const pending = new Set(
++				[
++					...this.agent.peekQueuedMessages(),
++					...this._pendingNextTurnMessages,
++					...this._pendingCustomMessages,
++				].flatMap((message) =>
++					message.role === "custom" && message.queuedMessageId ? [message.queuedMessageId] : [],
++				),
++			);
++			for (const id of this._stagedCompactionMessages) {
++				if (!pending.has(id)) this._stagedCompactionMessages.delete(id);
++			}
++			this._flushCompactionCustomMessages(false);
++		}
+ 		if (!this.isIdle || !this._resolveIdleWait) {
+ 			return;
+ 		}
+@@ -1189,6 +1214,8 @@ export class AgentSession {
+ 
+ 	/** Internal handler for agent events - shared by subscribe and reconnect */
+ 	private _handleAgentEvent = async (event: AgentEvent): Promise<void> => {
++		const queuedMessageId =
++			event.type === "message_end" && event.message.role === "custom" ? event.message.queuedMessageId : undefined;
+ 		// An abort requested while the run was starting, e.g. during before_agent_start, stops it
+ 		// here. agent_start is awaited before the first request.
+ 		if (event.type === "agent_start" && this._agentRunAbortRequested) this.agent.abort();
+@@ -1246,7 +1273,9 @@ export class AgentSession {
+ 					event.message.content,
+ 					event.message.display,
+ 					event.message.details,
++					queuedMessageId,
+ 				);
++				if (queuedMessageId) this._stagedCompactionMessages.delete(queuedMessageId);
+ 			} else if (
+ 				event.message.role === "system" ||
+ 				event.message.role === "user" ||
+@@ -1502,6 +1531,7 @@ export class AgentSession {
+ 	 * Call this when completely done with the session.
+ 	 */
+ 	dispose(): void {
++		this._disposed = true;
+ 		try {
+ 			this.abortRetry();
+ 			this.abortCompaction();
+@@ -2534,9 +2564,10 @@ export class AgentSession {
+ 	/**
+ 	 * Send a custom message to the session. Creates a CustomMessageEntry.
+ 	 *
+-	 * Handles four cases:
++	 * Handles five cases:
+ 	 * - Streaming: queues message, processed when loop pulls from queue
+ 	 * - Streaming + triggerTurn false: appended to state/session once the current turn ends
++	 * - Compacting: persisted outside context until compaction settles; cancellation retains messages without waking
+ 	 * - Not streaming + triggerTurn: appends to state/session, starts new turn
+ 	 * - Not streaming + no trigger: appends to state/session, no turn
+ 	 *
+@@ -2546,7 +2577,7 @@ export class AgentSession {
+ 	 */
+ 	async sendCustomMessage<T = unknown>(
+ 		message: Pick<CustomMessage<T>, "customType" | "content" | "display" | "details">,
+-		options?: { triggerTurn?: boolean; deliverAs?: "steer" | "followUp" | "nextTurn" },
++		options?: CustomMessageDeliveryOptions,
+ 	): Promise<void> {
+ 		const appMessage = {
+ 			role: "custom" as const,
+@@ -2557,7 +2588,9 @@ export class AgentSession {
+ 			details: message.details,
+ 			timestamp: Date.now(),
+ 		} satisfies CustomMessage<T>;
+-		if (options?.deliverAs === "nextTurn") {
++		if (this.isCompacting) {
++			this.sessionManager.queueCustomMessage(appMessage, options);
++		} else if (options?.deliverAs === "nextTurn") {
+ 			this._pendingNextTurnMessages.push(appMessage);
+ 		} else if (this.isStreaming && options?.triggerTurn !== false) {
+ 			if (options?.deliverAs === "followUp") {
+@@ -2582,13 +2615,59 @@ export class AgentSession {
+ 		}
+ 	}
+ 
++	private _flushCompactionCustomMessages(allowWake: boolean): void {
++		if (this._disposed || this.isCompacting) return;
++		let wake: CustomMessage | undefined;
++		for (const queued of this.sessionManager.getQueuedCustomMessages()) {
++			if (this._stagedCompactionMessages.has(queued.id)) continue;
++			const message: CustomMessage = { ...queued.message, queuedMessageId: queued.id };
++			const options = queued.options;
++			this._stagedCompactionMessages.add(queued.id);
++			if (wake && options?.deliverAs === "followUp" && options.triggerTurn !== false) {
++				this.agent.followUp(message);
++			} else if (options?.deliverAs === "nextTurn" || wake) {
++				this._pendingNextTurnMessages.push(message);
++			} else if (this.isStreaming && options?.triggerTurn !== false) {
++				if (options?.deliverAs === "followUp") this.agent.followUp(message);
++				else this.agent.steer(message);
++			} else if (allowWake && !this._suppressCompactionMessageWake && options?.triggerTurn) {
++				wake = message;
++			} else {
++				try {
++					this._appendCustomMessage(message);
++				} catch (error) {
++					this._stagedCompactionMessages.delete(queued.id);
++					this._extensionRunner.emitError({
++						extensionPath: "<runtime>",
++						event: "send_message",
++						error: error instanceof Error ? error.message : String(error),
++					});
++					break;
++				}
++			}
++		}
++		if (wake) {
++			const message = wake;
++			void this._startRun({ messageType: "custom", message }).catch((error) => {
++				if (message.queuedMessageId) this._stagedCompactionMessages.delete(message.queuedMessageId);
++				this._extensionRunner.emitError({
++					extensionPath: "<runtime>",
++					event: "send_message",
++					error: error instanceof Error ? error.message : String(error),
++				});
++			});
++		}
++	}
++
+ 	private _appendCustomMessage(appMessage: CustomMessage): void {
+ 		this.sessionManager.appendCustomMessageEntry(
+ 			appMessage.customType,
+ 			appMessage.content,
+ 			appMessage.display,
+ 			appMessage.details,
++			appMessage.queuedMessageId,
+ 		);
++		if (appMessage.queuedMessageId) this._stagedCompactionMessages.delete(appMessage.queuedMessageId);
+ 		this._refreshFinalizedContext();
+ 		this._emit({ type: "message_start", message: appMessage });
+ 		this._emit({ type: "message_end", message: appMessage });
+@@ -2686,6 +2765,7 @@ export class AgentSession {
+ 	 * Abort current operation and wait for agent to become idle.
+ 	 */
+ 	async abort(): Promise<void> {
++		this._suppressCompactionMessageWake = true;
+ 		if (this._isAgentRunActive) {
+ 			this._agentRunAbortRequested = true;
+ 		}
+@@ -2989,7 +3069,6 @@ export class AgentSession {
+ 
+ 	private _clearManualCompactionState(): void {
+ 		this._compactionAbortController = undefined;
+-		this._resolveIdleWaitIfIdle();
+ 	}
+ 
+ 	/**
+@@ -3009,6 +3088,8 @@ export class AgentSession {
+ 	 */
+ 	async compact(customInstructions?: string): Promise<CompactionResult> {
+ 		await this.abort();
++		this._suppressCompactionMessageWake = false;
++		let completed = false;
+ 		this._compactionAbortController = new AbortController();
+ 		this._emit({ type: "compaction_start", reason: "manual" });
+ 		let fromExtension = false;
+@@ -3127,6 +3208,7 @@ export class AgentSession {
+ 				aborted: false,
+ 				willRetry: false,
+ 			});
++			completed = true;
+ 			return compactionResult;
+ 		} catch (error) {
+ 			const message = error instanceof Error ? error.message : String(error);
+@@ -3151,6 +3233,8 @@ export class AgentSession {
+ 			throw error;
+ 		} finally {
+ 			this._clearManualCompactionState();
++			this._flushCompactionCustomMessages(completed);
++			this._resolveIdleWaitIfIdle();
+ 		}
+ 	}
+ 
+@@ -3158,6 +3242,7 @@ export class AgentSession {
+ 	 * Cancel in-progress compaction (manual or auto).
+ 	 */
+ 	abortCompaction(): void {
++		this._suppressCompactionMessageWake = true;
+ 		this._compactionAbortController?.abort();
+ 		this._autoCompactionAbortController?.abort();
+ 	}
+@@ -3166,6 +3251,7 @@ export class AgentSession {
+ 	 * Cancel in-progress branch summarization.
+ 	 */
+ 	abortBranchSummary(): void {
++		this._suppressCompactionMessageWake = true;
+ 		this._branchSummaryAbortController?.abort();
+ 	}
+ 
+@@ -3445,6 +3531,10 @@ export class AgentSession {
+ 				details,
+ 			};
+ 			this._emit({ type: "compaction_end", reason, result, aborted: false, willRetry });
++			if (this._autoCompactionAbortController === abortController) {
++				this._autoCompactionAbortController = undefined;
++			}
++			this._flushCompactionCustomMessages(false);
+ 
+ 			if (willRetry) return true;
+ 
+@@ -3481,6 +3571,7 @@ export class AgentSession {
+ 			if (this._autoCompactionAbortController === abortController) {
+ 				this._autoCompactionAbortController = undefined;
+ 			}
++			this._flushCompactionCustomMessages(false);
+ 			this._resolveIdleWaitIfIdle();
+ 		}
+ 	}
+@@ -4270,6 +4361,8 @@ export class AgentSession {
+ 		// Set up abort controller for summarization
+ 		const abortController = new AbortController();
+ 		this._branchSummaryAbortController = abortController;
++		this._suppressCompactionMessageWake = false;
++		let completed = false;
+ 
+ 		try {
+ 			let extensionSummary: { summary: string; details?: unknown; usage?: Usage } | undefined;
+@@ -4386,12 +4479,14 @@ export class AgentSession {
+ 
+ 			// Emit to custom tools
+ 
++			completed = true;
+ 			return { editorText, cancelled: false, summaryEntry };
+ 		} finally {
+ 			// A navigation started from session_tree owns the controller now; do not clear it.
+ 			if (this._branchSummaryAbortController === abortController) {
+ 				this._branchSummaryAbortController = undefined;
+ 			}
++			this._flushCompactionCustomMessages(completed);
+ 			this._resolveIdleWaitIfIdle();
+ 		}
+ 	}
+diff --git a/packages/coding-agent/src/core/messages.ts b/packages/coding-agent/src/core/messages.ts
+index f4c3b25..8d24627 100644
+--- a/packages/coding-agent/src/core/messages.ts
++++ b/packages/coding-agent/src/core/messages.ts
+@@ -52,6 +52,13 @@ export interface CustomMessage<T = unknown> {
+ 	display: boolean;
+ 	details?: T;
+ 	timestamp: number;
++	/** Internal receipt linking a delivered message to its durable compaction queue entry. */
++	queuedMessageId?: string;
++}
++
++export interface CustomMessageDeliveryOptions {
++	triggerTurn?: boolean;
++	deliverAs?: "steer" | "followUp" | "nextTurn";
+ }
+ 
+ export interface BranchSummaryMessage {
+diff --git a/packages/coding-agent/src/core/session-manager.ts b/packages/coding-agent/src/core/session-manager.ts
+index cf03961..952bdde 100644
+--- a/packages/coding-agent/src/core/session-manager.ts
++++ b/packages/coding-agent/src/core/session-manager.ts
+@@ -34,6 +34,7 @@ import { normalizePath, pathsEqual, resolvePath } from "../utils/paths.ts";
+ import {
+ 	type BashExecutionMessage,
+ 	type CustomMessage,
++	type CustomMessageDeliveryOptions,
+ 	createBranchSummaryMessage,
+ 	createCompactionSummaryMessage,
+ 	createCustomMessage,
+@@ -162,8 +163,24 @@ export interface CustomMessageEntry<T = unknown> extends SessionEntryBase {
+ 	content: string | (TextContent | ImageContent)[];
+ 	details?: T;
+ 	display: boolean;
++	/** Durable queue entry acknowledged by this saved message. */
++	queuedMessageId?: string;
+ }
+ 
++export interface QueuedCustomMessage {
++	id: string;
++	message: CustomMessage;
++	options?: CustomMessageDeliveryOptions;
++}
++
++interface QueuedCustomMessageData {
++	sessionId: string;
++	message: CustomMessage;
++	options?: CustomMessageDeliveryOptions;
++}
++
++const QUEUED_CUSTOM_MESSAGE = "pi:queued-custom-message:v1";
++
+ /** Content that an append-only context edit may replace without changing message metadata. */
+ export type ContextEditableContent =
+ 	| UserMessage["content"]
+@@ -1190,10 +1207,13 @@ export class SessionManager {
+ 	 * Setup entries alone (model, thinking level, system prompt) stay in memory so opening and
+ 	 * closing pi without chatting leaves no file behind. Starting at the user message (not the
+ 	 * first assistant reply) keeps the prompt on disk if the first turn never completes (#10000).
++	 * Accepted queued notifications also create the file so they survive an interrupted compaction.
+ 	 */
+ 	private _hasConversation(): boolean {
+ 		return this.fileEntries.some(
+-			(e) => e.type === "message" && (e.message.role === "user" || e.message.role === "assistant"),
++			(e) =>
++				(e.type === "message" && (e.message.role === "user" || e.message.role === "assistant")) ||
++				(e.type === "custom" && e.customType === QUEUED_CUSTOM_MESSAGE),
+ 		);
+ 	}
+ 
+@@ -1380,9 +1400,11 @@ export class SessionManager {
+ 		content: string | (TextContent | ImageContent)[],
+ 		display: boolean,
+ 		details?: T,
++		queuedMessageId?: string,
+ 	): string {
+ 		const entry: CustomMessageEntry<T> = {
+ 			type: "custom_message",
++			...(queuedMessageId ? { queuedMessageId } : {}),
+ 			customType,
+ 			content,
+ 			display,
+@@ -1395,6 +1417,29 @@ export class SessionManager {
+ 		return entry.id;
+ 	}
+ 
++	/** Persist a deferred message without changing model-visible context. */
++	queueCustomMessage(message: CustomMessage, options?: CustomMessageDeliveryOptions): string {
++		const data: QueuedCustomMessageData = { sessionId: this.sessionId, message, options };
++		return this.appendCustomEntry(QUEUED_CUSTOM_MESSAGE, data);
++	}
++
++	/** Read this session's undelivered messages, including those queued before tree navigation. */
++	getQueuedCustomMessages(): QueuedCustomMessage[] {
++		const delivered = new Set<string>();
++		for (const entry of this.fileEntries) {
++			if (entry.type === "custom_message" && entry.queuedMessageId) delivered.add(entry.queuedMessageId);
++		}
++		const pending: QueuedCustomMessage[] = [];
++		for (const entry of this.fileEntries) {
++			if (entry.type !== "custom" || entry.customType !== QUEUED_CUSTOM_MESSAGE || delivered.has(entry.id)) continue;
++			// Versioned internal journal payload, read from the same stored format as other session entries.
++			const data = entry.data as QueuedCustomMessageData | undefined;
++			if (data?.sessionId === this.sessionId)
++				pending.push({ id: entry.id, message: data.message, options: data.options });
++		}
++		return pending;
++	}
++
+ 	/** Append a branch-local edit to an earlier model-visible entry. */
+ 	appendContextEdit(targetId: string, replacement: ContextEditEntry["replacement"]): string {
+ 		if (
+diff --git a/packages/coding-agent/test/suite/regressions/10982-compaction-custom-message-queue.test.ts b/packages/coding-agent/test/suite/regressions/10982-compaction-custom-message-queue.test.ts
+new file mode 100644
+index 0000000..ddf0ff6
+--- /dev/null
++++ b/packages/coding-agent/test/suite/regressions/10982-compaction-custom-message-queue.test.ts
+@@ -0,0 +1,283 @@
++import { mkdtempSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fauxAssistantMessage } from "@earendil-works/pi-ai";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { SessionManager } from "../../../src/core/session-manager.ts";
++import { assistantMsg, userMsg } from "../../utilities.ts";
++import { createHarness, type Harness } from "../harness.ts";
++
++function gate() {
++	let resolve!: () => void;
++	const promise = new Promise<void>((done) => {
++		resolve = done;
++	});
++	return { promise, resolve };
++}
++
++const notice = { customType: "child-notify", content: "child completed", display: false, details: { child: "one" } };
++
++// #10982: protect context-only messages as well as waking messages during compaction.
++describe("durable compaction custom-message queue", () => {
++	const harnesses: Harness[] = [];
++	const directories: string[] = [];
++	afterEach(() => {
++		vi.restoreAllMocks();
++		for (const harness of harnesses.splice(0)) harness.cleanup();
++		for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true });
++	});
++
++	async function setup(options: { cancel?: boolean; reason?: "threshold" | "overflow" } = {}) {
++		const directory = mkdtempSync(join(tmpdir(), "compaction-queue-"));
++		directories.push(directory);
++		const manager = SessionManager.create(directory, directory);
++		for (const text of ["first", "second"]) {
++			manager.appendMessage(userMsg(text));
++			manager.appendMessage(assistantMsg(`answer ${text}`));
++		}
++		const entered = gate();
++		const released = gate();
++		const harness = await createHarness({
++			sessionManager: manager,
++			settings: { compaction: { enabled: false, keepRecentTokens: 1 } },
++			extensionFactories: [
++				(pi) => {
++					pi.on("session_before_compact", async (event) => {
++						entered.resolve();
++						await released.promise;
++						if (options.cancel) return { cancel: true };
++						return {
++							compaction: {
++								summary: "checkpoint",
++								firstKeptEntryId: event.preparation.firstKeptEntryId,
++								tokensBefore: event.preparation.tokensBefore,
++							},
++						};
++					});
++				},
++			],
++		});
++		harnesses.push(harness);
++		const compaction = options.reason
++			? (
++					harness.session as unknown as {
++						_runAutoCompaction(reason: "threshold" | "overflow", willRetry: boolean): Promise<boolean>;
++					}
++				)._runAutoCompaction(options.reason, options.reason === "overflow")
++			: harness.session.compact();
++		await entered.promise;
++		return { harness, manager, compaction, released };
++	}
++
++	it("persists an accepted notification even before the first user prompt", () => {
++		const directory = mkdtempSync(join(tmpdir(), "compaction-queue-empty-"));
++		directories.push(directory);
++		const manager = SessionManager.create(directory, directory);
++		manager.queueCustomMessage({ ...notice, role: "custom", timestamp: Date.now() });
++		expect(SessionManager.open(manager.getSessionFile()!).getQueuedCustomMessages()).toHaveLength(1);
++	});
++
++	it("persists a passive notification outside context and delivers it after the checkpoint", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		await harness.session.sendCustomMessage(notice, { triggerTurn: false });
++		expect(manager.buildSessionProjection().messages.some((message) => message.role === "custom")).toBe(false);
++		const reopened = SessionManager.open(manager.getSessionFile()!);
++		expect(reopened.getQueuedCustomMessages()).toHaveLength(1);
++		released.resolve();
++		await compaction;
++		const entries = manager.getBranch();
++		expect(entries.findIndex((entry) => entry.type === "custom_message")).toBeGreaterThan(
++			entries.findIndex((entry) => entry.type === "compaction"),
++		);
++		expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++		expect(harness.eventsOfType("agent_start")).toHaveLength(0);
++		const saved = entries.find((entry) => entry.type === "custom_message");
++		expect(saved?.type === "custom_message" && saved.details).toEqual(notice.details);
++	});
++
++	for (const reason of ["threshold", "overflow"] as const)
++		it(`defers passive notifications during ${reason} compaction`, async () => {
++			const { harness, manager, compaction, released } = await setup({ reason });
++			await harness.session.sendCustomMessage(notice, { triggerTurn: false });
++			expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(0);
++			released.resolve();
++			await expect(compaction).resolves.toBe(reason === "overflow");
++			expect(harness.eventsOfType("compaction_end").at(-1)).toMatchObject({ aborted: false, result: { summary: "checkpoint" } });
++			expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++			expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++			expect(harness.eventsOfType("agent_start")).toHaveLength(0);
++		});
++
++	it("delivers notifications on the selected branch after branch summarization", async () => {
++		const entered = gate();
++		const released = gate();
++		const harness = await createHarness({
++			extensionFactories: [
++				(pi) => {
++					pi.on("session_before_tree", async () => {
++						entered.resolve();
++						await released.promise;
++						return { summary: { summary: "branch summary" } };
++					});
++				},
++			],
++		});
++		harnesses.push(harness);
++		const manager = harness.sessionManager;
++		manager.appendMessage(userMsg("old"));
++		const target = manager.appendMessage(assistantMsg("old answer"));
++		manager.appendMessage(userMsg("new"));
++		manager.appendMessage(assistantMsg("new answer"));
++		const navigation = harness.session.navigateTree(target, { summarize: true });
++		await entered.promise;
++		await harness.session.sendCustomMessage(notice, { triggerTurn: false });
++		expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(0);
++		released.resolve();
++		await expect(navigation).resolves.toMatchObject({ cancelled: false });
++		expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++		expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++	});
++
++	it("preserves message order and starts one run after compaction for waking sends", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		harness.setResponses([fauxAssistantMessage("handled")]);
++		for (const [content, triggerTurn] of [
++			["a", false],
++			["b", true],
++			["c", false],
++			["d", true],
++		] as const) {
++			await harness.session.sendCustomMessage({ ...notice, content }, { triggerTurn });
++		}
++		expect(harness.eventsOfType("agent_start")).toHaveLength(0);
++		released.resolve();
++		await compaction;
++		await harness.session.waitForIdle();
++		expect(
++			manager
++				.getBranch()
++				.filter((entry) => entry.type === "custom_message")
++				.map((entry) => entry.content),
++		).toEqual(["a", "b", "c", "d"]);
++		expect(harness.eventsOfType("agent_start")).toHaveLength(1);
++		const eventTypes = harness.events.map((event) => event.type);
++		expect(eventTypes.indexOf("agent_start")).toBeGreaterThan(eventTypes.indexOf("compaction_end"));
++		expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++	});
++
++	it("preserves followUp delivery for a notification following the waking message", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		harness.setResponses([fauxAssistantMessage("first"), fauxAssistantMessage("follow-up")]);
++		await harness.session.sendCustomMessage({ ...notice, content: "wake" }, { triggerTurn: true });
++		await harness.session.sendCustomMessage(
++			{ ...notice, content: "later" },
++			{ triggerTurn: true, deliverAs: "followUp" },
++		);
++		released.resolve();
++		await compaction;
++		await harness.session.waitForIdle();
++		expect(harness.getPendingResponseCount()).toBe(0);
++		const entries = manager.getBranch();
++		const firstReply = entries.findIndex(
++			(entry) =>
++				entry.type === "message" &&
++				entry.message.role === "assistant" &&
++				entry.message.content.some((part) => part.type === "text" && part.text === "first"),
++		);
++		const followUp = entries.findIndex((entry) => entry.type === "custom_message" && entry.content === "later");
++		expect(followUp).toBeGreaterThan(firstReply);
++		expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++	});
++
++	it("keeps nextTurn delivery durable without starting work", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		await harness.session.sendCustomMessage(notice, { deliverAs: "nextTurn", triggerTurn: true });
++		released.resolve();
++		await compaction;
++		expect(harness.eventsOfType("agent_start")).toHaveLength(0);
++		expect(manager.getQueuedCustomMessages()).toHaveLength(1);
++		harness.setResponses([fauxAssistantMessage("handled")]);
++		await harness.session.prompt("continue");
++		expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++		expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++	});
++
++	it("retains notifications without waking after explicit cancellation", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		await harness.session.sendCustomMessage(notice, { triggerTurn: true });
++		harness.session.abortCompaction();
++		released.resolve();
++		await expect(compaction).rejects.toThrow("cancelled");
++		expect(harness.eventsOfType("agent_start")).toHaveLength(0);
++		expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++	});
++
++	it("retains notifications without requesting a wake when an extension cancels compaction", async () => {
++		const { harness, manager, compaction, released } = await setup({ cancel: true });
++		await harness.session.sendCustomMessage(notice, { triggerTurn: true });
++		released.resolve();
++		await expect(compaction).rejects.toThrow("cancelled");
++		expect(harness.eventsOfType("agent_start")).toHaveLength(0);
++		expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++		expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++	});
++
++	it("recovers nextTurn notifications without delivering early or duplicating them on reload", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		await harness.session.sendCustomMessage(notice, { deliverAs: "nextTurn" });
++		harness.session.dispose();
++		released.resolve();
++		await expect(compaction).rejects.toThrow("cancelled");
++		const recovered = await createHarness({ sessionManager: SessionManager.open(manager.getSessionFile()!) });
++		harnesses.push(recovered);
++		await recovered.session.reload();
++		expect(recovered.sessionManager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(0);
++		recovered.setResponses([fauxAssistantMessage("handled")]);
++		await recovered.session.prompt("continue");
++		expect(recovered.sessionManager.getQueuedCustomMessages()).toHaveLength(0);
++		expect(recovered.sessionManager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++	});
++
++	it("does not wake on a send arriving while session abort waits for compaction", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		const abort = harness.session.abort();
++		await harness.session.sendCustomMessage(notice, { triggerTurn: true });
++		released.resolve();
++		await expect(compaction).rejects.toThrow("cancelled");
++		await abort;
++		expect(harness.eventsOfType("agent_start")).toHaveLength(0);
++		expect(manager.getQueuedCustomMessages()).toHaveLength(0);
++		expect(manager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++	});
++
++	it("recovers after disposal before delivery and does not replay a saved delivery", async () => {
++		const { harness, manager, compaction, released } = await setup();
++		await harness.session.sendCustomMessage(notice, { triggerTurn: true });
++		harness.session.dispose();
++		released.resolve();
++		await expect(compaction).rejects.toThrow("cancelled");
++		expect(manager.getQueuedCustomMessages()).toHaveLength(1);
++		const recovered = await createHarness({ sessionManager: SessionManager.open(manager.getSessionFile()!) });
++		harnesses.push(recovered);
++		expect(recovered.eventsOfType("agent_start")).toHaveLength(0);
++		expect(recovered.sessionManager.getQueuedCustomMessages()).toHaveLength(0);
++		const again = await createHarness({ sessionManager: SessionManager.open(manager.getSessionFile()!) });
++		harnesses.push(again);
++		expect(again.sessionManager.getBranch().filter((entry) => entry.type === "custom_message")).toHaveLength(1);
++	});
++
++	it("keeps a failed delivery recoverable without reporting successful compaction as failed", async () => {
++		const { manager, harness, compaction, released } = await setup();
++		await harness.session.sendCustomMessage(notice, { triggerTurn: false });
++		vi.spyOn(manager, "appendCustomMessageEntry").mockImplementationOnce(() => {
++			throw new Error("disk full");
++		});
++		released.resolve();
++		await expect(compaction).resolves.toMatchObject({ summary: "checkpoint" });
++		expect(manager.getQueuedCustomMessages()).toHaveLength(1);
++		expect(harness.eventsOfType("compaction_end")[0].aborted).toBe(false);
++		const recovered = await createHarness({ sessionManager: SessionManager.open(manager.getSessionFile()!) });
++		harnesses.push(recovered);
++		expect(recovered.sessionManager.getQueuedCustomMessages()).toHaveLength(0);
++	});
++});
