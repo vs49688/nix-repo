@@ -39,7 +39,7 @@ in
   boot.blacklistedKernelModules = [ "alx" ];
 
   boot.zfs.package = pkgs.zfs_2_4;
-  boot.kernelPackages = pkgs.linuxPackages_6_18;
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
 
   settings.sops.enable = true;
 
