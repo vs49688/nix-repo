@@ -38,7 +38,7 @@
   # Really feeling screwed by both NixOS and OpenZFS here.
   ##
   boot.zfs.package = pkgs.zfs_2_4;
-  boot.kernelPackages = pkgs.linuxPackages_6_18;
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
 
   boot.extraModprobeConfig = ''
     options zfs zfs_arc_max=2147483648
