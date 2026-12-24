@@ -204,7 +204,7 @@
       ##
       # Wine and friends
       ##
-      wineWow64Packages.stagingFull
+      wine-globalroot
       winetricks
 
       signal-desktop
