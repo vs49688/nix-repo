@@ -1,0 +1,12 @@
+diff --git a/operation/operation.go b/operation/operation.go
+--- a/operation/operation.go
++++ b/operation/operation.go
+@@ -112,7 +112,8 @@
+ func newStreamableHTTPHandler(s *server.MCPServer, heartbeat time.Duration) http.Handler {
+ 	opts := []server.StreamableHTTPOption{
+ 		server.WithHTTPContextFunc(requestTokenContextFunc),
+ 		server.WithEndpointPath(streamableHTTPEndpointPath),
++		server.WithMaxRequestBodyBytes(48 << 20),
+ 	}
+ 	if heartbeat > 0 {
+ 		opts = append(opts, server.WithHeartbeatInterval(heartbeat))

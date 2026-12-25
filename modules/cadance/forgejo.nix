@@ -11,6 +11,9 @@ let
   mcpScope = "forgejo_mcp";
   authelia = config.cadance.auth.authelia;
   forgejoURL = "https://${cfg.hostName}";
+  forgejoMcp = pkgs.forgejo-mcp.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./forgejo-mcp-48mib.patch ];
+  });
 in
 {
   options.cadance.forgejo = with lib; {
@@ -357,7 +360,7 @@ in
         DynamicUser = true;
         LoadCredential = "signing-key:${cfg.mcpSigningKeyFile}";
         ExecStart = ''
-          ${lib.getExe pkgs.forgejo-mcp} \
+          ${lib.getExe forgejoMcp} \
             --transport http \
             --auth-mode resource-server \
             --host 127.0.0.1 \
