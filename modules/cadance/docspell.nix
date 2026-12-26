@@ -118,11 +118,7 @@ in
     networking.networkmanager.unmanaged = [ "interface-name:ve-${cfg.containerName}" ];
 
     services.caddy.virtualHosts.${cfg.virtualHost}.extraConfig = ''
-      @notapi not {
-        path /api/v1/*
-      }
-
-      ${authCfg.caddyForwardAuthSnippet { matcher = "@notapi"; }}
+      ${authCfg.caddyForwardAuthSnippet { }}
 
       reverse_proxy http://${cfg.localAddress}:7880
     '';
