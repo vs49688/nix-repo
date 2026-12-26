@@ -105,7 +105,7 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
 
   boot.supportedFilesystems = [ "zfs" ];
-  boot.kernelPackages = pkgs.linuxPackages_6_18;
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
 
   boot.blacklistedKernelModules = [ "nouveau" ];
 
