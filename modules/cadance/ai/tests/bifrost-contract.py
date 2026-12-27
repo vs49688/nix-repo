@@ -58,6 +58,14 @@ def check_gateway(port, stub, trial):
         })
         assert status >= 400 and not stub.take(), (status, response[:250])
 
+    def check_audio_catalogue():
+        status, catalogue = request(port, "/v1/models")
+        assert status == 200, (status, catalogue)
+        ids = {row["id"] for row in json.loads(catalogue)["data"]}
+        assert {model for model in ids if model.startswith(("kokoro/", "whisper/"))} == {
+            "kokoro/kokoro", "whisper/whisper-1",
+        }, ids
+
     def check_optional_routes():
         for path in (
             "/api/skills/serve/claude-code/.claude-plugin/marketplace.json",
@@ -174,7 +182,7 @@ def check_gateway(port, stub, trial):
         status, body = request(port, "/v1/audio/transcriptions", form, content_type="multipart/form-data; boundary=mock")
         assert status == 200 and json.loads(body)["text"] == "local transcription", (status, body[:250])
         [sent] = stub.take()
-        assert sent["path"] == "/audio/transcriptions"
+        assert sent["path"] == "/v1/audio/transcriptions"
         assert "whisper-1" in sent["body"] and AUDIO in sent["body"]
 
     def check_private_payload():
@@ -196,6 +204,7 @@ def check_gateway(port, stub, trial):
         ("marketplace disabled even with Git on PATH", check_optional_routes),
         ("CORS accepts loopback and refuses foreign origins", check_cors),
         ("unlisted model is refused before forwarding", check_unlisted_model),
+        ("audio catalogue advertises only allowlisted models", check_audio_catalogue),
         ("native OpenAI Responses API", check_responses),
         ("native Anthropic reasoning and caching", check_anthropic),
         ("SSE and tool definitions", check_stream),
@@ -273,7 +282,7 @@ def gateway(command, env, port, log_path):
 def main():
     binary, fixture_settings, pg_bin = sys.argv[1:]
     config = json.loads(Path(fixture_settings).read_text())
-    stub = Stub(["gpt-6-luna", "unlisted"])
+    stub = Stub(["gpt-6-luna", "kokoro", "whisper-1", "unlisted"])
     failures = []
     with tempfile.TemporaryDirectory(prefix="bifrost-contract-") as work, postgres(Path(pg_bin), Path(work)) as db:
         socket, psql, dump_command = db

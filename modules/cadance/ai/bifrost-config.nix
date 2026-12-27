@@ -77,12 +77,13 @@ in
         "accounts/fireworks/models/deepseek-v4p1-flash-1017"
       ];
       kokoro = provider "unnecessary" [ "kokoro" ] // {
-        network_config.base_url = "http://localhost:${toString cfg.kokoroTTS.port}";
+        network_config.base_url = "http://127.0.0.1:${toString cfg.audioCpp.port}";
         custom_provider_config = {
           base_provider_type = "openai";
           # Keyless providers bypass key-level model allowlists.
           is_key_less = false;
           allowed_requests = {
+            list_models = true;
             speech = true;
             speech_stream = true;
             transcription = false;
@@ -91,16 +92,16 @@ in
         };
       };
       whisper = provider "unnecessary" [ "whisper-1" ] // {
-        network_config.base_url = "http://localhost:${toString cfg.whispercpp.port}";
+        network_config.base_url = "http://127.0.0.1:${toString cfg.audioCpp.port}";
         custom_provider_config = {
           base_provider_type = "openai";
           is_key_less = false;
           allowed_requests = {
+            list_models = true;
             speech = false;
             speech_stream = false;
             transcription = true;
           };
-          request_path_overrides.transcription = "/audio/transcriptions";
         };
       };
     };
