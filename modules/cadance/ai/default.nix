@@ -107,6 +107,8 @@ in
             type = types.listOf types.attrs;
           };
 
+          uiManagement = mkEnableOption "model management in the loopback audio.cpp UI";
+
           config = mkOption {
             readOnly = true;
             default = {
@@ -115,6 +117,10 @@ in
               max_request_body_bytes = 2147483648;
 
               models = cfg.audioCpp.models;
+              models_root = "/var/lib/audiocpp/models";
+            }
+            // lib.optionalAttrs cfg.audioCpp.uiManagement {
+              ui_management = true;
             };
             type = types.attrs;
           };
