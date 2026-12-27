@@ -11,7 +11,6 @@ let
   authCfg = config.cadance.auth.authelia;
 
   jsonFormat = pkgs.formats.json { };
-  yamlFormat = pkgs.formats.yaml { };
 
   oidcRedirectUri = "https://${cfg.hostName}/oauth/oidc/callback";
   oidcScopes = [
@@ -21,51 +20,10 @@ let
     "groups"
   ];
   oidcAuthCodeChallengeMethod = "S256";
-
-  ##
-  # `store` is OpenAI's server-side retention switch, and anthropic, xai and
-  # fireworks have no equivalent for it: litellm refuses the whole request over
-  # one rather than ignore it. Name it here so the proxy translates, and leave
-  # every other unknown parameter failing loudly.
-  ##
-  dropForeignParams = [ "store" ];
-
-  ##
-  # A top-level cache_control asks Claude for automatic caching: one breakpoint
-  # slot, placed at the last cacheable block and moved forward as the
-  # conversation grows. Injection points would instead pin two of them to blocks
-  # the proxy picked, on requests whose clients may have placed their own -- and
-  # chat completions has no syntax with which to ask, so this is also the only
-  # way to cache for those clients at all.
-  ##
-  makeAnthropicModel = name: {
-    model_name = name;
-    litellm_params = {
-      model = "anthropic/${name}";
-      api_key = "os.environ/ANTHROPIC_API_KEY";
-      cache_control = {
-        type = "ephemeral";
-      };
-      additional_drop_params = dropForeignParams;
-    };
-  };
-
-  ##
-  # The model string is the cost-map key, and the proxy describes and bills a
-  # deployment from that record. "openai/responses/<name>" is not a key, so the
-  # Responses hop left every one of these without a context window, capability
-  # flags or a rate -- and clients asking for /v1/responses reach it anyway.
-  ##
-  makeOpenAIModel = name: {
-    model_name = name;
-    litellm_params = {
-      model = "openai/${name}";
-      api_key = "os.environ/OPENAI_API_KEY";
-      store = false;
-    };
-  };
 in
 {
+  imports = [ ./bifrost.nix ];
+
   options.cadance.ai = with lib; {
     enable = mkEnableOption "Enable CADANCE AI";
 
@@ -92,14 +50,6 @@ in
 
     openWebUIEnvironmentFile = mkOption {
       type = types.str;
-    };
-
-    litellmEnvironmentFile = mkOption {
-      type = types.str;
-    };
-
-    litellmExtraModels = mkOption {
-      type = types.listOf yamlFormat.type;
     };
 
     oauthClientId = mkOption {
@@ -177,12 +127,6 @@ in
         };
       };
     };
-
-    litellmYaml = mkOption {
-      readOnly = true;
-      type = types.package;
-      default = yamlFormat.generate "config.yaml" config.services.litellm.settings;
-    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -193,135 +137,6 @@ in
         ensureDBOwnership = true;
       }
     ];
-
-    services.litellm = {
-      enable = true;
-
-      environmentFile = cfg.litellmEnvironmentFile;
-
-      settings.model_list =
-        (lib.optionals cfg.enableOpenAIModels (
-          map makeOpenAIModel [
-            "gpt-6-astra"
-            "gpt-6.1-sol"
-            "gpt-6.1-terra"
-            "gpt-6-luna"
-          ]
-        ))
-        ++ (lib.optionals cfg.enableAnthropicModels (
-          map makeAnthropicModel [
-            ##
-            # Thinking is a request parameter, not a deployment: `thinking` pinned in
-            # litellm_params is only a default the client overrides, so a "-thinking"
-            # twin buys a second entry per model and nothing else.
-            ##
-            "claude-haiku-5-5"
-            "claude-sonnet-5-5"
-            "claude-opus-5-5"
-            "claude-opus-4-8"
-          ]
-        ))
-        ++ (lib.optionals cfg.enableXAIModels [
-          ##
-          # grok-4-1-fast-* is gone: xAI's documentation no longer lists it, and
-          # the cost map has no entry for it, so nothing describes or prices it.
-          # These are the current models in its place, both already in the map.
-          ##
-          {
-            model_name = "grok-4.7";
-            litellm_params = {
-              model = "xai/grok-4.7";
-              api_key = "os.environ/XAI_API_KEY";
-              additional_drop_params = dropForeignParams;
-            };
-          }
-          {
-            model_name = "grok-4.3";
-            litellm_params = {
-              model = "xai/grok-4.3";
-              api_key = "os.environ/XAI_API_KEY";
-              additional_drop_params = dropForeignParams;
-            };
-          }
-          {
-            model_name = "grok-4.20-non-reasoning";
-            litellm_params = {
-              model = "xai/grok-4.20-0309-non-reasoning";
-              api_key = "os.environ/XAI_API_KEY";
-              additional_drop_params = dropForeignParams;
-            };
-          }
-          {
-            model_name = "grok-imagine-image";
-            litellm_params = {
-              model = "xai/grok-imagine-image";
-              api_key = "os.environ/XAI_API_KEY";
-              additional_drop_params = dropForeignParams ++ [
-                "size"
-              ];
-            };
-          }
-        ])
-        ++ (lib.optionals cfg.enableDeepSeekModels [
-          {
-            model_name = "deepseek-flash";
-            litellm_params = {
-              model = "deepseek/deepseek-flash";
-              api_key = "os.environ/DEEPSEEK_API_KEY";
-            };
-          }
-        ])
-        ++ [
-          {
-            model_name = "fireworks-deepseek-v4p1-flash";
-            litellm_params = {
-              model = "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash-1017";
-              api_key = "os.environ/FIREWORKS_AI_API_KEY";
-              additional_drop_params = dropForeignParams;
-            };
-          }
-          {
-            model_name = "kokoro-82m";
-            litellm_params = {
-              model = "openai/kokoro";
-              api_base = "http://localhost:${toString cfg.kokoroTTS.port}/v1";
-              api_key = "unnecessary";
-            };
-            # A local server has no cost-map entry, and without a mode the proxy
-            # advertises it as untyped, which offers it to clients as a chat model.
-            model_info.mode = "audio_speech";
-          }
-          {
-            model_name = "whisper-1";
-            litellm_params = {
-              model = "openai/whisper-1";
-              api_base = "http://localhost:${toString cfg.whispercpp.port}";
-              api_key = "unnecessary";
-            };
-          }
-        ]
-        ++ cfg.litellmExtraModels;
-    };
-
-    systemd.services.litellm = {
-      confinement.enable = true;
-      confinement.mode = "full-apivfs";
-      confinement.configureNetworking = true;
-      confinement.packages = [
-        config.services.litellm.package
-        config.services.litellm.environmentFile
-      ];
-
-      environment.HOME = config.services.litellm.stateDir;
-
-      ##
-      # They've added "litellm/ui" and "litellm/tiktoken-cache" in nixpkgs
-      # which severly fucks with impermanence. Undo this.
-      ##
-      serviceConfig.StateDirectory = lib.mkForce [
-        "litellm"
-      ];
-    };
 
     services.open-webui = {
       enable = true;

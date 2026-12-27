@@ -126,6 +126,7 @@
         {
           x86_64-linux = (mkPackages { system = "x86_64-linux"; }) // {
             cadance-caddy = self.nixosConfigurations.CADANCE.config.services.caddy.package;
+            cadance-bifrost = self.nixosConfigurations.CADANCE.config.services.bifrost.package;
           };
 
           aarch64-linux = mkPackages { system = "aarch64-linux"; };
@@ -244,27 +245,19 @@
           '';
 
       ##
-      # What the litellm proxy actually sends upstream, in the deployment shapes
-      # the AI module generates: parameters it must drop, thinking it must pass
-      # through, caching it must translate, and endpoints it must not rewrite.
-      # Built against the same nixpkgs CADANCE runs, so a litellm bump that
-      # changes any of it fails here rather than in a session.
-      ##
-      checks.x86_64-linux.litellm-proxy-contract =
+      checks.x86_64-linux.bifrost-proxy-contract =
         let
-          pkgs = self.inputs.nixpkgs-cadance.legacyPackages.x86_64-linux;
+          pkgs = self.nixosConfigurations.CADANCE.pkgs;
+          bifrost = self.packages.x86_64-linux.cadance-bifrost;
+          postgresql = self.nixosConfigurations.CADANCE.config.services.postgresql.finalPackage;
+          fixture = pkgs.writeText "bifrost-fixture-settings.json" (
+            builtins.toJSON self.nixosConfigurations.CADANCE.config.services.bifrost.settings
+          );
         in
-        pkgs.runCommandLocal "check-litellm-proxy-contract"
-          {
-            nativeBuildInputs = [
-              pkgs.python3
-              pkgs.litellm
-            ];
-          }
-          ''
-            python3 ${./modules/cadance/ai/tests/proxy-contract.py} --litellm ${pkgs.litellm}/bin/litellm
-            touch $out
-          '';
+        pkgs.runCommandLocal "check-bifrost-proxy-contract" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+          python3 ${./modules/cadance/ai/tests}/bifrost-contract.py ${pkgs.lib.getExe bifrost} ${fixture} ${postgresql}/bin
+          touch $out
+        '';
 
       checks.x86_64-linux.context-gauge =
         let

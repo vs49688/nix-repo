@@ -158,8 +158,8 @@ in
     restartUnits = [ "open-webui.service" ];
   };
 
-  sops.secrets."litellm/env" = {
-    restartUnits = [ "litellm.service" ];
+  sops.secrets."bifrost/env" = {
+    restartUnits = [ "bifrost.service" ];
   };
 
   sops.secrets."nullmailer/remotes.conf" = {
@@ -1205,7 +1205,7 @@ in
   cadance.ai.enableXAIModels = true;
   cadance.ai.enableDeepSeekModels = true;
   cadance.ai.openWebUIEnvironmentFile = config.sops.secrets."open-webui/env".path;
-  cadance.ai.litellmEnvironmentFile = config.sops.secrets."litellm/env".path;
+  cadance.ai.bifrostEnvironmentFile = config.sops.secrets."bifrost/env".path;
   cadance.ai.oauthClientId = "8837b3dd-ab2c-46a7-8c23-2a7743c8e8c7";
   cadance.ai.oauthProviderUrl = "https://auth.vs49688.net/.well-known/openid-configuration";
   cadance.ai.oauthProviderName = "auth.vs49688.net";
