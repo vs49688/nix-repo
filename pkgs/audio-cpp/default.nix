@@ -30,13 +30,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "audio.cpp";
-  version = "0.9.8";
+  version = "0.9.9";
 
   src = fetchFromGitHub {
     owner = "0xShug0";
     repo = "audio.cpp";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-6eFYd7R29JZgyVn8qs7e8WkLgzrVX5aTFfgedFA8psk=";
+    hash = "sha256-SAgLUJJHoQP+RjxI1x7L4Ky0PEVZBaYww4UcX4iONfs=";
   };
 
   nativeBuildInputs = [
