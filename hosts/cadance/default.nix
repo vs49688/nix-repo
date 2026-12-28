@@ -498,6 +498,7 @@ in
   virtualisation.libvirtd.enable = false;
   virtualisation.oci-containers.backend = "docker";
 
+  virtualisation.docker.enable = true;
   virtualisation.docker.package = pkgs.docker_29;
   virtualisation.docker.autoPrune = {
     enable = true;
