@@ -72,6 +72,42 @@ buildNpmPackage (finalAttrs: {
       exit 1
     fi
 
+    # recheck's optional GraalVM binaries/JAR are prebuilt and not needed for
+    # regex safety checks. A failed native child can hang checkSync forever
+    # (upstream pi-mcp-adapter#977), including on NixOS.
+    rm -rf node_modules/recheck-{jar,linux-*,macos-*,windows-*}
+
+    # Force both entry points to use the bundled pure JS checker, without
+    # relying on process-wide environment variables or a native IPC worker.
+    substituteInPlace node_modules/recheck/lib/main.js \
+      --replace-fail 'process.env.RECHECK_BACKEND||"auto"' '"pure"' \
+      --replace-fail 'process.env.RECHECK_SYNC_BACKEND||"synckit"' '"pure"'
+
+    # Fail construction if the native/JAR variants reappear, or if the
+    # pinned pure backend can no longer classify safe and unsafe queries.
+    if find node_modules -name 'recheck-*' | grep -q .; then
+      echo "error: unexpected recheck backend remains installed" >&2
+      exit 1
+    fi
+    RECHECK_BACKEND=native RECHECK_SYNC_BACKEND=synckit \
+      RECHECK_BIN=/nonexistent timeout 15s node - <<'JS'
+    const { check, checkSync } = require("recheck");
+    const params = { attackTimeout: 50, incubationTimeout: 50, timeout: 250 };
+    (async () => {
+      for (const [query, expected] of [["a|b", "safe"], ["^(a+)+$", "vulnerable"]]) {
+        for (const checker of [checkSync, check]) {
+          const result = await checker(query, "i", params);
+          if (result.status !== expected) {
+            throw new Error("Unexpected recheck verdict: " + result.status);
+          }
+        }
+      }
+    })().catch(error => {
+      console.error(error);
+      process.exit(1);
+    });
+    JS
+
     mkdir -p $out
     tar -cf - \
       --exclude=./test --exclude=./tests --exclude=./examples \
