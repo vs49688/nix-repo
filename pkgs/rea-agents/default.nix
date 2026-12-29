@@ -3,6 +3,7 @@
   buildNpmPackage,
   fetchFromGitHub,
   nix-update-script,
+  nodejs_24,
   typescript,
 }:
 
@@ -18,6 +19,9 @@ buildNpmPackage (finalAttrs: {
   };
 
   npmDepsHash = "sha256-byW3BYgr6QA34y3ohF+fACw9cmPDImS1JrebCbfT2oA=";
+
+  # The source verifier uses the TypeScript transform mode removed in Node.js 26.
+  nodejs = nodejs_24;
 
   # Use the Nix compiler even inside npm, which prepends node_modules/.bin to PATH.
   buildPhase = ''
