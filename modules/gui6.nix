@@ -8,6 +8,10 @@ let
   isStable = lib.versionOlder config.system.nixos.version "25.05";
 in
 {
+  imports = [
+    ./flasma.nix
+  ];
+
   boot.kernelParams = [
     "preempt=full"
   ];
