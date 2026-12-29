@@ -27,6 +27,8 @@ in
   options.cadance.ai = with lib; {
     enable = mkEnableOption "Enable CADANCE AI";
 
+    enableOpenWebUI = mkEnableOption "the Open WebUI service";
+
     hostName = mkOption {
       type = types.str;
       example = "chat.example.com";
@@ -118,11 +120,11 @@ in
     ];
 
     services.open-webui = {
-      enable = true;
+      enable = cfg.enableOpenWebUI;
       host = "127.0.0.1";
       port = 8090;
 
-      package = import ./open-webui-package.nix { inherit pkgs; };
+      package = lib.mkIf cfg.enableOpenWebUI (import ./open-webui-package.nix { inherit pkgs; });
 
       environmentFile = cfg.openWebUIEnvironmentFile;
 
@@ -257,10 +259,20 @@ in
     };
 
     services.caddy.virtualHosts."${cfg.hostName}".extraConfig = ''
-      ${authCfg.caddyForwardAuthSnippet { }}
-
-      encode zstd gzip
-      reverse_proxy http://${config.services.open-webui.host}:${toString config.services.open-webui.port}
+      route {
+        ${authCfg.caddyForwardAuthSnippet { }}
+        encode zstd gzip
+        ${
+          if cfg.enableOpenWebUI then
+            ''
+              reverse_proxy http://${config.services.open-webui.host}:${toString config.services.open-webui.port}
+            ''
+          else
+            ''
+              respond "Open WebUI is temporarily unavailable for maintenance." 503
+            ''
+        }
+      }
     '';
 
     cadance.auth.authelia.oidcProviders."${cfg.oauthClientId}" = {
