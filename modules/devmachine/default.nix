@@ -67,7 +67,7 @@
       ungoogled-chromium
 
       # Sysadmin
-      ansible
+      # ansible
       opentofu
 
       sshfs
