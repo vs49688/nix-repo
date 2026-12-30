@@ -140,7 +140,6 @@
     hashedPasswordFile = "/data/passwords/${config.settings.primaryUser.username}";
     packages = with pkgs; [
       luanti
-      anki
       solar2
       supermeatboy
       (croc-lotg.override {
