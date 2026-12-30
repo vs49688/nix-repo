@@ -140,7 +140,6 @@
       kdiff3
       sqlitebrowser
       vgmstream
-      # drawio
 
       android-tools
 
