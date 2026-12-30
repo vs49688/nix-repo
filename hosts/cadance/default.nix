@@ -731,7 +731,7 @@ in
       "github.com/sagikazarmark/caddy-fs-s3@v0.12.0"
     ];
 
-    hash = "sha256-810m0aIAOVK81YNyhwFIunp/4Lrt+HO9QkMDvdANUgU=";
+    hash = "sha256-9j/Lf/A07DinxF3zkn8MOg9XKQyVkKqwTtdOmAVT/Tc=";
   };
 
   systemd.services.caddy.serviceConfig.RuntimeDirectoryPreserve = true;
