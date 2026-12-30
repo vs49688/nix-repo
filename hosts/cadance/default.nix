@@ -521,7 +521,6 @@ in
 
     jless
     jd-diff-patch
-    yt-dlp
     ffmpeg-headless
   ];
 
