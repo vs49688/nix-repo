@@ -226,6 +226,11 @@
       "Advanced Auto Gain" = builtins.fromJSON (builtins.readFile ./AdvancedAutoGain.json);
     };
 
+    xdg.configFile."systemd/user/app-Alacritty@.service.d/oom.conf".text = ''
+      [Service]
+      OOMPolicy=continue
+    '';
+
     qt.kde.settings = {
       kdeglobals = {
         KDE = {
