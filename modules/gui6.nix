@@ -73,9 +73,9 @@ in
       mesa-demos
     ]
     ++ (with kdePackages; [
-      kate
+      # kate
       ark
-      marble
+      #marble
       krdc
       kfind
       kcolorchooser
@@ -86,35 +86,35 @@ in
       kget
       konqueror
       krfb
-      okteta
-      kmplot
+      #okteta
+      #kmplot
       kweather
       #kwave # Bad
-      kruler
+      #kruler
       kdebugsettings
       ksystemlog
       keditbookmarks
 
-      kshisen
-      ksquares
-      kspaceduel
-      kapman
-      kblocks
-      ksudoku
-      katomic
-      kbounce
-      klines
-      #ktouch # Bad
+      #kshisen
+      #ksquares
+      #kspaceduel
+      #kapman
+      #kblocks
+      #ksudoku
+      #katomic
+      #kbounce
+      #klines
+      #ktouch
       kmines
-      kbreakout
-      bovo
-      bomber
-      granatier
-      kblackbox
-      kolf
-      knights
+      #kbreakout
+      #bovo
+      #bomber
+      #granatier
+      #kblackbox
+      #kolf
+      #knights
       knetwalk
-      kgeography
+      #kgeography
       kpat
 
       # digikam
