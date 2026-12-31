@@ -7,6 +7,36 @@
 let
   cfg = config.programs.pi-coding-agent;
 
+  piPackage = let
+    wrapLanguageServer = if pkgs.stdenv.hostPlatform.isLinux then
+      name: package:
+      pkgs.writeShellScriptBin name ''
+        if read -r score < /proc/self/oom_score_adj && (( score < 900 )); then
+          ${lib.getExe' pkgs.util-linux "choom"} -p "$$" -n 900 >/dev/null || true
+        fi
+        exec ${lib.getExe' package name} "$@"
+      ''
+    else
+      name: package: package
+    ;
+
+    languageServers = [
+      (wrapLanguageServer "gopls" pkgs.gopls)
+      (wrapLanguageServer "clangd" pkgs.llvmPackages_latest.clang-tools)
+      (wrapLanguageServer "typescript-language-server" pkgs.typescript-language-server)
+    ];
+  in
+    pkgs.symlinkJoin {
+      inherit (pkgs.pi-coding-agent) meta;
+      name = "${lib.getName pkgs.pi-coding-agent}-lsp-${lib.getVersion pkgs.pi-coding-agent}";
+      paths = [ pkgs.pi-coding-agent ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      # Home Manager appends extraPackages to PATH, after any global servers.
+      postBuild = ''
+        wrapProgram "$out/bin/pi" --prefix PATH : "${lib.makeBinPath languageServers}"
+      '';
+    };
+
   jsonFormat = pkgs.formats.json { };
 
   myPy = pkgs.python3.withPackages (
@@ -114,13 +144,11 @@ in
   config = {
     programs.pi-coding-agent = {
       enable = lib.mkDefault true;
-      package = pkgs.pi-coding-agent;
+      package = piPackage;
       extraPackages = with pkgs; [
         bun
         nodejs
-        gopls
-        llvmPackages_latest.clang-tools # For clangd
-        typescript-language-server
+        llvmPackages_latest.clang-tools # For clang*, _not_ clangd
         llvmPackages_latest.lldb
         rizin # REA's rizin_* tools shell out to it
         kuna
